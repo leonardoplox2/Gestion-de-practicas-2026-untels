@@ -45,6 +45,7 @@ infra/            Docker Compose, Keycloak, bases de datos
 
 - [Reglas del reglamento y supuestos](docs/requisitos/normativa.md)
 - [Casos de uso (38)](docs/requisitos/casos-de-uso.md)
+- [Especificación (SPEC)](docs/SPEC.md)
 
 ## Cómo ejecutar
 
