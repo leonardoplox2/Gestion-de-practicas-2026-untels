@@ -1,1 +1,57 @@
 # Sistema de Gestión de Prácticas Preprofesionales — UNTELS 2026
+
+Sistema web para gestionar las prácticas preprofesionales de la Facultad de Ingeniería y Gestión de la UNTELS, desde la solicitud de la carta de presentación hasta la emisión de la constancia final, según el Reglamento de Prácticas Pre Profesionales (RCO N.° 001-2020-UNTELS).
+
+## Arquitectura
+
+Híbrida: **microservicios**, cada uno organizado internamente en **N-capas orientadas al dominio** (presentación, aplicación, dominio, infraestructura). Ver [ADR 0001](docs/adr/0001-arquitectura-hibrida.md).
+
+```
+Angular (frontend) ──► API Gateway ──► microservicios (REST/JSON, OpenAPI)
+                          │                 │
+                       Keycloak         PostgreSQL (una base por servicio)
+                     (identidad, roles)  Almacenamiento de PDF (disco → MinIO)
+```
+
+## Stack
+
+| Capa | Tecnología |
+|---|---|
+| Backend | Java 25 LTS, Spring Boot 4.1, Spring Security (JWT), Spring Data JPA, Flyway, springdoc-openapi |
+| Gateway | Spring Cloud Gateway |
+| Identidad | Keycloak (OIDC) |
+| Frontend | Angular 22 + TypeScript |
+| Base de datos | PostgreSQL (una por servicio) |
+| Documentos PDF (F-01 a F-06) | Plantillas HTML + OpenHTMLtoPDF |
+| Plazos y alertas | Tareas programadas de Spring + Spring Mail |
+| Pruebas | JUnit 5, Testcontainers, Postman |
+| Infraestructura | Docker Compose, GitHub Actions |
+| Editor | Visual Studio Code (ver `.vscode/extensions.json`) |
+
+## Estructura
+
+```
+docs/
+  requisitos/     flujo del proceso, casos de uso, reglas del reglamento
+  adr/            decisiones de arquitectura
+  arquitectura/   diagramas
+services/         un microservicio por carpeta (ver services/README.md)
+gateway/          API Gateway
+frontend/         aplicación Angular
+infra/            Docker Compose, Keycloak, bases de datos
+```
+
+## Documentación de análisis
+
+- [Reglas del reglamento y supuestos](docs/requisitos/normativa.md)
+- [Casos de uso (38)](docs/requisitos/casos-de-uso.md)
+
+## Cómo ejecutar
+
+Se completará en el Paso 4 (esqueleto técnico con Docker Compose).
+
+## Flujo de trabajo
+
+- Una rama por tarea: `feature/CU-xx-descripcion`, `fix/...`, `docs/...`, `chore/...`.
+- Todo cambio entra a `main` por Pull Request revisado por al menos un integrante.
+- Mensajes de commit en español, en imperativo: `Agrega registro de solicitud (CU-01)`.
