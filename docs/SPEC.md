@@ -1,6 +1,6 @@
 # Spec: Sistema de Gestión de Prácticas Preprofesionales UNTELS 2026
 
-Estado: **borrador, pendiente de aprobación del equipo**
+Estado: **aprobada** (supuestos E1–E7 aprobados el 2026-12-06). Entrega de la prueba: **viernes 11 de diciembre de 2026**. Desarrollo a cargo de una sola persona.
 
 ## Supuestos de esta especificación
 
@@ -15,6 +15,22 @@ Corregir aquí antes de aprobar; si nadie los cambia, se toman como válidos.
 | E5 | En desarrollo los correos se capturan con Mailpit (no se envían a nadie). |
 | E6 | No hay integración real con el sistema académico en la versión 1: el estudiante sube su récord y el Director lo valida (A2, variante manual). Se deja una interfaz para conectarlo luego. |
 | E7 | El sistema se entrega como demo local con Docker Compose; no hay despliegue a un servidor de la UNTELS. |
+
+## Alcance de la entrega del viernes (MVP)
+
+Por plazo (5 días) y equipo (1 persona), la entrega cubre el **flujo principal de punta a punta** y demuestra la arquitectura híbrida con 3 microservicios. El resto del mapa queda especificado para la versión 2.
+
+| Servicio MVP | Casos de uso |
+|---|---|
+| `plataforma` (gateway + Keycloak con usuarios de demo por rol) | CU-32, CU-36 (realm precargado) |
+| `estudiantes` | CU-01, CU-02, CU-03 (récord manual), CU-04, CU-05, CU-06 |
+| `practicas` (incluye entidades y convenios en el MVP) | CU-08, CU-11, CU-12, CU-14, CU-15, CU-16, CU-17, CU-18, CU-22, CU-23, CU-26, CU-27, CU-29, CU-30, CU-31, CU-33 |
+| `documentos` | CU-13: PDF de carta F-01 y constancia de PPP |
+| `frontend` | Una pantalla por paso del flujo, según rol |
+
+**Quedan para la v2:** CU-07, CU-09, CU-10, CU-19, CU-20, CU-21, CU-24, CU-25, CU-28, CU-34, CU-35, CU-37 (en el MVP los parámetros viven en `application.yml`, siguen siendo configurables), CU-38, y los servicios `entidades-convenios` (separado), `notificaciones` y `reportes`.
+
+**Ajustes del MVP a los criterios de éxito:** el criterio 2 aplica a los casos de uso del MVP; el 5 se limita a F-01 y la constancia; el 7 (carga con 100 usuarios) queda para la v2.
 
 ## Objetivo
 
@@ -137,8 +153,8 @@ public final class Solicitud {
 7. Consultar el estado de un expediente responde con p95 ≤ 2 s con 100 usuarios concurrentes (meta del Avance 3).
 8. La revisión de seguridad final no deja hallazgos críticos abiertos.
 
-## Preguntas abiertas
+## Preguntas resueltas
 
-1. ¿Hay una fecha de entrega del curso que fije hasta dónde llega la versión 1?
-2. ¿La Escuela podría dar acceso al sistema académico real, o la variante manual (E6) es definitiva?
-3. ¿Cómo se repartirán los módulos entre los 5 integrantes del grupo?
+1. Fecha de entrega: viernes 11 de diciembre de 2026 (prueba del curso).
+2. Sistema académico real: no hay acceso por ahora; se usa la variante manual (E6).
+3. Equipo: una sola persona desarrolla todo el proyecto.
