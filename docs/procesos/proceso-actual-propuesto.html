@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proceso actual y propuesto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: documento de análisis, sobrio y preciso; cada paso cita su artículo.
+   IDEA: dos láminas de proceso lado a lado, antes y después, como en un informe de mejora de procesos.
+   PICTURE: los dos diagramas de carriles; los pasos de la IA llevan el acento amarillo.
+   COLOUR and TYPE: blanco, tinta #101418, pizarra; amarillo #ffd84a solo tras los plazos clave; rojo solo para la pérdida de validez. Manrope.
+   LAYOUT: título y plazos arriba, diagrama a todo ancho, luego rutas alternas, documentos, estados y supuestos. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#e9edf1);--mute:light-dark(#55606b,#9aa6b2);--line:light-dark(#d9dee3,#2a323b);--laneA:light-dark(#f6f8fa,#141a20);--laneB:light-dark(#ffffff,#101418);--box:light-dark(#ffffff,#1a2129);--dec:light-dark(#e7ecf1,#232c36);--term:light-dark(#101418,#e9edf1);--termt:light-dark(#ffffff,#101418);--y:#ffd84a;--red:#d23c2f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 14px;text-wrap:balance;font-weight:700}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;text-wrap:balance}
+.lede{max-width:70ch;color:var(--mute);margin:0}
+.lede b{color:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin-top:26px;background:var(--y);color:#101418;border-radius:10px;overflow:hidden}
+.keys div{padding:14px 16px;border-right:1px solid rgba(16,20,24,.15)}
+.keys div:last-child{border-right:0}
+.keys strong{display:block;font-size:26px;line-height:1.1;white-space:nowrap}
+.keys span{font-size:13.5px;display:block;margin-top:3px}
+.keys em{font-style:normal;font-size:12.5px;opacity:.75}
+.scroll{overflow-x:auto}
+figure{margin:0}
+.diag{border:1px solid var(--line);border-radius:10px}
+.diag svg{display:block;width:100%;min-width:860px;height:auto;color:var(--ink)}
+figcaption{color:var(--mute);font-size:14px;margin-top:10px;max-width:80ch}
+.hint{display:none;font-size:13px;color:var(--mute);margin:0 0 8px}
+@media(max-width:900px){.hint{display:block}}
+.lane-a{fill:var(--laneA)}.lane-b{fill:var(--laneB)}
+.lh{font-size:13px;font-weight:700;fill:currentColor}
+.rule{stroke:var(--line)}
+.phase{stroke:var(--mute);stroke-dasharray:2 5;stroke-width:1}
+.ph{font-size:13px;font-weight:700;fill:var(--mute)}
+.box{fill:var(--box);stroke:currentColor;stroke-width:1.3}
+.dec{fill:var(--dec);stroke:currentColor;stroke-width:1.3}
+.term{fill:var(--term)}
+.stop{fill:var(--red)}
+.nt{fill:currentColor;font-weight:600}
+.tw{fill:var(--termt)}
+.sw{fill:#fff}.art.sw{fill:#fff;opacity:.9}
+.art{font-size:10.5px;fill:var(--mute);font-weight:600}
+.art.tw{fill:var(--termt);opacity:.8}
+.edge{fill:none;stroke:currentColor;stroke-width:1.4}
+.edge.dash{stroke-dasharray:5 4;stroke:var(--mute)}
+.edge.red{stroke:var(--red);stroke-dasharray:5 4}
+.lbg{fill:var(--bg);opacity:.92}
+.el{font-size:11px;fill:currentColor;font-weight:700}
+.el.redt{fill:var(--red)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px 28px;margin-top:18px}
+.cols section{border-top:2px solid var(--ink);padding-top:10px}
+.cols h3{font-size:16px;margin:0 0 4px}
+.cols p{margin:0;font-size:15px;color:var(--mute)}
+.ref{font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td:first-child{font-weight:700;white-space:nowrap}
+.states{display:flex;flex-wrap:wrap;gap:8px 6px;margin-top:16px;padding:0;list-style:none;align-items:center}
+.states li{border:1px solid var(--ink);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600}
+.states li.x{border-color:var(--red);color:var(--red)}
+.states .ar{border:0;padding:0;color:var(--mute)}
+ol.sup{margin:16px 0 0;padding-left:0;list-style:none;display:grid;gap:12px;max-width:90ch}
+ol.sup li{display:grid;grid-template-columns:44px 1fr;gap:8px}
+ol.sup b.n{font-size:14px;background:var(--dec);border-radius:6px;text-align:center;padding:2px 0;height:fit-content}
+.alt{background:var(--laneA)}
+.next{border-top:1px solid var(--line);color:var(--mute);font-size:15px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+.box.ia{fill:#ffd84a;stroke:#101418}.box.ia+text,.box.ia~text{}
+.pain{fill:var(--red)}.pt{font-size:12px;font-weight:700;fill:#fff}
+.diag svg{min-width:900px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 32px;margin-top:16px}
+.cmp section{border-top:2px solid var(--ink);padding-top:10px}.cmp h3{margin:0 0 6px;font-size:17px}
+.cmp ul{margin:0;padding-left:18px;color:var(--mute)}.cmp li{margin:4px 0}
+ol.pain{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px;max-width:90ch}
+ol.pain li{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+ol.pain b{background:var(--red);color:#fff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:12px}
+h2{margin-top:0}
+.iat{fill:#101418}</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Revisión del informe final: proceso actual y propuesto con IA</h1>
+<p class="lede">Hoy el docente revisa el expediente a mano y redacta sus observaciones sin una plantilla común. En la propuesta, el sistema arma el expediente digital y un <b>módulo de IA</b> preevalúa el informe sección por sección contra el reglamento, un banco de observaciones y el formato F-06. <b>La IA acelera, pero no decide</b>: el docente revisor y el Presidente de la Comisión tienen la última palabra.</p>
+<div class="keys" aria-label="Cambios principales">
+<div><strong>Expediente digital</strong><span>informe y declaración jurada en el sistema, sin traslados físicos</span></div>
+<div><strong>Preevaluación IA</strong><span>borrador de observaciones por sección del F-06</span></div>
+<div><strong>Docente decide</strong><span>confirma, modifica, agrega o elimina cada observación</span></div>
+<div><strong>Trazabilidad</strong><span>cada paso queda registrado con fecha y responsable</span></div>
+</div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Proceso actual</h2>
+<p class="lede">Reconstruido a partir de la explicación del profesor y el reglamento (supuesto A9). Los números en rojo marcan los puntos de dolor.</p>
+<p class="hint">Desliza el diagrama hacia los lados para ver todos los carriles.</p>
+<figure><div class="scroll diag"><svg viewBox="0 0 910 1186" role="img" aria-label="Proceso actual de revisión del informe final de prácticas" font-family="Manrope, system-ui, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="60" y="0" width="210" height="1186" class="lane-a"/>
+<text x="165.0" y="30" text-anchor="middle" class="lh">Alumno</text>
+<rect x="270" y="0" width="210" height="1186" class="lane-b"/>
+<text x="375.0" y="30" text-anchor="middle" class="lh">Secretaría</text>
+<rect x="480" y="0" width="210" height="1186" class="lane-a"/>
+<text x="585.0" y="30" text-anchor="middle" class="lh">Presidente de Comisión</text>
+<rect x="690" y="0" width="210" height="1186" class="lane-b"/>
+<text x="795.0" y="30" text-anchor="middle" class="lh">Docente revisor</text>
+<line x1="60" y1="48" x2="910" y2="48" class="rule"/>
+<polyline points="165,132 165,166" class="edge" marker-end="url(#ah)"/>
+<polyline points="165,226 165,244 375,244 375,258" class="edge" marker-end="url(#ah)"/>
+<polyline points="375,318 375,350" class="edge" marker-end="url(#ah)"/>
+<polyline points="375,410 375,428 585,428 585,442" class="edge" marker-end="url(#ah)"/>
+<polyline points="585,502 585,520 795,520 795,534" class="edge" marker-end="url(#ah)"/>
+<polyline points="795,594 795,626" class="edge" marker-end="url(#ah)"/>
+<polyline points="795,686 795,690 585,690 585,711" class="edge" marker-end="url(#ah)"/>
+<polyline points="678,748 897,748 897,656 881,656" class="edge" marker-end="url(#ah)"/>
+<rect x="673" y="729" width="23" height="15" rx="3" class="lbg"/><text x="684" y="740" text-anchor="middle" class="el">No</text>
+<polyline points="585,785 585,796 375,796 375,810" class="edge" marker-end="url(#ah)"/>
+<rect x="590" y="787" width="23" height="15" rx="3" class="lbg"/><text x="601" y="798" text-anchor="middle" class="el">Sí</text>
+<polyline points="375,870 375,881 165,881 165,895" class="edge" marker-end="url(#ah)"/>
+<polyline points="72,932 70,932 70,196 79,196" class="edge" marker-end="url(#ah)"/>
+<rect x="64" y="553" width="79" height="15" rx="3" class="lbg"/><text x="104" y="564" text-anchor="middle" class="el">Sí: subsana</text>
+<polyline points="165,969 165,1024 499,1024" class="edge" marker-end="url(#ah)"/>
+<rect x="168" y="973" width="23" height="15" rx="3" class="lbg"/><text x="179" y="984" text-anchor="middle" class="el">No</text>
+<polyline points="585,1054 585,1088" class="edge" marker-end="url(#ah)"/>
+<rect x="79.0" y="76" width="172" height="56" rx="28" class="term"/>
+<text x="165" y="94" text-anchor="middle" class="nt tw" font-size="12.5">Práctica concluida</text>
+<text x="165" y="110" text-anchor="middle" class="art tw">Art. 29</text>
+<rect x="79.0" y="166.0" width="172" height="60" rx="7" class="box"/>
+<text x="165" y="184" text-anchor="middle" class="nt" font-size="12.5">Imprime informe final</text>
+<text x="165" y="199" text-anchor="middle" class="nt" font-size="12.5">y declaración jurada</text>
+<text x="165" y="215" text-anchor="middle" class="art">Papel o correo</text>
+<circle cx="249.0" cy="168.0" r="11" class="pain"/><text x="249.0" y="172.0" text-anchor="middle" class="pt">1</text>
+<rect x="289.0" y="258.0" width="172" height="60" rx="7" class="box"/>
+<text x="375" y="282" text-anchor="middle" class="nt" font-size="12.5">Recibe en mesa de partes</text>
+<text x="375" y="297" text-anchor="middle" class="nt" font-size="12.5">y abre expediente</text>
+<rect x="289.0" y="350.0" width="172" height="60" rx="7" class="box"/>
+<text x="375" y="374" text-anchor="middle" class="nt" font-size="12.5">Deriva el expediente</text>
+<text x="375" y="389" text-anchor="middle" class="nt" font-size="12.5">físico al Presidente</text>
+<circle cx="459.0" cy="352.0" r="11" class="pain"/><text x="459.0" y="356.0" text-anchor="middle" class="pt">2</text>
+<rect x="499.0" y="442.0" width="172" height="60" rx="7" class="box"/>
+<text x="585" y="460" text-anchor="middle" class="nt" font-size="12.5">Asigna docente revisor</text>
+<text x="585" y="476" text-anchor="middle" class="art">Por memorándum</text>
+<rect x="709.0" y="534.0" width="172" height="60" rx="7" class="box"/>
+<text x="795" y="558" text-anchor="middle" class="nt" font-size="12.5">Lee el informe completo</text>
+<text x="795" y="573" text-anchor="middle" class="nt" font-size="12.5">a mano</text>
+<circle cx="879.0" cy="536.0" r="11" class="pain"/><text x="879.0" y="540.0" text-anchor="middle" class="pt">3</text>
+<rect x="709.0" y="626.0" width="172" height="60" rx="7" class="box"/>
+<text x="795" y="644" text-anchor="middle" class="nt" font-size="12.5">Redacta observaciones</text>
+<text x="795" y="659" text-anchor="middle" class="nt" font-size="12.5">sección por sección</text>
+<text x="795" y="675" text-anchor="middle" class="art">Sin plantilla común</text>
+<circle cx="879.0" cy="628.0" r="11" class="pain"/><text x="879.0" y="632.0" text-anchor="middle" class="pt">4</text>
+<polygon points="585,711.0 678.0,748 585,785.0 492.0,748" class="dec"/>
+<text x="585" y="740" text-anchor="middle" class="nt" font-size="11.5">¿Aprueba las</text>
+<text x="585" y="755" text-anchor="middle" class="nt" font-size="11.5">observaciones?</text>
+<rect x="289.0" y="810.0" width="172" height="60" rx="7" class="box"/>
+<text x="375" y="834" text-anchor="middle" class="nt" font-size="12.5">Notifica al alumno</text>
+<circle cx="459.0" cy="812.0" r="11" class="pain"/><text x="459.0" y="816.0" text-anchor="middle" class="pt">5</text>
+<polygon points="165,895.0 258.0,932 165,969.0 72.0,932" class="dec"/>
+<text x="165" y="924" text-anchor="middle" class="nt" font-size="11.5">¿Informe</text>
+<text x="165" y="939" text-anchor="middle" class="nt" font-size="11.5">observado?</text>
+<rect x="499.0" y="994.0" width="172" height="60" rx="7" class="box"/>
+<text x="585" y="1012" text-anchor="middle" class="nt" font-size="12.5">Emite dictamen</text>
+<text x="585" y="1027" text-anchor="middle" class="nt" font-size="12.5">de conformidad</text>
+<text x="585" y="1043" text-anchor="middle" class="art">Art. 10</text>
+<rect x="499.0" y="1088" width="172" height="56" rx="28" class="term"/>
+<text x="585" y="1110" text-anchor="middle" class="nt tw" font-size="12.5">Sigue a la constancia</text>
+</svg></div>
+<figcaption>Proceso actual: el expediente circula en papel y la revisión depende del criterio y el tiempo de cada docente.</figcaption></figure>
+<ol class="pain">
+<li><b>1</b><span>El alumno imprime y entrega en persona; cada corrección exige reimprimir.</span></li>
+<li><b>2</b><span>El expediente físico se traslada entre oficinas y no se sabe en qué paso está.</span></li>
+<li><b>3</b><span>El docente lee todo el informe a mano: es lento y depende de su disponibilidad.</span></li>
+<li><b>4</b><span>Sin plantilla ni banco de observaciones, dos docentes pueden observar cosas distintas en el mismo informe.</span></li>
+<li><b>5</b><span>La notificación al alumno depende de que Secretaría lo ubique.</span></li>
+</ol>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Proceso propuesto con IA</h2>
+<p class="lede">Los pasos en amarillo los hace el sistema. Ninguno aprueba ni rechaza un informe por su cuenta.</p>
+<figure><div class="scroll diag"><svg viewBox="0 0 1120 1370" role="img" aria-label="Proceso propuesto de revisión del informe final con apoyo de inteligencia artificial" font-family="Manrope, system-ui, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="60" y="0" width="210" height="1370" class="lane-a"/>
+<text x="165.0" y="30" text-anchor="middle" class="lh">Alumno</text>
+<rect x="270" y="0" width="210" height="1370" class="lane-b"/>
+<text x="375.0" y="30" text-anchor="middle" class="lh">Secretaría</text>
+<rect x="480" y="0" width="210" height="1370" class="lane-a"/>
+<text x="585.0" y="30" text-anchor="middle" class="lh">Presidente de Comisión</text>
+<rect x="690" y="0" width="210" height="1370" class="lane-b"/>
+<text x="795.0" y="30" text-anchor="middle" class="lh">Docente revisor</text>
+<rect x="900" y="0" width="210" height="1370" class="lane-a"/>
+<text x="1005.0" y="30" text-anchor="middle" class="lh">Sistema y módulo IA</text>
+<line x1="60" y1="48" x2="1120" y2="48" class="rule"/>
+<polyline points="165,132 165,166" class="edge" marker-end="url(#ah)"/>
+<polyline points="165,226 165,244 1005,244 1005,258" class="edge" marker-end="url(#ah)"/>
+<polyline points="1005,318 1005,336 585,336 585,350" class="edge" marker-end="url(#ah)"/>
+<polyline points="585,410 585,428 1005,428 1005,442" class="edge" marker-end="url(#ah)"/>
+<polyline points="1005,502 1005,534" class="edge" marker-end="url(#ah)"/>
+<polyline points="1005,594 1005,612 795,612 795,626" class="edge" marker-end="url(#ah)"/>
+<polyline points="795,686 795,718" class="edge" marker-end="url(#ah)"/>
+<polyline points="795,778 795,789 585,789 585,803" class="edge" marker-end="url(#ah)"/>
+<polyline points="678,840 897,840 897,656 881,656" class="edge" marker-end="url(#ah)"/>
+<rect x="675" y="821" width="23" height="15" rx="3" class="lbg"/><text x="686" y="832" text-anchor="middle" class="el">No</text>
+<polyline points="585,877 585,932 919,932" class="edge" marker-end="url(#ah)"/>
+<rect x="590" y="879" width="23" height="15" rx="3" class="lbg"/><text x="601" y="890" text-anchor="middle" class="el">Sí</text>
+<polyline points="1005,962 1005,980 375,980 375,994" class="edge" marker-end="url(#ah)"/>
+<polyline points="375,1054 375,1065 165,1065 165,1079" class="edge" marker-end="url(#ah)"/>
+<polyline points="72,1116 70,1116 70,196 79,196" class="edge" marker-end="url(#ah)"/>
+<rect x="64" y="645" width="79" height="15" rx="3" class="lbg"/><text x="104" y="656" text-anchor="middle" class="el">Sí: subsana</text>
+<polyline points="165,1153 165,1208 499,1208" class="edge" marker-end="url(#ah)"/>
+<rect x="168" y="1157" width="23" height="15" rx="3" class="lbg"/><text x="179" y="1168" text-anchor="middle" class="el">No</text>
+<polyline points="585,1238 585,1272" class="edge" marker-end="url(#ah)"/>
+<rect x="79.0" y="76" width="172" height="56" rx="28" class="term"/>
+<text x="165" y="94" text-anchor="middle" class="nt tw" font-size="12.5">Práctica concluida</text>
+<text x="165" y="110" text-anchor="middle" class="art tw">Art. 29</text>
+<rect x="79.0" y="166.0" width="172" height="60" rx="7" class="box"/>
+<text x="165" y="184" text-anchor="middle" class="nt" font-size="12.5">Sube informe F-06 y</text>
+<text x="165" y="199" text-anchor="middle" class="nt" font-size="12.5">declaración jurada</text>
+<text x="165" y="215" text-anchor="middle" class="art">En el sistema</text>
+<rect x="919.0" y="258.0" width="172" height="60" rx="7" class="box ia"/>
+<text x="1005" y="282" text-anchor="middle" class="nt iat" font-size="12.5">Crea el expediente digital</text>
+<text x="1005" y="297" text-anchor="middle" class="nt iat" font-size="12.5">y avisa al Presidente</text>
+<rect x="499.0" y="350.0" width="172" height="60" rx="7" class="box"/>
+<text x="585" y="368" text-anchor="middle" class="nt" font-size="12.5">Asigna docente revisor</text>
+<text x="585" y="384" text-anchor="middle" class="art">Desde su bandeja</text>
+<rect x="919.0" y="442.0" width="172" height="60" rx="7" class="box ia"/>
+<text x="1005" y="466" text-anchor="middle" class="nt iat" font-size="12.5">IA revisa reglamento,</text>
+<text x="1005" y="481" text-anchor="middle" class="nt iat" font-size="12.5">banco y plantilla F-06</text>
+<rect x="919.0" y="534.0" width="172" height="60" rx="7" class="box ia"/>
+<text x="1005" y="558" text-anchor="middle" class="nt iat" font-size="12.5">Genera borrador del</text>
+<text x="1005" y="573" text-anchor="middle" class="nt iat" font-size="12.5">memorándum por sección</text>
+<rect x="709.0" y="626.0" width="172" height="60" rx="7" class="box"/>
+<text x="795" y="644" text-anchor="middle" class="nt" font-size="12.5">Confirma, modifica, agrega</text>
+<text x="795" y="659" text-anchor="middle" class="nt" font-size="12.5">o elimina observaciones</text>
+<text x="795" y="675" text-anchor="middle" class="art">Última palabra: docente</text>
+<rect x="709.0" y="718.0" width="172" height="60" rx="7" class="box"/>
+<text x="795" y="742" text-anchor="middle" class="nt" font-size="12.5">Revisa vista previa y</text>
+<text x="795" y="757" text-anchor="middle" class="nt" font-size="12.5">envía al Presidente</text>
+<polygon points="585,803.0 678.0,840 585,877.0 492.0,840" class="dec"/>
+<text x="585" y="832" text-anchor="middle" class="nt" font-size="11.5">¿Aprueba el</text>
+<text x="585" y="847" text-anchor="middle" class="nt" font-size="11.5">memorándum?</text>
+<rect x="919.0" y="902.0" width="172" height="60" rx="7" class="box ia"/>
+<text x="1005" y="926" text-anchor="middle" class="nt iat" font-size="12.5">Genera el PDF y lo</text>
+<text x="1005" y="941" text-anchor="middle" class="nt iat" font-size="12.5">registra en el expediente</text>
+<rect x="289.0" y="994.0" width="172" height="60" rx="7" class="box"/>
+<text x="375" y="1018" text-anchor="middle" class="nt" font-size="12.5">Entrega el memorándum</text>
+<text x="375" y="1033" text-anchor="middle" class="nt" font-size="12.5">al alumno</text>
+<polygon points="165,1079.0 258.0,1116 165,1153.0 72.0,1116" class="dec"/>
+<text x="165" y="1108" text-anchor="middle" class="nt" font-size="11.5">¿Informe</text>
+<text x="165" y="1123" text-anchor="middle" class="nt" font-size="11.5">observado?</text>
+<rect x="499.0" y="1178.0" width="172" height="60" rx="7" class="box"/>
+<text x="585" y="1196" text-anchor="middle" class="nt" font-size="12.5">Emite dictamen</text>
+<text x="585" y="1211" text-anchor="middle" class="nt" font-size="12.5">de conformidad</text>
+<text x="585" y="1227" text-anchor="middle" class="art">Art. 10</text>
+<rect x="499.0" y="1272" width="172" height="56" rx="28" class="term"/>
+<text x="585" y="1294" text-anchor="middle" class="nt tw" font-size="12.5">Sigue a la constancia</text>
+</svg></div>
+<figcaption>Proceso propuesto: la IA prepara el borrador del memorándum; el docente lo ajusta y el Presidente lo aprueba antes de que llegue al alumno.</figcaption></figure>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Qué hace la IA y qué no</h2>
+<div class="cmp">
+<section><h3>Hace</h3><ul>
+<li>Revisa que estén todas las secciones del F-06: carátula, introducción, objetivos, alcance y limitaciones, información de la empresa, resumen, descripción del trabajo, conclusiones, recomendaciones, referencias, evidencias y anexos A1 a A5.</li>
+<li>Compara cada sección con el banco de observaciones y el reglamento (Art. 29, 31).</li>
+<li>Marca cada sección como conforme u observada, con el motivo.</li>
+<li>Redacta el borrador del memorándum: destinatario, remitente, asunto, fecha, alumno y la tabla N.°, descripción, observación y estado.</li>
+</ul></section>
+<section><h3>No hace</h3><ul>
+<li>No aprueba ni rechaza un informe: eso lo hacen el docente y el Presidente.</li>
+<li>No envía nada al alumno sin la aprobación del Presidente.</li>
+<li>No borra las observaciones del docente: cada cambio queda registrado, junto a lo que propuso la IA.</li>
+<li>No reemplaza la lectura del docente: le muestra dónde mirar primero.</li>
+</ul></section>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Supuestos de esta lámina</h2>
+<ol class="sup">
+<li><b class="n">A9</b><span>El proceso actual está reconstruido de la explicación del profesor (mesa de partes, traslado físico, revisión manual); conviene validarlo con él.</span></li>
+<li><b class="n">A6</b><span>El Presidente asigna al docente revisor; puede ser el supervisor de la práctica u otro docente.</span></li>
+<li><b class="n">A8</b><span>El formato del memorándum y el banco de observaciones son propios del proyecto (ver plantilla-informe-evaluacion.md), porque el profesor no entregó un modelo.</span></li>
+</ol>
+</div></section>
+</body>
+</html>

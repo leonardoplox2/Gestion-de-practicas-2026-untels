@@ -42,3 +42,8 @@ F-01 Carta de presentación · F-02 Convenio · F-03 Carta de compromiso · F-04
 - **A2** Ciclo y créditos se consultan al sistema académico; si no hay integración, el récord se sube y se valida a mano.
 - **A3** Se registran horas para comprobar el Art. 21.
 - **A4** Rol Administrador e inicio de sesión por rol (Avance 3).
+- **A5** Un módulo de IA prepara una preevaluación del informe final. Revisa el informe con base en el reglamento, el banco de observaciones y la plantilla del informe de evaluación. La IA solo propone. El docente revisor confirma, modifica, agrega o elimina cada observación y tiene la última palabra. Ver [ADR 0002](../adr/0002-evaluacion-informe-con-ia.md).
+- **A6** El Presidente de Comisión asigna al docente revisor. Puede ser el mismo docente supervisor de la práctica o un docente distinto.
+- **A7** Al presentar el informe final, el estudiante adjunta una declaración jurada y el expediente se deriva solo al Presidente de Comisión.
+- **A8** El informe de evaluación revisado sigue esta ruta: docente revisor → Presidente de Comisión → Secretaría → estudiante. El profesor no entregó un formato oficial, así que se usa la plantilla propia de [`plantilla-informe-evaluacion.md`](plantilla-informe-evaluacion.md).
+- **A9** El proceso actual de revisión (papel, mesa de partes, revisión manual) está reconstruido de la explicación del profesor; ver [`../procesos/proceso-actual-propuesto.html`](../procesos/proceso-actual-propuesto.html). Conviene validarlo con él.

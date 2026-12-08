@@ -1,6 +1,6 @@
 # Casos de uso
 
-Derivados del flujo de prácticas (RCO N.° 001-2020-UNTELS). Base: artículo del reglamento, disposición complementaria final (DCF), supuesto del flujo (S1–S9) o supuesto de diseño (A1–A4).
+Derivados del flujo de prácticas (RCO N.° 001-2020-UNTELS). Base: artículo del reglamento, disposición complementaria final (DCF), supuesto del flujo (S1–S9) o supuesto de diseño (A1–A8).
 
 
 ## Solicitud y carta de presentación
@@ -58,17 +58,25 @@ _Etapa 4 del flujo_
 
 | ID | Caso de uso | Actores | Base | Resultado o estado |
 |---|---|---|---|---|
-| CU-23 | Presentar informe final (F-06) | Estudiante | Art. 29, 31, F-06 | Informe presentado |
+| CU-23 | Presentar informe final (F-06) con declaración jurada | Estudiante | Art. 29, 31, F-06 · A7 | Informe presentado |
 | CU-24 | Adjuntar certificado de la entidad | (incluido o extensión) | Art. 29 | Certificado anexado |
 | CU-25 | Solicitar ampliación de plazo | Estudiante | Art. 30 | Ampliación solicitada |
-| CU-26 | Evaluar informe | Comisión de Prácticas | Art. 29 · 7 días háb. | Conforme u observado |
+| CU-26 | Evaluar informe | Docente revisor, asistido por IA | Art. 29 · 7 días háb. · A5 | Conforme u observado |
 | CU-27 | Observar informe | (incluido o extensión) | S5 | Informe observado |
 | CU-28 | Resolver ampliación | Director de Escuela | Art. 30 | Ampliación de plazo |
 | CU-29 | Emitir dictamen | Presidente de Comisión | Art. 10 | Conforme |
 | CU-30 | Emitir constancia de PPP | Director de Escuela | Art. 10, 32 · S7 | Constancia emitida |
 | CU-31 | Invalidar práctica por vencimiento | Temporizador | Art. 30 | Sin validez |
+| CU-39 | Derivar informe al Presidente de Comisión | Sistema | A7 | En revisión de Comisión |
+| CU-40 | Asignar docente revisor | Presidente de Comisión | Art. 10 · A6 | Revisor asignado |
+| CU-41 | Generar preevaluación con IA | Módulo de IA | A5 | Borrador de informe de evaluación |
+| CU-42 | Revisar observaciones de la IA | Docente revisor | A5 | Cada observación confirmada, modificada, agregada o eliminada |
+| CU-43 | Aprobar y entregar informe de evaluación | Docente revisor, Presidente de Comisión, Secretaría | Art. 10 · A8 | Informe de evaluación entregado al estudiante |
+| CU-44 | Mantener banco de observaciones y plantilla | Presidente de Comisión | A5 | Criterios vigentes |
 
-Relaciones: CU-23 «include» CU-24; CU-27 «extend» CU-26.
+Relaciones: CU-23 «include» CU-24; CU-23 «include» CU-39; CU-26 «include» CU-41; CU-26 «include» CU-42; CU-27 «extend» CU-26; CU-43 «include» CU-13.
+
+Detalle del flujo de evaluación (lo explicó el profesor del curso): [`../arquitectura/flujo-evaluacion-informe.md`](../arquitectura/flujo-evaluacion-informe.md).
 
 ## Servicios comunes
 
