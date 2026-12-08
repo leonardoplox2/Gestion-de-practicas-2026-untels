@@ -63,7 +63,7 @@ sequenceDiagram
     participant F as Frontend (Angular)
     participant G as API Gateway
     participant P as Servicio practicas
-    participant C as API de Claude
+    participant C as API de Gemini
     participant BD as PostgreSQL
 
     D->>F: Abre el expediente asignado

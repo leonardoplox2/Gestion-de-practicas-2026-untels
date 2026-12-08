@@ -5,7 +5,7 @@ Cada tarea: una rama `feature/Txx-...` y un PR a `main`. Verificación base de t
 ## Fase 1: Fundación (martes 8)
 
 - [ ] **T1. Infraestructura local** · M
-  - Aceptación: `docker compose -f infra/docker-compose.yml up -d` levanta PostgreSQL (2 bases) y Keycloak con el realm `sgpp`, 5 roles y un usuario de demo por rol; `.env.example` con `ANTHROPIC_API_KEY` vacía.
+  - Aceptación: `docker compose -f infra/docker-compose.yml up -d` levanta PostgreSQL (2 bases) y Keycloak con el realm `sgpp`, 5 roles y un usuario de demo por rol; `.env.example` con `GEMINI_API_KEY` vacía.
   - Verificar: obtener un token por `curl` con `estudiante.demo` y ver su rol en el JWT.
 - [ ] **T2. API Gateway** · S · depende de T1
   - Aceptación: rutas `/api/practicas/**` y `/api/documentos/**`; 401 sin token; versión de Spring Cloud compatible verificada.
@@ -29,7 +29,7 @@ Cada tarea: una rama `feature/Txx-...` y un PR a `main`. Verificación base de t
 - [ ] **T7. Asignar docente revisor (CU-40)** · S · depende de T6
   - Aceptación: el Presidente ve su bandeja y asigna un docente (A6); estado EN_REVISION.
 - [ ] **T8. Preevaluación con IA (CU-41, CU-44)** · M · depende de T7
-  - Aceptación: al asignar, `practicas` llama al puerto `EvaluadorInforme`; el adaptador Claude envía el PDF y el banco de observaciones y recibe JSON por criterio (conforme u observado + texto); sin clave usa el simulado; se guarda como borrador con origen IA.
+  - Aceptación: al asignar, `practicas` llama al puerto `EvaluadorInforme`; el adaptador Gemini envía el PDF y el banco de observaciones y recibe JSON por criterio (conforme u observado + texto); sin clave usa el simulado; se guarda como borrador con origen IA.
   - Verificar: pruebas con el simulado; una llamada real manual con clave.
 - [ ] **T9. Ver borrador de la IA** · S · depende de T8
   - Aceptación: el docente ve su bandeja y el borrador por criterio.

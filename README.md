@@ -4,7 +4,7 @@ Sistema web para gestionar las prácticas preprofesionales de la Facultad de Ing
 
 ## Arquitectura
 
-Híbrida: **microservicios**, cada uno organizado internamente en **N-capas orientadas al dominio** (presentación, aplicación, dominio, infraestructura). Ver [ADR 0001](docs/adr/0001-arquitectura-hibrida.md). La evaluación del informe final se apoya en la API de Claude: ver [ADR 0002](docs/adr/0002-evaluacion-informe-con-ia.md).
+Híbrida: **microservicios**, cada uno organizado internamente en **N-capas orientadas al dominio** (presentación, aplicación, dominio, infraestructura). Ver [ADR 0001](docs/adr/0001-arquitectura-hibrida.md). La evaluación del informe final se apoya en la API de Gemini (capa gratuita): ver [ADR 0002](docs/adr/0002-evaluacion-informe-con-ia.md).
 
 ```
 Angular (frontend) ──► API Gateway ──► microservicios (REST/JSON, OpenAPI)
@@ -23,7 +23,7 @@ Angular (frontend) ──► API Gateway ──► microservicios (REST/JSON, Op
 | Frontend | Angular 22 + TypeScript |
 | Base de datos | PostgreSQL (una por servicio) |
 | Documentos PDF (F-01 a F-06) | Plantillas HTML + OpenHTMLtoPDF |
-| IA (preevaluación del informe) | API de Claude con el SDK oficial de Java |
+| IA (preevaluación del informe) | API de Gemini (capa gratuita) con el SDK Google Gen AI para Java |
 | Plazos y alertas | Tareas programadas de Spring + Spring Mail |
 | Pruebas | JUnit 5, Testcontainers, Postman |
 | Infraestructura | Docker Compose, GitHub Actions |

@@ -15,7 +15,7 @@ Corregir aquí antes de aprobar; si nadie los cambia, se toman como válidos.
 | E5 | En desarrollo los correos se capturan con Mailpit (no se envían a nadie). |
 | E6 | No hay integración real con el sistema académico en la versión 1: el estudiante sube su récord y el Director lo valida (A2, variante manual). Se deja una interfaz para conectarlo luego. |
 | E7 | El sistema se entrega como demo local con Docker Compose; no hay despliegue a un servidor de la UNTELS. |
-| E8 | La preevaluación del informe final usa la API de Claude desde el servicio `practicas`; sin clave se usa un evaluador simulado (ADR 0002). |
+| E8 | La preevaluación del informe final usa la API de Gemini (capa gratuita) desde el servicio `practicas`; sin clave se usa un evaluador simulado (ADR 0002). |
 
 ## Alcance de la entrega del viernes (MVP)
 
@@ -69,7 +69,7 @@ Cada módulo tendrá su propia mini-spec (`docs/spec/SPEC-<id>.md`) al iniciar s
 
 ## Stack
 
-Java 25 LTS · Spring Boot 4.1 (Web, Security, Data JPA, Validation) · Flyway · springdoc-openapi · Spring Cloud Gateway · Keycloak · PostgreSQL (una base por servicio) · OpenHTMLtoPDF · Spring Mail · SDK de Java de Anthropic (API de Claude, ADR 0002) · Angular 22 + TypeScript · JUnit 5 · Testcontainers · Docker Compose · GitHub Actions · VS Code.
+Java 25 LTS · Spring Boot 4.1 (Web, Security, Data JPA, Validation) · Flyway · springdoc-openapi · Spring Cloud Gateway · Keycloak · PostgreSQL (una base por servicio) · OpenHTMLtoPDF · Spring Mail · SDK Google Gen AI para Java (API de Gemini, ADR 0002) · Angular 22 + TypeScript · JUnit 5 · Testcontainers · Docker Compose · GitHub Actions · VS Code.
 
 ## Comandos
 

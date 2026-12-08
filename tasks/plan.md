@@ -12,7 +12,7 @@ El trabajo se corta en **rebanadas verticales**: cada tarea entrega API + base +
 - **REST síncrono** entre servicios (E2): `practicas` llama a `documentos` para generar el PDF.
 - **Un PostgreSQL con 2 bases** (`sgpp_practicas`, `sgpp_documentos`) en Docker.
 - **Keycloak con realm importado** desde JSON: roles `ESTUDIANTE`, `PRESIDENTE_COMISION`, `DOCENTE`, `SECRETARIA`, `ADMIN` y un usuario de demo por rol.
-- **IA (ADR 0002):** puerto `EvaluadorInforme` en el dominio; adaptador `EvaluadorInformeClaude` (SDK oficial de Java, `claude-opus-5-5`, salida estructurada) y `EvaluadorInformeSimulado` para pruebas y demo sin clave.
+- **IA (ADR 0002):** puerto `EvaluadorInforme` en el dominio; adaptador `EvaluadorInformeGemini` (SDK Google Gen AI para Java, modelo configurable, por defecto `gemini-3.8-flash`, salida JSON) y `EvaluadorInformeSimulado` para pruebas y demo sin clave.
 - **Contratos de API (Paso 3 de la hoja de ruta):** cada servicio expone OpenAPI con springdoc; se exporta a `docs/api/` al cerrar cada rebanada. No se escribe OpenAPI a mano antes del código, por plazo.
 - **Plazos configurables** en `application.yml` (141 créditos, 6.º ciclo, 6 h/día, 30 h/sem, 300 h, 30 días, 7 días hábiles). Para la demo, el plazo de 30 días se puede bajar a minutos.
 - **Historial de estados:** cada cambio de estado de solicitud o práctica guarda fecha, usuario y motivo (base de CU-33).
@@ -39,7 +39,7 @@ Cada fase termina en un **checkpoint** que tú verificas en tu computadora antes
 |---|---|---|
 | Cada tarea | `incremental-implementation` + `test-driven-development` | Avanzar en pasos pequeños con pruebas |
 | Cada tarea | `ponytail` | Código mínimo, menos tokens |
-| T8 | `claude-api` | Integrar la API de Claude con el SDK de Java sin adivinar la API |
+| T8 | `source-driven-development` | Integrar Gemini siguiendo la documentación oficial del SDK, sin adivinar la API |
 | T5, T6 | `frontend-ui-engineering` | Solo al crear la base del frontend y el primer patrón de pantalla; las demás pantallas lo copian |
 | T4 | `ci-cd-and-automation` | Una vez, para la CI |
 | T16 | `code-review` (nivel medio) + `security-review` | Una sola revisión al final, no por tarea |
