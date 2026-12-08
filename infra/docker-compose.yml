@@ -1,0 +1,35 @@
+# Infraestructura local del MVP (T1): PostgreSQL con 2 bases y Keycloak con el realm sgpp.
+# Uso: docker compose -f infra/docker-compose.yml up -d
+name: sgpp
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sgpp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sgpp}
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sgpp}"]
+      interval: 5s
+      retries: 10
+
+  keycloak:
+    image: keycloak/keycloak:26.8
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_HTTP_PORT: 8180
+    ports:
+      - "8180:8180"
+    volumes:
+      - ./keycloak/realm-sgpp.json:/opt/keycloak/data/import/realm-sgpp.json:ro
+
+volumes:
+  pgdata:

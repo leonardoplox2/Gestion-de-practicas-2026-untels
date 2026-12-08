@@ -4,7 +4,7 @@ Cada tarea: una rama `feature/Txx-...` y un PR a `main`. Verificación base de t
 
 ## Fase 1: Fundación (martes 8)
 
-- [ ] **T1. Infraestructura local** · M
+- [x] **T1. Infraestructura local** · M
   - Aceptación: `docker compose -f infra/docker-compose.yml up -d` levanta PostgreSQL (2 bases) y Keycloak con el realm `sgpp`, 5 roles y un usuario de demo por rol; `.env.example` con `GEMINI_API_KEY` vacía.
   - Verificar: obtener un token por `curl` con `estudiante.demo` y ver su rol en el JWT.
 - [ ] **T2. API Gateway** · S · depende de T1

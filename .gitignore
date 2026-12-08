@@ -35,3 +35,6 @@ Thumbs.db
 # Datos locales de Docker y archivos subidos
 infra/data/
 uploads/
+
+# Carpetas de herramientas locales
+.omc/
