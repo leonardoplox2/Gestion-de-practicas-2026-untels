@@ -3,6 +3,9 @@ package pe.edu.untels.sgpp.practicas.presentacion;
 import java.io.IOException;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -19,6 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import pe.edu.untels.sgpp.practicas.aplicacion.AprobarMemorandum;
 import pe.edu.untels.sgpp.practicas.aplicacion.AsignarRevisor;
+import pe.edu.untels.sgpp.practicas.aplicacion.ElaborarMemorandum;
+import pe.edu.untels.sgpp.practicas.aplicacion.EntregarMemorandum;
 import pe.edu.untels.sgpp.practicas.aplicacion.ConsultarExpedientes;
 import pe.edu.untels.sgpp.practicas.aplicacion.PresentarInforme;
 import pe.edu.untels.sgpp.practicas.dominio.ArchivoPdf;
@@ -37,10 +42,15 @@ public class ExpedienteController {
     private final ConsultarExpedientes consultarExpedientes;
     private final AsignarRevisor asignarRevisor;
     private final AprobarMemorandum aprobarMemorandum;
+    private final EntregarMemorandum entregarMemorandum;
+    private final ElaborarMemorandum memorandum;
     private final DocenteRepositorio docentes;
 
     public ExpedienteController(PresentarInforme presentarInforme, ConsultarExpedientes consultarExpedientes,
-            AsignarRevisor asignarRevisor, AprobarMemorandum aprobarMemorandum, DocenteRepositorio docentes) {
+            AsignarRevisor asignarRevisor, AprobarMemorandum aprobarMemorandum,
+            EntregarMemorandum entregarMemorandum, ElaborarMemorandum memorandum, DocenteRepositorio docentes) {
+        this.entregarMemorandum = entregarMemorandum;
+        this.memorandum = memorandum;
         this.presentarInforme = presentarInforme;
         this.consultarExpedientes = consultarExpedientes;
         this.asignarRevisor = asignarRevisor;
@@ -65,9 +75,23 @@ public class ExpedienteController {
         return ResponseEntity.of(consultarExpedientes.delEstudiante(usuario(token)));
     }
 
-    /** Bandeja del Presidente de la Comisión (CU-39, CU-40). */
+    /** CU-33 + CU-43: el estudiante descarga el memorándum cuando Secretaría ya se lo entregó. */
+    @GetMapping("/yo/expediente/memorandum")
+    @PreAuthorize("hasRole('ESTUDIANTE')")
+    public ResponseEntity<byte[]> miMemorandum(@AuthenticationPrincipal Jwt token) {
+        Expediente expediente = consultarExpedientes.delEstudiante(usuario(token))
+                .filter(e -> e.estado() == EstadoExpediente.ENTREGADO)
+                .orElseThrow(() -> new ReglaNegocioException("Tu memorándum aún no ha sido entregado"));
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename("memorandum-expediente-" + expediente.id() + ".pdf").build().toString())
+                .body(memorandum.pdf(expediente.id()));
+    }
+
+    /** Bandejas del Presidente de la Comisión (CU-39, CU-40, CU-43) y de Secretaría (memorándums aprobados). */
     @GetMapping("/expedientes")
-    @PreAuthorize("hasRole('PRESIDENTE_COMISION')")
+    @PreAuthorize("hasRole('PRESIDENTE_COMISION') or (hasRole('SECRETARIA') and #estado.name() == 'APROBADO')")
     public List<ResumenExpediente> porEstado(@RequestParam EstadoExpediente estado) {
         return consultarExpedientes.porEstado(estado);
     }
@@ -104,6 +128,13 @@ public class ExpedienteController {
     @PreAuthorize("hasRole('PRESIDENTE_COMISION')")
     public ResumenExpediente devolver(@PathVariable Long id, @RequestBody DevolucionRequest solicitud) {
         return aprobarMemorandum.devolver(id, solicitud.comentario());
+    }
+
+    /** CU-43: Secretaría marca la entrega del memorándum al estudiante. */
+    @PostMapping("/expedientes/{id}/entrega")
+    @PreAuthorize("hasRole('SECRETARIA')")
+    public ResumenExpediente entregar(@PathVariable Long id) {
+        return entregarMemorandum.entregar(id);
     }
 
     private static String usuario(Jwt token) {

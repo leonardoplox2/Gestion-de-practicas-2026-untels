@@ -12,7 +12,7 @@ class EnvioMemorandumTest {
 
     private static final LocalDate HOY = LocalDate.of(2026, 12, 10);
     private final Expediente enRevision = new Expediente(1L, 1L, "estudiante.demo", EstadoExpediente.EN_REVISION,
-            HOY.minusDays(2), false, "docente.demo", null, null, null);
+            HOY.minusDays(2), false, "docente.demo", null, null, null, null);
 
     private static Observacion propuesta(EstadoObservacion estado) {
         return Observacion.borradorDeIa(1L,
@@ -73,5 +73,16 @@ class EnvioMemorandumTest {
         assertThat(devuelto.comentarioDevolucion()).isEqualTo("Revisa de nuevo los anexos");
         assertThat(devuelto.resultado()).isNull();
         assertThatThrownBy(enRevision::aprobar).isInstanceOf(ReglaNegocioException.class);
+    }
+
+    @Test
+    void secretariaEntregaSoloLoAprobado() {
+        var enviado = enRevision.enviarAlPresidente(List.of(propuesta(EstadoObservacion.CONFORME).confirmar()), HOY);
+
+        assertThatThrownBy(() -> enviado.entregar(HOY)).isInstanceOf(ReglaNegocioException.class);
+        var entregado = enviado.aprobar().entregar(HOY.plusDays(1));
+        assertThat(entregado.estado()).isEqualTo(EstadoExpediente.ENTREGADO);
+        assertThat(entregado.resultado()).isEqualTo(EstadoObservacion.CONFORME);
+        assertThat(entregado.fechaEntrega()).isEqualTo(HOY.plusDays(1));
     }
 }

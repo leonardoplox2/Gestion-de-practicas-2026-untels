@@ -108,6 +108,7 @@ public class RevisionController {
     // CU-13: vista previa del memorándum y envío al Presidente.
 
     @GetMapping("/expedientes/{id}/memorandum")
+    @PreAuthorize("hasAnyRole('DOCENTE', 'PRESIDENTE_COMISION', 'SECRETARIA')")
     public ResponseEntity<byte[]> memorandum(@PathVariable Long id, JwtAuthenticationToken token) {
         autorizado(id, token);
         return ResponseEntity.ok()
@@ -126,9 +127,10 @@ public class RevisionController {
     /** Un docente solo ve los expedientes que se le asignaron; el Presidente ve todos. */
     private ResumenExpediente autorizado(Long id, JwtAuthenticationToken token) {
         ResumenExpediente expediente = consultarRevision.expediente(id);
-        boolean esPresidente = token.getAuthorities().stream()
-                .anyMatch(a -> "ROLE_PRESIDENTE_COMISION".equals(a.getAuthority()));
-        if (!esPresidente && !Objects.equals(expediente.docenteRevisor(), usuario(token))) {
+        // Secretaría solo llega aquí desde el memorándum (el resto del controlador no la admite).
+        boolean veTodo = token.getAuthorities().stream().anyMatch(a -> "ROLE_PRESIDENTE_COMISION".equals(a.getAuthority())
+                || "ROLE_SECRETARIA".equals(a.getAuthority()));
+        if (!veTodo && !Objects.equals(expediente.docenteRevisor(), usuario(token))) {
             throw new AccessDeniedException("El expediente " + id + " no está asignado a este docente");
         }
         return expediente;

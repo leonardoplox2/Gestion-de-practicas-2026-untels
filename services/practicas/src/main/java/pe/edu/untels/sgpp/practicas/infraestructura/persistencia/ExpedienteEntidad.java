@@ -30,6 +30,7 @@ class ExpedienteEntidad {
     EstadoObservacion resultado;
     LocalDate fechaEnvio;
     String comentarioDevolucion;
+    LocalDate fechaEntrega;
 
     static ExpedienteEntidad de(Expediente e) {
         var entidad = new ExpedienteEntidad();
@@ -43,11 +44,12 @@ class ExpedienteEntidad {
         entidad.resultado = e.resultado();
         entidad.fechaEnvio = e.fechaEnvio();
         entidad.comentarioDevolucion = e.comentarioDevolucion();
+        entidad.fechaEntrega = e.fechaEntrega();
         return entidad;
     }
 
     Expediente aDominio() {
         return new Expediente(id, practicaId, estudianteUsuario, estado, fechaPresentacion, fueraDePlazo, docenteRevisor, resultado, fechaEnvio,
-                comentarioDevolucion);
+                comentarioDevolucion, fechaEntrega);
     }
 }

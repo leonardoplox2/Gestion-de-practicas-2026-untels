@@ -5,5 +5,6 @@ public enum EstadoExpediente {
     POR_ASIGNAR,
     EN_REVISION,
     EN_APROBACION,
-    APROBADO
+    APROBADO,
+    ENTREGADO
 }

@@ -45,7 +45,7 @@ Cada tarea: una rama `feature/Txx-...` y un PR a `main`. Verificación base de t
   - Aceptación: `documentos` genera el PDF con la plantilla de `plantilla-informe-evaluacion.md`; el docente lo previsualiza y lo envía al Presidente.
 - [x] **T12. Aprobar o devolver (CU-43)** · S · depende de T11
   - Aceptación: el Presidente aprueba o devuelve al docente con comentario.
-- [ ] **T13. Entrega por Secretaría (CU-43)** · S · depende de T12
+- [x] **T13. Entrega por Secretaría (CU-43)** · S · depende de T12
   - Aceptación: Secretaría marca la entrega; el estudiante ve y descarga el memorándum; estado OBSERVADO o CONFORME.
 - [ ] **T14. Reevaluación de un informe observado** · S · depende de T13
   - Aceptación: el estudiante sube una nueva versión y el flujo vuelve a T8 conservando el historial.

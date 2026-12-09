@@ -205,6 +205,29 @@ class ExpedienteControllerTest {
                 .andExpect(jsonPath("$.estado").value("APROBADO"))
                 .andExpect(jsonPath("$.resultado").value("OBSERVADO"));
 
+        // T13 (CU-43): Secretaría entrega y el estudiante descarga el memorándum.
+        var secretaria = tokenDe("secretaria.demo", "SECRETARIA");
+        mvc.perform(get("/api/practicas/expedientes").param("estado", "POR_ASIGNAR").with(secretaria))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/practicas/expedientes").param("estado", "APROBADO").with(secretaria))
+                .andExpect(jsonPath("$[0].id").value(1));
+        mvc.perform(get("/api/practicas/expedientes/1/observaciones").with(secretaria))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/practicas/expedientes/1/memorandum").with(secretaria))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/practicas/yo/expediente/memorandum").with(estudiante))
+                .andExpect(status().isConflict());
+        mvc.perform(post("/api/practicas/expedientes/1/entrega").with(presidente))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/practicas/expedientes/1/entrega").with(secretaria))
+                .andExpect(jsonPath("$.estado").value("ENTREGADO"));
+        mvc.perform(get("/api/practicas/yo/expediente/memorandum").with(estudiante))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_PDF));
+        mvc.perform(get("/api/practicas/yo/expediente").with(estudiante))
+                .andExpect(jsonPath("$.estado").value("ENTREGADO"))
+                .andExpect(jsonPath("$.resultado").value("OBSERVADO"));
+
         // No se presenta dos veces.
         mvc.perform(multipart("/api/practicas/yo/expediente")
                         .file(pdf("informe", "otra.pdf"))

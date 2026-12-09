@@ -19,7 +19,7 @@ interface Practica {
 
 /** Etapas del informe final según el flujo propuesto (CU-39 a CU-43). */
 /** Cuántas etapas están cumplidas según el estado del expediente. */
-const ETAPAS_CUMPLIDAS: Record<EstadoExpediente, number> = { POR_ASIGNAR: 1, EN_REVISION: 2, EN_APROBACION: 4, APROBADO: 5 };
+const ETAPAS_CUMPLIDAS: Record<EstadoExpediente, number> = { POR_ASIGNAR: 1, EN_REVISION: 2, EN_APROBACION: 4, APROBADO: 5, ENTREGADO: 6 };
 
 const ETAPAS = ['Presentado', 'Docente asignado', 'Preevaluación IA', 'Revisión docente', 'Aprobado', 'Entregado'];
 
@@ -57,8 +57,24 @@ const ETAPAS = ['Presentado', 'Docente asignado', 'Preevaluación IA', 'Revisió
               <li [class.cumplida]="i < cumplidas()">{{ etapa }}</li>
             }
           </ol>
-          @if (expediente()) {
-            <p>Tu informe ya fue presentado. Sigue su avance en esta línea de etapas.</p>
+          @if (expediente(); as e) {
+            @if (e.estado === 'ENTREGADO') {
+              <div class="resultado">
+                <p>
+                  Resultado de la revisión:
+                  <span class="estado" [class.estado-exito]="e.resultado === 'CONFORME'" [class.estado-pendiente]="e.resultado === 'OBSERVADO'">
+                    {{ e.resultado === 'CONFORME' ? 'Conforme' : 'Observado' }}
+                  </span>
+                  · entregado el {{ e.fechaEntrega | date: 'dd/MM/yyyy' }}
+                </p>
+                <button class="boton" type="button" (click)="descargarMemorandum()">Descargar memorándum (PDF)</button>
+              </div>
+              @if (e.resultado === 'OBSERVADO') {
+                <p>Corrige tu informe según las observaciones del memorándum y vuelve a presentarlo.</p>
+              }
+            } @else {
+              <p>Tu informe ya fue presentado. Sigue su avance en esta línea de etapas.</p>
+            }
           } @else if (p.estado === 'CONCLUIDA') {
             <p>Tu práctica está concluida. El siguiente paso es presentar tu informe final con la declaración jurada.</p>
             <a class="boton" routerLink="/informe">Presentar informe final</a>
@@ -71,6 +87,7 @@ const ETAPAS = ['Presentado', 'Docente asignado', 'Preevaluación IA', 'Revisió
   `,
   styles: `
     .seguimiento { margin-top: 1.5rem; }
+    .resultado { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
     .etapas { display: flex; list-style: none; padding: 0; margin: 0 0 1.25rem; counter-reset: etapa; }
     .etapas li {
       flex: 1; position: relative; text-align: center; font-size: 0.8rem; color: var(--texto-suave);
@@ -99,6 +116,15 @@ export class MiPractica {
     const e = this.expediente();
     return e ? ETAPAS_CUMPLIDAS[e.estado] : 0;
   });
+  protected descargarMemorandum(): void {
+    this.http.get(`${API_URL}/practicas/yo/expediente/memorandum`, { responseType: 'blob' }).subscribe((pdf) => {
+      const enlace = document.createElement('a');
+      enlace.href = URL.createObjectURL(pdf);
+      enlace.download = 'memorandum-informe-final.pdf';
+      enlace.click();
+    });
+  }
+
   protected readonly practica = toSignal(
     this.http
       .get<Practica>(`${API_URL}/practicas/yo`)
