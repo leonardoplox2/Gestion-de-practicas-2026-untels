@@ -53,21 +53,41 @@ form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap
 .lu-usuario-fijo { margin: 0; font-weight: 600; }
 .lu-registro { margin-top: 1.25rem; font-size: 0.82rem; color: #6b7785; }
 
-/* Mascota: búho original en los colores de la universidad */
-.lu-buho { width: 112px; height: 94px; margin: 0.25rem 0 -0.4rem; overflow: visible; }
-.lu-buho .cuerpo { fill: #0e4a73; }
-.lu-buho .oreja { fill: #0e4a73; }
-.lu-buho .ojo { fill: #fff; stroke: #d4a02a; stroke-width: 3; }
-.lu-buho .pupila { fill: #1d2733; }
-.lu-buho .brillo { fill: #fff; }
-.lu-buho .pico { fill: #d4a02a; }
-.lu-buho .ala { fill: #1f75af; transition: transform 0.35s cubic-bezier(.5, 1.6, .4, 1); transform-box: fill-box; }
-.lu-buho .ala.izquierda { transform-origin: 30% 100%; }
-.lu-buho .ala.derecha { transform-origin: 70% 100%; }
-.lu-buho.tapado .ala.izquierda { transform: translate(14px, -30px) rotate(28deg); }
-.lu-buho.tapado .ala.derecha { transform: translate(-14px, -30px) rotate(-28deg); }
-.lu-buho.espiando .ala.derecha { transform: translate(-8px, -14px) rotate(-12deg); }
+/* Mascota: llama original con chalina en los colores de la universidad */
+.lu-llama { width: 118px; height: 108px; margin: 0.25rem 0 -0.55rem; overflow: visible; }
+.lu-llama .oreja, .lu-llama .cabeza, .lu-llama .cuello { fill: #f6efe2; stroke: #d9c7a5; stroke-width: 1.5; }
+.lu-llama .oreja-dentro { fill: #e8b8a8; }
+.lu-llama .flequillo { fill: #fffaf0; stroke: #d9c7a5; stroke-width: 1.2; }
+.lu-llama .pompon { fill: #d4a02a; }
+.lu-llama .hocico { fill: #fffaf0; stroke: #e3d4b8; stroke-width: 1.2; }
+.lu-llama .nariz, .lu-llama .boca { fill: none; stroke: #5b4a3a; stroke-width: 1.8; stroke-linecap: round; }
+.lu-llama .ojo { fill: #fff; stroke: #5b4a3a; stroke-width: 1.2; }
+.lu-llama .pupila { fill: #2b2420; }
+.lu-llama .brillo { fill: #fff; }
+.lu-llama .mejilla { fill: #f3b3a6; opacity: 0.7; }
+.lu-llama .chalina { fill: #1f75af; }
+.lu-llama .chalina-franja { stroke: #d4a02a; stroke-width: 2.5; }
+.lu-llama .parpado { fill: #f6efe2; stroke: #d9c7a5; stroke-width: 1; transform: scaleY(0); transform-box: fill-box; transform-origin: top; transition: transform 0.25s ease; }
+.lu-llama .pestanas { fill: none; stroke: #5b4a3a; stroke-width: 1.6; stroke-linecap: round; opacity: 0; transition: opacity 0.2s; }
+.lu-llama.tapado .parpado, .lu-llama.espiando .parpado.izquierdo { transform: scaleY(1); }
+.lu-llama.tapado .pestanas, .lu-llama.espiando .pestanas.izquierdo { opacity: 1; }
+.lu-llama .oreja, .lu-llama .oreja-dentro, .lu-llama .pompon { transform-box: view-box; transform-origin: 60px 40px; transition: transform 0.3s; }
+.lu-llama.tapado .oreja, .lu-llama.tapado .oreja-dentro, .lu-llama.tapado .pompon { transform: scaleY(0.92); }
 #pupilas { transition: transform 0.08s linear; }
+
+/* Transición de entrada: dos franjas azules que se abren hacia arriba y hacia abajo */
+.lu-cortina { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+.lu-cortina div {
+  position: absolute; left: 0; right: 0; height: 50.5%;
+  background: linear-gradient(180deg, #0e4a73, #1f75af);
+  animation: 0.9s cubic-bezier(.7, 0, .2, 1) 0.25s both;
+}
+.lu-cortina .arriba { top: 0; border-bottom: 4px solid #d4a02a; animation-name: abrir-arriba; }
+.lu-cortina .abajo { bottom: 0; border-top: 4px solid #d4a02a; background: linear-gradient(0deg, #0e4a73, #1f75af); animation-name: abrir-abajo; }
+@keyframes abrir-arriba { to { transform: translateY(-102%); } }
+@keyframes abrir-abajo { to { transform: translateY(102%); } }
+.lu { animation: aparecer 0.7s ease 0.6s both; }
+@keyframes aparecer { from { opacity: 0; transform: scale(0.96); } }
 
 /* Panel de bienvenida con borde ondulado y constelaciones */
 .lu-bienvenida { position: relative; background: linear-gradient(150deg, #1f75af 0%, #0e4a73 70%, #0a3656 100%); color: #fff; overflow: hidden; }
@@ -85,5 +105,7 @@ form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap
   .lu-formulario { padding: 2rem 1.5rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lu-buho .ala, #pupilas { transition: none; }
+  .lu-llama .parpado, #pupilas { transition: none; }
+  .lu-cortina { display: none; }
+  .lu { animation: none; }
 }

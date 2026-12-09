@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="${url.resourcesPath}/css/login-untels.css">
 </head>
 <body>
+<div class="lu-cortina" aria-hidden="true"><div class="arriba"></div><div class="abajo"></div></div>
 <main class="lu">
   <section class="lu-formulario">
     <img class="lu-logo" src="${url.resourcesPath}/img/logo-untels.png" alt="Universidad Nacional Tecnológica de Lima Sur">
@@ -18,18 +19,30 @@
     <h1>¡Hola!</h1>
     <p class="lu-sub">Inicia sesión con tu cuenta del sistema</p>
 
-    <#-- Mascota: un búho que sigue el cursor con la mirada y se tapa los ojos al escribir la contraseña. -->
-    <svg class="lu-buho" id="buho" viewBox="0 0 120 100" aria-hidden="true">
-      <path class="cuerpo" d="M22 100 C18 62 30 30 60 30 C90 30 102 62 98 100 Z"/>
-      <path class="oreja" d="M34 40 L28 18 L48 33 Z"/><path class="oreja" d="M86 40 L92 18 L72 33 Z"/>
-      <circle class="ojo" cx="44" cy="55" r="15"/><circle class="ojo" cx="76" cy="55" r="15"/>
+    <#-- Mascota: una llama que sigue el cursor con la mirada y cierra los ojos al escribir la contraseña. -->
+    <svg class="lu-llama" id="mascota" viewBox="0 0 120 110" aria-hidden="true">
+      <path class="oreja" d="M36 30 C30 14 32 4 38 2 C44 6 46 18 44 32 Z"/>
+      <path class="oreja" d="M84 30 C90 14 88 4 82 2 C76 6 74 18 76 32 Z"/>
+      <path class="oreja-dentro" d="M38 26 C35 16 36 9 38.5 7 C41 10 42 18 41.5 27 Z"/>
+      <path class="oreja-dentro" d="M82 26 C85 16 84 9 81.5 7 C79 10 78 18 78.5 27 Z"/>
+      <path class="pompon" d="M82 2 C86 -2 92 0 90 5 C94 6 92 12 87 10 C85 13 80 11 81 7 Z"/>
+      <path class="cuello" d="M38 110 C36 90 40 76 46 70 L74 70 C80 76 84 90 82 110 Z"/>
+      <path class="cabeza" d="M30 48 C30 30 42 22 60 22 C78 22 90 30 90 48 C90 66 78 76 60 76 C42 76 30 66 30 48 Z"/>
+      <path class="flequillo" d="M44 26 C48 16 54 20 56 14 C60 20 64 14 68 20 C72 16 76 22 76 28 C68 30 52 30 44 26 Z"/>
+      <ellipse class="hocico" cx="60" cy="62" rx="15" ry="11"/>
+      <path class="nariz" d="M55 58 Q60 61 65 58"/>
+      <path class="boca" d="M54 66 Q60 70 66 66"/>
+      <circle class="ojo" cx="46" cy="46" r="7.5"/><circle class="ojo" cx="74" cy="46" r="7.5"/>
       <g id="pupilas">
-        <circle class="pupila" cx="44" cy="55" r="6.5"/><circle class="pupila" cx="76" cy="55" r="6.5"/>
-        <circle class="brillo" cx="46" cy="52" r="2"/><circle class="brillo" cx="78" cy="52" r="2"/>
+        <circle class="pupila" cx="46" cy="46" r="4.2"/><circle class="pupila" cx="74" cy="46" r="4.2"/>
+        <circle class="brillo" cx="47.5" cy="44.3" r="1.3"/><circle class="brillo" cx="75.5" cy="44.3" r="1.3"/>
       </g>
-      <path class="pico" d="M55 66 L65 66 L60 75 Z"/>
-      <path class="ala izquierda" d="M22 100 C10 80 14 66 28 62 C36 74 36 90 34 100 Z"/>
-      <path class="ala derecha" d="M98 100 C110 80 106 66 92 62 C84 74 84 90 86 100 Z"/>
+      <rect class="parpado izquierdo" x="37.5" y="37.5" width="17" height="17" rx="8.5"/>
+      <rect class="parpado derecho" x="65.5" y="37.5" width="17" height="17" rx="8.5"/>
+      <path class="pestanas izquierdo" d="M40 53 Q46 56 52 53"/><path class="pestanas derecho" d="M68 53 Q74 56 80 53"/>
+      <circle class="mejilla" cx="38" cy="58" r="4"/><circle class="mejilla" cx="82" cy="58" r="4"/>
+      <path class="chalina" d="M42 78 L78 78 L76 88 L44 88 Z"/>
+      <path class="chalina-franja" d="M43 82 L77 82"/>
     </svg>
 
     <#if message?has_content && !messagesPerField.existsError('username','password') && (message.type != 'warning' || !isAppInitiatedAction??)>

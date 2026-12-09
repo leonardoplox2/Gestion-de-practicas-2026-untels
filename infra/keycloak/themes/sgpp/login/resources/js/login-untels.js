@@ -1,26 +1,26 @@
-// Login UNTELS: mirada del búho, mostrar contraseña y constelaciones animadas (sin dependencias).
+// Login UNTELS: mirada de la llama, mostrar contraseña y constelaciones animadas (sin dependencias).
 (function () {
-  var buho = document.getElementById('buho');
+  var mascota = document.getElementById('mascota');
   var pupilas = document.getElementById('pupilas');
   var clave = document.getElementById('password');
   var ver = document.getElementById('ver-clave');
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // El búho sigue el cursor con la mirada.
+  // La llama sigue el cursor con la mirada.
   document.addEventListener('mousemove', function (e) {
-    if (!buho || buho.classList.contains('tapado')) return;
-    var r = buho.getBoundingClientRect();
+    if (!mascota || mascota.classList.contains('tapado')) return;
+    var r = mascota.getBoundingClientRect();
     var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * 0.55);
-    var d = Math.max(1, Math.hypot(dx, dy)), m = Math.min(5, d / 40);
+    var d = Math.max(1, Math.hypot(dx, dy)), m = Math.min(3, d / 50);
     pupilas.setAttribute('transform', 'translate(' + (dx / d * m).toFixed(1) + ' ' + (dy / d * m).toFixed(1) + ')');
   });
 
-  // Al escribir la contraseña se tapa los ojos; si la muestras, espía con un ojo.
+  // Al escribir la contraseña cierra los ojos; si la muestras, espía con un ojo.
   function actualizar() {
     var enClave = document.activeElement === clave;
     var visible = clave && clave.type === 'text';
-    buho.classList.toggle('tapado', enClave && !visible);
-    buho.classList.toggle('espiando', enClave && visible);
+    mascota.classList.toggle('tapado', enClave && !visible);
+    mascota.classList.toggle('espiando', enClave && visible);
   }
   if (clave) {
     clave.addEventListener('focus', actualizar);
