@@ -6,15 +6,16 @@ body {
   background: #0e4a73;
   display: grid; place-items: center; padding: 1.5rem; color: #1d2733;
 }
-/* Fondo: foto del frontis de la UNTELS con un velo azul para que la tarjeta se lea bien y un zoom lento */
+/* Fondo: foto del frontis (ya viene desenfocada en el JPG) con un velo azul y un zoom lento.
+   Sin backdrop-filter: recalcular el desenfoque en cada cuadro del zoom hacía lenta la página. */
 body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; }
 body::before {
   background: url("../img/campus-untels.jpg") center 40% / cover no-repeat;
   animation: acercar 24s ease-in-out infinite alternate;
+  will-change: transform;  /* el zoom lo hace la GPU sin repintar la página */
 }
 body::after {
   background: linear-gradient(160deg, rgb(14 74 115 / 0.78) 0%, rgb(31 117 175 / 0.45) 55%, rgb(14 74 115 / 0.7) 100%);
-  backdrop-filter: blur(2px);
 }
 @keyframes acercar { from { transform: scale(1); } to { transform: scale(1.08); } }
 .lu { position: relative; }

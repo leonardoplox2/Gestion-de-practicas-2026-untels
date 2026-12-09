@@ -88,12 +88,12 @@
   // Constelaciones: estrellas que se mueven despacio y se unen con líneas cuando están cerca.
   var lienzo = document.getElementById('constelaciones');
   if (!lienzo || getComputedStyle(lienzo.parentElement).display === 'none') return;
-  var ctx = lienzo.getContext('2d'), estrellas = [], ancho, alto, escala = window.devicePixelRatio || 1;
+  var ctx = lienzo.getContext('2d'), estrellas = [], ancho, alto, escala = Math.min(window.devicePixelRatio || 1, 1.5);
   function medir() {
     ancho = lienzo.clientWidth; alto = lienzo.clientHeight;
     lienzo.width = ancho * escala; lienzo.height = alto * escala;
     ctx.setTransform(escala, 0, 0, escala, 0, 0);
-    var n = Math.round(ancho * alto / 9000);
+    var n = Math.min(60, Math.round(ancho * alto / 9000));
     estrellas = Array.from({ length: n }, function () {
       return { x: Math.random() * ancho, y: Math.random() * alto, vx: (Math.random() - 0.5) * 0.25,
                vy: (Math.random() - 0.5) * 0.25, r: Math.random() * 1.6 + 0.6, dorada: Math.random() < 0.18 };
