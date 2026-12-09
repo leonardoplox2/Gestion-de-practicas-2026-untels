@@ -27,4 +27,15 @@ class GatewayApplicationTests {
         cliente.mutateWith(mockJwt()).get().uri("/api/practicas/yo").exchange()
                 .expectStatus().is5xxServerError();
     }
+
+    @Test
+    void permitePreflightCorsDelFrontend() {
+        cliente.options().uri("http://localhost:8080/api/practicas/yo")
+                .header("Origin", "http://localhost:4200")
+                .header("Access-Control-Request-Method", "GET")
+                .header("Access-Control-Request-Headers", "authorization")
+                .exchange()
+                .expectStatus().isOk()
+                .expectHeader().valueEquals("Access-Control-Allow-Origin", "http://localhost:4200");
+    }
 }

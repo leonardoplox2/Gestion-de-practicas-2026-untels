@@ -22,9 +22,6 @@ spring:
               uri: ${DOCUMENTOS_URL:http://localhost:8082}
               predicates:
                 - Path=/api/documentos/**
-          globalcors:
-            cors-configurations:
-              "[/**]":
-                allowed-origins: ${FRONTEND_URL:http://localhost:4200}
-                allowed-methods: "*"
-                allowed-headers: "*"
+
+sgpp:
+  frontend-url: ${FRONTEND_URL:http://localhost:4200}
