@@ -4,6 +4,9 @@ server:
 spring:
   application:
     name: practicas
+  # La clave de Gemini vive en el .env de la raíz del repositorio (ignorado por git).
+  config:
+    import: optional:file:../../.env[.properties]
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5433/sgpp_practicas}
     username: ${POSTGRES_USER:sgpp}
@@ -26,3 +29,7 @@ spring:
 sgpp:
   reglamento:
     plazo-informe-dias: 30
+  # Preevaluación con IA (ADR 0002). Sin clave se usa el evaluador simulado.
+  ia:
+    gemini-api-key: ${GEMINI_API_KEY:}
+    modelo: ${GEMINI_MODELO:gemini-3.8-flash}

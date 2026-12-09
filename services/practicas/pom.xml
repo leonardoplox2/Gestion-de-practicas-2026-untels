@@ -18,6 +18,7 @@
 
   <properties>
     <java.version>25</java.version>
+    <google-genai.version>2.8.0</google-genai.version>
   </properties>
 
   <dependencies>
@@ -40,6 +41,12 @@
     <dependency>
       <groupId>org.flywaydb</groupId>
       <artifactId>flyway-database-postgresql</artifactId>
+    </dependency>
+    <!-- Preevaluación del informe con Gemini (ADR 0002) -->
+    <dependency>
+      <groupId>com.google.genai</groupId>
+      <artifactId>google-genai</artifactId>
+      <version>${google-genai.version}</version>
     </dependency>
     <dependency>
       <groupId>org.postgresql</groupId>

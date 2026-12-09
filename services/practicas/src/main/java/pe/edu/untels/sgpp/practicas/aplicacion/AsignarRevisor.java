@@ -1,5 +1,6 @@
 package pe.edu.untels.sgpp.practicas.aplicacion;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pe.edu.untels.sgpp.practicas.dominio.DocenteRepositorio;
@@ -14,10 +15,13 @@ public class AsignarRevisor {
 
     private final ExpedienteRepositorio expedientes;
     private final DocenteRepositorio docentes;
+    private final ApplicationEventPublisher eventos;
 
-    public AsignarRevisor(ExpedienteRepositorio expedientes, DocenteRepositorio docentes) {
+    public AsignarRevisor(ExpedienteRepositorio expedientes, DocenteRepositorio docentes,
+            ApplicationEventPublisher eventos) {
         this.expedientes = expedientes;
         this.docentes = docentes;
+        this.eventos = eventos;
     }
 
     @Transactional
@@ -27,6 +31,8 @@ public class AsignarRevisor {
         }
         Expediente expediente = expedientes.buscarPorId(expedienteId)
                 .orElseThrow(() -> new ExpedienteNoEncontradoException(expedienteId));
-        return expedientes.actualizar(expediente.asignarRevisor(docenteUsuario));
+        Expediente asignado = expedientes.actualizar(expediente.asignarRevisor(docenteUsuario));
+        eventos.publishEvent(new RevisorAsignado(asignado.id()));
+        return asignado;
     }
 }

@@ -20,7 +20,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** Prueba de integración: migraciones Flyway reales en PostgreSQL y roles de Keycloak en el JWT (CU-32). */
-@SpringBootTest
+@SpringBootTest(properties = "sgpp.ia.gemini-api-key=") // nunca llamar a Gemini en pruebas
 @AutoConfigureMockMvc
 @Testcontainers
 class PracticaControllerTest {

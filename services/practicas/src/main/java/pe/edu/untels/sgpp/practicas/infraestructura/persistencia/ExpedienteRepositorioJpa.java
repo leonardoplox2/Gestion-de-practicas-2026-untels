@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 import pe.edu.untels.sgpp.practicas.dominio.ArchivoPdf;
+import pe.edu.untels.sgpp.practicas.dominio.ArchivosExpediente;
 import pe.edu.untels.sgpp.practicas.dominio.EstadoExpediente;
 import pe.edu.untels.sgpp.practicas.dominio.Expediente;
 import pe.edu.untels.sgpp.practicas.dominio.ExpedienteRepositorio;
@@ -36,6 +37,13 @@ class ExpedienteRepositorioJpa implements ExpedienteRepositorio {
     }
 
     @Override
+    public ArchivosExpediente archivos(Long expedienteId) {
+        ArchivoEntidad informe = archivos.findByExpedienteIdAndTipo(expedienteId, ArchivoEntidad.INFORME);
+        ArchivoEntidad dj = archivos.findByExpedienteIdAndTipo(expedienteId, ArchivoEntidad.DECLARACION_JURADA);
+        return new ArchivosExpediente(new ArchivoPdf(informe.nombre, informe.contenido), new ArchivoPdf(dj.nombre, dj.contenido));
+    }
+
+    @Override
     public Expediente actualizar(Expediente expediente) {
         return expedientes.save(ExpedienteEntidad.de(expediente)).aDominio();
     }
@@ -48,5 +56,15 @@ class ExpedienteRepositorioJpa implements ExpedienteRepositorio {
     @Override
     public List<ResumenExpediente> listarPorEstado(EstadoExpediente estado) {
         return expedientes.listarPorEstado(estado);
+    }
+
+    @Override
+    public List<ResumenExpediente> listarPorRevisor(String docenteUsuario, EstadoExpediente estado) {
+        return expedientes.listarPorRevisor(docenteUsuario, estado);
+    }
+
+    @Override
+    public Optional<ResumenExpediente> resumen(Long expedienteId) {
+        return expedientes.resumen(expedienteId);
     }
 }

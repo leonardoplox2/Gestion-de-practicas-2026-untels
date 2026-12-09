@@ -20,4 +20,23 @@ interface ExpedienteJpaRepository extends JpaRepository<ExpedienteEntidad, Long>
             order by e.fechaPresentacion, e.id
             """)
     List<ResumenExpediente> listarPorEstado(EstadoExpediente estado);
+
+    @Query("""
+            select new pe.edu.untels.sgpp.practicas.dominio.ResumenExpediente(
+                e.id, p.estudianteNombre, p.codigoEstudiante, p.entidad,
+                e.fechaPresentacion, e.fueraDePlazo, e.estado, e.docenteRevisor)
+            from ExpedienteEntidad e, PracticaEntidad p
+            where p.id = e.practicaId and e.docenteRevisor = :docenteUsuario and e.estado = :estado
+            order by e.fechaPresentacion, e.id
+            """)
+    List<ResumenExpediente> listarPorRevisor(String docenteUsuario, EstadoExpediente estado);
+
+    @Query("""
+            select new pe.edu.untels.sgpp.practicas.dominio.ResumenExpediente(
+                e.id, p.estudianteNombre, p.codigoEstudiante, p.entidad,
+                e.fechaPresentacion, e.fueraDePlazo, e.estado, e.docenteRevisor)
+            from ExpedienteEntidad e, PracticaEntidad p
+            where p.id = e.practicaId and e.id = :expedienteId
+            """)
+    Optional<ResumenExpediente> resumen(Long expedienteId);
 }

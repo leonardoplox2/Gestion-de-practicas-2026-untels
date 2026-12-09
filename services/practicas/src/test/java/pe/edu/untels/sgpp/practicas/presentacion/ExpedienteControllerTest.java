@@ -1,5 +1,6 @@
 package pe.edu.untels.sgpp.practicas.presentacion;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -22,10 +23,14 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import pe.edu.untels.sgpp.practicas.dominio.EstadoObservacion;
+import pe.edu.untels.sgpp.practicas.dominio.Observacion;
+import pe.edu.untels.sgpp.practicas.dominio.ObservacionRepositorio;
+import pe.edu.untels.sgpp.practicas.dominio.OrigenObservacion;
 import pe.edu.untels.sgpp.practicas.infraestructura.seguridad.RolesKeycloak;
 
 /** CU-23 + CU-39: presentar el informe final y verlo en la bandeja del Presidente. */
-@SpringBootTest
+@SpringBootTest(properties = "sgpp.ia.gemini-api-key=") // nunca llamar a Gemini en pruebas
 @AutoConfigureMockMvc
 @Testcontainers
 class ExpedienteControllerTest {
@@ -36,6 +41,17 @@ class ExpedienteControllerTest {
 
     @Autowired
     MockMvc mvc;
+
+    @Autowired
+    ObservacionRepositorio observaciones;
+
+    /** La preevaluación corre en segundo plano tras la asignación. */
+    private List<Observacion> esperarBorrador(long expedienteId) throws InterruptedException {
+        for (int i = 0; i < 50 && observaciones.listarPorExpediente(expedienteId).isEmpty(); i++) {
+            Thread.sleep(100);
+        }
+        return observaciones.listarPorExpediente(expedienteId);
+    }
 
     private static JwtRequestPostProcessor tokenDe(String usuario, String rol) {
         return jwt().jwt(j -> j.claim("preferred_username", usuario)
@@ -80,6 +96,28 @@ class ExpedienteControllerTest {
                 .andExpect(jsonPath("$.docenteRevisor").value("docente.demo"));
         mvc.perform(get("/api/practicas/expedientes").param("estado", "POR_ASIGNAR").with(presidente))
                 .andExpect(jsonPath("$").isEmpty());
+
+        // CU-41: la IA (simulada en pruebas) deja un borrador con una fila por criterio del banco.
+        var borrador = esperarBorrador(1L);
+        assertThat(borrador).hasSize(12);
+        assertThat(borrador).allMatch(o -> o.origen() == OrigenObservacion.IA && "simulado".equals(o.generadoPor()));
+        assertThat(borrador).filteredOn(o -> o.estado() == EstadoObservacion.OBSERVADO)
+                .extracting(Observacion::codigoCriterio).containsExactly("OBS-09", "OBS-11");
+
+        // T9: el docente asignado ve su bandeja, el borrador y el informe; otro docente no.
+        var docente = tokenDe("docente.demo", "DOCENTE");
+        mvc.perform(get("/api/practicas/docente/expedientes").with(docente))
+                .andExpect(jsonPath("$[0].id").value(1));
+        mvc.perform(get("/api/practicas/expedientes/1/observaciones").with(docente))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(12))
+                .andExpect(jsonPath("$[0].origen").value("IA"));
+        mvc.perform(get("/api/practicas/expedientes/1/informe").with(docente))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/practicas/expedientes/1/observaciones").with(tokenDe("otro.docente", "DOCENTE")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/practicas/expedientes/1/observaciones").with(tokenDe("estudiante.demo", "ESTUDIANTE")))
+                .andExpect(status().isForbidden());
         mvc.perform(post("/api/practicas/expedientes/1/asignacion").with(presidente)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"docenteUsuario\":\"docente.demo\"}"))
                 .andExpect(status().isConflict());

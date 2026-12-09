@@ -9,9 +9,15 @@ public interface ExpedienteRepositorio {
 
     Optional<Expediente> buscarPorId(Long id);
 
+    ArchivosExpediente archivos(Long expedienteId);
+
     Expediente actualizar(Expediente expediente);
 
     Optional<Expediente> buscarUltimoPorPractica(Long practicaId);
 
     List<ResumenExpediente> listarPorEstado(EstadoExpediente estado);
+
+    List<ResumenExpediente> listarPorRevisor(String docenteUsuario, EstadoExpediente estado);
+
+    Optional<ResumenExpediente> resumen(Long expedienteId);
 }
