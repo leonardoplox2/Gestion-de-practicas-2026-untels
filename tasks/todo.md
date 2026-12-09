@@ -10,7 +10,7 @@ Cada tarea: una rama `feature/Txx-...` y un PR a `main`. Verificación base de t
 - [x] **T2. API Gateway** · S · depende de T1
   - Aceptación: rutas `/api/practicas/**` y `/api/documentos/**`; 401 sin token; versión de Spring Cloud compatible verificada.
   - Verificar: prueba de integración; `curl` sin token da 401.
-- [ ] **T3. Esqueleto de `practicas`** · M · depende de T1
+- [x] **T3. Esqueleto de `practicas`** · M · depende de T1
   - Aceptación: 4 capas, Flyway, resource server JWT con roles de Keycloak, datos de demo (estudiantes, prácticas concluidas, docentes), `GET /api/practicas/yo`.
   - Verificar: 200 con rol `ESTUDIANTE`, 403 con otro rol.
 - [ ] **T4. Integración continua** · S · depende de T3
