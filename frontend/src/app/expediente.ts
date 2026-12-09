@@ -24,3 +24,16 @@ export const ESTADO_LEGIBLE: Record<EstadoExpediente, string> = {
   POR_ASIGNAR: 'Derivado a la Comisión',
   EN_REVISION: 'En revisión del docente',
 };
+
+export type EstadoObservacion = 'CONFORME' | 'OBSERVADO';
+
+export interface Observacion {
+  id: number;
+  numero: number;
+  codigoCriterio: string | null;
+  seccion: string;
+  estado: EstadoObservacion;
+  texto: string;
+  origen: 'IA' | 'DOCENTE';
+  generadoPor: string | null;
+}
