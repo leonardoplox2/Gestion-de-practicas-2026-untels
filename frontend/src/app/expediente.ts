@@ -36,4 +36,17 @@ export interface Observacion {
   texto: string;
   origen: 'IA' | 'DOCENTE';
   generadoPor: string | null;
+  decision: DecisionDocente;
+  estadoIa: EstadoObservacion | null;
+  textoIa: string | null;
 }
+
+export type DecisionDocente = 'PENDIENTE' | 'CONFIRMADA' | 'MODIFICADA' | 'AGREGADA' | 'ELIMINADA';
+
+export const DECISION_LEGIBLE: Record<DecisionDocente, string> = {
+  PENDIENTE: 'Por revisar',
+  CONFIRMADA: 'Confirmada',
+  MODIFICADA: 'Modificada',
+  AGREGADA: 'Agregada',
+  ELIMINADA: 'Eliminada',
+};

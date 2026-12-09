@@ -5,6 +5,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import pe.edu.untels.sgpp.practicas.dominio.ExpedienteNoEncontradoException;
+import pe.edu.untels.sgpp.practicas.dominio.NoAutorizadoException;
 import pe.edu.untels.sgpp.practicas.dominio.PracticaNoEncontradaException;
 import pe.edu.untels.sgpp.practicas.dominio.ReglaNegocioException;
 
@@ -20,5 +21,10 @@ class ManejadorErrores {
     @ExceptionHandler(ReglaNegocioException.class)
     ProblemDetail reglaDeNegocio(ReglaNegocioException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    @ExceptionHandler(NoAutorizadoException.class)
+    ProblemDetail noAutorizado(NoAutorizadoException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
     }
 }

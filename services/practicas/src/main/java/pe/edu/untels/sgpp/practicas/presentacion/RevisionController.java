@@ -9,11 +9,17 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pe.edu.untels.sgpp.practicas.aplicacion.ConsultarRevision;
+import pe.edu.untels.sgpp.practicas.aplicacion.RevisarObservaciones;
+import pe.edu.untels.sgpp.practicas.dominio.EstadoObservacion;
 import pe.edu.untels.sgpp.practicas.dominio.ArchivoPdf;
 import pe.edu.untels.sgpp.practicas.dominio.Observacion;
 import pe.edu.untels.sgpp.practicas.dominio.ResumenExpediente;
@@ -25,9 +31,47 @@ import pe.edu.untels.sgpp.practicas.dominio.ResumenExpediente;
 public class RevisionController {
 
     private final ConsultarRevision consultarRevision;
+    private final RevisarObservaciones revisar;
 
-    public RevisionController(ConsultarRevision consultarRevision) {
+    public RevisionController(ConsultarRevision consultarRevision, RevisarObservaciones revisar) {
         this.consultarRevision = consultarRevision;
+        this.revisar = revisar;
+    }
+
+    public record ObservacionRequest(String seccion, EstadoObservacion estado, String texto) {
+    }
+
+    // CU-42: decisiones del docente revisor sobre el borrador.
+
+    @PostMapping("/expedientes/{id}/observaciones/{obs}/confirmacion")
+    @PreAuthorize("hasRole('DOCENTE')")
+    public Observacion confirmar(@PathVariable Long id, @PathVariable Long obs, JwtAuthenticationToken token) {
+        return revisar.confirmar(id, obs, usuario(token));
+    }
+
+    @PostMapping("/expedientes/{id}/observaciones/confirmacion")
+    @PreAuthorize("hasRole('DOCENTE')")
+    public List<Observacion> confirmarPendientes(@PathVariable Long id, JwtAuthenticationToken token) {
+        return revisar.confirmarPendientes(id, usuario(token));
+    }
+
+    @PutMapping("/expedientes/{id}/observaciones/{obs}")
+    @PreAuthorize("hasRole('DOCENTE')")
+    public Observacion modificar(@PathVariable Long id, @PathVariable Long obs, @RequestBody ObservacionRequest cambio,
+            JwtAuthenticationToken token) {
+        return revisar.modificar(id, obs, usuario(token), cambio.estado(), cambio.texto());
+    }
+
+    @DeleteMapping("/expedientes/{id}/observaciones/{obs}")
+    @PreAuthorize("hasRole('DOCENTE')")
+    public Observacion eliminar(@PathVariable Long id, @PathVariable Long obs, JwtAuthenticationToken token) {
+        return revisar.eliminar(id, obs, usuario(token));
+    }
+
+    @PostMapping("/expedientes/{id}/observaciones")
+    @PreAuthorize("hasRole('DOCENTE')")
+    public Observacion agregar(@PathVariable Long id, @RequestBody ObservacionRequest nueva, JwtAuthenticationToken token) {
+        return revisar.agregar(id, usuario(token), nueva.seccion(), nueva.estado(), nueva.texto());
     }
 
     @GetMapping("/docente/expedientes")

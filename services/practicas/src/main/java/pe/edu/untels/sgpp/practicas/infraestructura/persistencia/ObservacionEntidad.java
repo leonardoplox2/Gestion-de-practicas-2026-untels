@@ -7,6 +7,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import pe.edu.untels.sgpp.practicas.dominio.DecisionDocente;
 import pe.edu.untels.sgpp.practicas.dominio.EstadoObservacion;
 import pe.edu.untels.sgpp.practicas.dominio.Observacion;
 import pe.edu.untels.sgpp.practicas.dominio.OrigenObservacion;
@@ -28,6 +29,11 @@ class ObservacionEntidad {
     @Enumerated(EnumType.STRING)
     OrigenObservacion origen;
     String generadoPor;
+    @Enumerated(EnumType.STRING)
+    DecisionDocente decision;
+    @Enumerated(EnumType.STRING)
+    EstadoObservacion estadoIa;
+    String textoIa;
 
     static ObservacionEntidad de(Observacion o) {
         var e = new ObservacionEntidad();
@@ -40,10 +46,14 @@ class ObservacionEntidad {
         e.texto = o.texto();
         e.origen = o.origen();
         e.generadoPor = o.generadoPor();
+        e.decision = o.decision();
+        e.estadoIa = o.estadoIa();
+        e.textoIa = o.textoIa();
         return e;
     }
 
     Observacion aDominio() {
-        return new Observacion(id, expedienteId, numero, codigoCriterio, seccion, estado, texto, origen, generadoPor);
+        return new Observacion(id, expedienteId, numero, codigoCriterio, seccion, estado, texto, origen, generadoPor, decision, estadoIa,
+                textoIa);
     }
 }

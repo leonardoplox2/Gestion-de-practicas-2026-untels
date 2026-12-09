@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -117,6 +119,28 @@ class ExpedienteControllerTest {
         mvc.perform(get("/api/practicas/expedientes/1/observaciones").with(tokenDe("otro.docente", "DOCENTE")))
                 .andExpect(status().isForbidden());
         mvc.perform(get("/api/practicas/expedientes/1/observaciones").with(tokenDe("estudiante.demo", "ESTUDIANTE")))
+                .andExpect(status().isForbidden());
+
+        // T10 (CU-42): el docente modifica, elimina, agrega y confirma el resto.
+        long primera = borrador.getFirst().id();
+        long segunda = borrador.get(1).id();
+        mvc.perform(put("/api/practicas/expedientes/1/observaciones/" + primera).with(docente)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"estado\":\"OBSERVADO\",\"texto\":\"Falta la sección de alcance\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.decision").value("MODIFICADA"))
+                .andExpect(jsonPath("$.estadoIa").value("CONFORME"));
+        mvc.perform(delete("/api/practicas/expedientes/1/observaciones/" + segunda).with(docente))
+                .andExpect(jsonPath("$.decision").value("ELIMINADA"));
+        mvc.perform(post("/api/practicas/expedientes/1/observaciones").with(docente)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"seccion\":\"Bibliografía\",\"estado\":\"OBSERVADO\",\"texto\":\"Usar formato APA\"}"))
+                .andExpect(jsonPath("$.numero").value(13))
+                .andExpect(jsonPath("$.origen").value("DOCENTE"));
+        mvc.perform(post("/api/practicas/expedientes/1/observaciones/confirmacion").with(docente))
+                .andExpect(jsonPath("$[?(@.decision == 'PENDIENTE')]").isEmpty())
+                .andExpect(jsonPath("$.length()").value(13));
+        mvc.perform(post("/api/practicas/expedientes/1/observaciones/confirmacion").with(tokenDe("otro.docente", "DOCENTE")))
                 .andExpect(status().isForbidden());
         mvc.perform(post("/api/practicas/expedientes/1/asignacion").with(presidente)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"docenteUsuario\":\"docente.demo\"}"))
