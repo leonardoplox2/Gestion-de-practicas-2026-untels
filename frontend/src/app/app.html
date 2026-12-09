@@ -1,0 +1,20 @@
+<header class="barra">
+  <h1>Gestión de Prácticas · UNTELS</h1>
+  <div class="sesion">
+    <span>{{ usuario }}</span>
+    <button type="button" (click)="salir()">Cerrar sesión</button>
+  </div>
+</header>
+
+<div class="cuerpo">
+  <nav aria-label="Menú principal">
+    @for (opcion of menu; track opcion.ruta) {
+      <a [routerLink]="opcion.ruta" routerLinkActive="activo">{{ opcion.etiqueta }}</a>
+    } @empty {
+      <p class="vacio">Tu usuario no tiene un rol del sistema.</p>
+    }
+  </nav>
+  <main>
+    <router-outlet />
+  </main>
+</div>

@@ -1,0 +1,8 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #1d2733; }
+h2 { margin-top: 0; }
+.vacio { color: #5b6876; }
+.ficha { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.5rem; }
+.ficha dt { font-weight: 600; color: #5b6876; }
+.ficha dd { margin: 0; }
+.estado { background: #e3f4e8; color: #1b6b34; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.85rem; }
