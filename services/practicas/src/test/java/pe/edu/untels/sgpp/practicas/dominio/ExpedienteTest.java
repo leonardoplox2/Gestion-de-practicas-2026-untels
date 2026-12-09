@@ -45,4 +45,22 @@ class ExpedienteTest {
         assertThat(new ArchivoPdf("informe.pdf", "%PDF-1.7 ...".getBytes(StandardCharsets.US_ASCII)).nombre())
                 .isEqualTo("informe.pdf");
     }
+
+    @Test
+    void asignarRevisorPasaAEnRevision() {
+        var expediente = Expediente.presentar(practica(EstadoPractica.CONCLUIDA), FIN, PLAZO_DIAS)
+                .asignarRevisor("docente.demo");
+
+        assertThat(expediente.estado()).isEqualTo(EstadoExpediente.EN_REVISION);
+        assertThat(expediente.docenteRevisor()).isEqualTo("docente.demo");
+    }
+
+    @Test
+    void noSeReasignaUnExpedienteEnRevision() {
+        var enRevision = Expediente.presentar(practica(EstadoPractica.CONCLUIDA), FIN, PLAZO_DIAS)
+                .asignarRevisor("docente.demo");
+
+        assertThatThrownBy(() -> enRevision.asignarRevisor("otro.docente"))
+                .isInstanceOf(ReglaNegocioException.class);
+    }
 }

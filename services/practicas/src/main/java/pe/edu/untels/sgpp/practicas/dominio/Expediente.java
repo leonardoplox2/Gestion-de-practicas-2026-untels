@@ -27,4 +27,13 @@ public record Expediente(
         return new Expediente(null, practica.id(), practica.estudianteUsuario(), EstadoExpediente.POR_ASIGNAR,
                 hoy, fueraDePlazo, null);
     }
+
+    /** CU-40: el Presidente de la Comisión asigna un docente revisor (supuesto A6). */
+    public Expediente asignarRevisor(String docenteUsuario) {
+        if (estado != EstadoExpediente.POR_ASIGNAR) {
+            throw new ReglaNegocioException("El expediente " + id + " ya tiene docente revisor");
+        }
+        return new Expediente(id, practicaId, estudianteUsuario, EstadoExpediente.EN_REVISION,
+                fechaPresentacion, fueraDePlazo, docenteUsuario);
+    }
 }

@@ -26,7 +26,7 @@ Cada tarea: una rama `feature/Txx-...` y un PR a `main`. Verificación base de t
 
 - [x] **T6. Presentar informe con declaración jurada (CU-23, CU-39)** · M · depende de T3, T5
   - Aceptación: el estudiante sube el informe F-06 (PDF) y la declaración jurada; se crea el expediente y queda POR_ASIGNAR en la bandeja del Presidente.
-- [ ] **T7. Asignar docente revisor (CU-40)** · S · depende de T6
+- [x] **T7. Asignar docente revisor (CU-40)** · S · depende de T6
   - Aceptación: el Presidente ve su bandeja y asigna un docente (A6); estado EN_REVISION.
 - [ ] **T8. Preevaluación con IA (CU-41, CU-44)** · M · depende de T7
   - Aceptación: al asignar, `practicas` llama al puerto `EvaluadorInforme`; el adaptador Gemini envía el PDF y el banco de observaciones y recibe JSON por criterio (conforme u observado + texto); sin clave usa el simulado; se guarda como borrador con origen IA.

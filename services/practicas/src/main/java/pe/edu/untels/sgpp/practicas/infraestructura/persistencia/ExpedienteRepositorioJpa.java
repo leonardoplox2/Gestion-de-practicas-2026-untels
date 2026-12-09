@@ -31,6 +31,16 @@ class ExpedienteRepositorioJpa implements ExpedienteRepositorio {
     }
 
     @Override
+    public Optional<Expediente> buscarPorId(Long id) {
+        return expedientes.findById(id).map(ExpedienteEntidad::aDominio);
+    }
+
+    @Override
+    public Expediente actualizar(Expediente expediente) {
+        return expedientes.save(ExpedienteEntidad.de(expediente)).aDominio();
+    }
+
+    @Override
     public Optional<Expediente> buscarUltimoPorPractica(Long practicaId) {
         return expedientes.findFirstByPracticaIdOrderByIdDesc(practicaId).map(ExpedienteEntidad::aDominio);
     }

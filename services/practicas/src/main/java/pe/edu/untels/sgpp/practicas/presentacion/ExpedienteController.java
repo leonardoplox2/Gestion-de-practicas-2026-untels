@@ -8,16 +8,21 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import pe.edu.untels.sgpp.practicas.aplicacion.AsignarRevisor;
 import pe.edu.untels.sgpp.practicas.aplicacion.ConsultarExpedientes;
 import pe.edu.untels.sgpp.practicas.aplicacion.PresentarInforme;
 import pe.edu.untels.sgpp.practicas.dominio.ArchivoPdf;
+import pe.edu.untels.sgpp.practicas.dominio.Docente;
+import pe.edu.untels.sgpp.practicas.dominio.DocenteRepositorio;
 import pe.edu.untels.sgpp.practicas.dominio.EstadoExpediente;
 import pe.edu.untels.sgpp.practicas.dominio.Expediente;
 import pe.edu.untels.sgpp.practicas.dominio.ReglaNegocioException;
@@ -29,10 +34,15 @@ public class ExpedienteController {
 
     private final PresentarInforme presentarInforme;
     private final ConsultarExpedientes consultarExpedientes;
+    private final AsignarRevisor asignarRevisor;
+    private final DocenteRepositorio docentes;
 
-    public ExpedienteController(PresentarInforme presentarInforme, ConsultarExpedientes consultarExpedientes) {
+    public ExpedienteController(PresentarInforme presentarInforme, ConsultarExpedientes consultarExpedientes,
+            AsignarRevisor asignarRevisor, DocenteRepositorio docentes) {
         this.presentarInforme = presentarInforme;
         this.consultarExpedientes = consultarExpedientes;
+        this.asignarRevisor = asignarRevisor;
+        this.docentes = docentes;
     }
 
     /** CU-23 + CU-39: presentar informe final (F-06) y declaración jurada, ambos en PDF. */
@@ -57,6 +67,23 @@ public class ExpedienteController {
     @PreAuthorize("hasRole('PRESIDENTE_COMISION')")
     public List<ResumenExpediente> porEstado(@RequestParam EstadoExpediente estado) {
         return consultarExpedientes.porEstado(estado);
+    }
+
+    /** Docentes que el Presidente puede asignar como revisores. */
+    @GetMapping("/docentes")
+    @PreAuthorize("hasRole('PRESIDENTE_COMISION')")
+    public List<Docente> docentes() {
+        return docentes.listar();
+    }
+
+    public record AsignacionRequest(String docenteUsuario) {
+    }
+
+    /** CU-40: asignar docente revisor; el expediente pasa a EN_REVISION. */
+    @PostMapping("/expedientes/{id}/asignacion")
+    @PreAuthorize("hasRole('PRESIDENTE_COMISION')")
+    public Expediente asignar(@PathVariable Long id, @RequestBody AsignacionRequest solicitud) {
+        return asignarRevisor.ejecutar(id, solicitud.docenteUsuario());
     }
 
     private static String usuario(Jwt token) {

@@ -22,5 +22,5 @@ export interface ResumenExpediente {
 
 export const ESTADO_LEGIBLE: Record<EstadoExpediente, string> = {
   POR_ASIGNAR: 'Derivado a la Comisión',
-  EN_REVISION: 'En revisión',
+  EN_REVISION: 'En revisión del docente',
 };

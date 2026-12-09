@@ -7,6 +7,10 @@ public interface ExpedienteRepositorio {
 
     Expediente guardar(Expediente expediente, ArchivoPdf informe, ArchivoPdf declaracionJurada);
 
+    Optional<Expediente> buscarPorId(Long id);
+
+    Expediente actualizar(Expediente expediente);
+
     Optional<Expediente> buscarUltimoPorPractica(Long practicaId);
 
     List<ResumenExpediente> listarPorEstado(EstadoExpediente estado);

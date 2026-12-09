@@ -20,7 +20,12 @@ import { ESTADO_LEGIBLE, Expediente } from '../expediente';
         </header>
         <div class="tarjeta-cuerpo">
           <p>Presentaste tu informe el <strong>{{ e.fechaPresentacion | date: 'dd/MM/yyyy' }}</strong>.
-            Fue derivado al Presidente de la Comisión, que asignará un docente revisor.</p>
+            @if (e.docenteRevisor) {
+              Un docente revisor ya está evaluando tu informe.
+            } @else {
+              Fue derivado al Presidente de la Comisión, que asignará un docente revisor.
+            }
+          </p>
           @if (e.fueraDePlazo) {
             <p class="alerta">Se presentó fuera del plazo del Art. 29; la Comisión evaluará tu caso.</p>
           }
