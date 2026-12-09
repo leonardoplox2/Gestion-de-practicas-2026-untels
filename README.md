@@ -53,7 +53,33 @@ infra/            Docker Compose, Keycloak, bases de datos
 
 ## Cómo ejecutar
 
-Se completará en el Paso 4 (esqueleto técnico con Docker Compose).
+Requisitos: Docker Desktop. Opcional: copia `.env.example` como `.env` y pon tu `GEMINI_API_KEY`; sin clave la IA usa el evaluador simulado.
+
+**Todo el sistema con un comando** (PostgreSQL, Keycloak, `practicas`, `documentos`, `gateway` y el frontend):
+
+```bash
+docker compose -f infra/docker-compose.yml up -d --build
+```
+
+Abre http://localhost:4200. Usuarios demo (clave `demo`): `estudiante.demo`, `presidente.demo`, `docente.demo`, `secretaria.demo`, `admin.demo`. Para apagar: `docker compose -f infra/docker-compose.yml down` (agrega `-v` solo si quieres borrar los datos).
+
+| Servicio | Puerto |
+|---|---|
+| Frontend (Nginx) | 4200 |
+| Gateway | 8080 |
+| practicas / documentos | 8081 / 8082 |
+| Keycloak (consola admin/admin) | 8180 |
+| PostgreSQL (usuario/clave `sgpp`) | 5433 |
+
+**Para desarrollar** (recarga al instante y depuración en VS Code) levanta solo la base y Keycloak, y corre cada servicio aparte:
+
+```bash
+docker compose -f infra/docker-compose.yml up -d postgres keycloak
+cd services/documentos && ./mvnw spring-boot:run   # igual en services/practicas y gateway
+cd frontend && npm start
+```
+
+No mezcles los dos modos: los servicios en Docker y los locales usan los mismos puertos.
 
 ## Flujo de trabajo
 
