@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 import pe.edu.untels.sgpp.practicas.dominio.EstadoExpediente;
+import pe.edu.untels.sgpp.practicas.dominio.EstadoObservacion;
 import pe.edu.untels.sgpp.practicas.dominio.Expediente;
 
 @Entity
@@ -25,6 +26,9 @@ class ExpedienteEntidad {
     LocalDate fechaPresentacion;
     boolean fueraDePlazo;
     String docenteRevisor;
+    @Enumerated(EnumType.STRING)
+    EstadoObservacion resultado;
+    LocalDate fechaEnvio;
 
     static ExpedienteEntidad de(Expediente e) {
         var entidad = new ExpedienteEntidad();
@@ -35,10 +39,12 @@ class ExpedienteEntidad {
         entidad.fechaPresentacion = e.fechaPresentacion();
         entidad.fueraDePlazo = e.fueraDePlazo();
         entidad.docenteRevisor = e.docenteRevisor();
+        entidad.resultado = e.resultado();
+        entidad.fechaEnvio = e.fechaEnvio();
         return entidad;
     }
 
     Expediente aDominio() {
-        return new Expediente(id, practicaId, estudianteUsuario, estado, fechaPresentacion, fueraDePlazo, docenteRevisor);
+        return new Expediente(id, practicaId, estudianteUsuario, estado, fechaPresentacion, fueraDePlazo, docenteRevisor, resultado, fechaEnvio);
     }
 }

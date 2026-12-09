@@ -5,7 +5,20 @@
   <p class="subtitulo-pagina">
     {{ e.entidad }} · código {{ e.codigoEstudiante }} · presentado el {{ e.fechaPresentacion | date: 'dd/MM/yyyy' }}
   </p>
-  <button class="boton boton-secundario" type="button" (click)="abrirInforme()">Ver informe final (PDF)</button>
+  <div class="botones-expediente">
+    <button class="boton boton-secundario" type="button" (click)="abrirInforme()">Ver informe final (PDF)</button>
+    @if (observaciones().length) {
+      <button class="boton boton-secundario" type="button" (click)="verMemorandum()">
+        {{ enRevision() ? 'Vista previa del memorándum' : 'Ver memorándum enviado' }}
+      </button>
+    }
+  </div>
+  @if (!enRevision()) {
+    <p class="enviado" role="status">
+      {{ enviado() ? 'Memorándum enviado al Presidente de la Comisión.' : 'Este expediente ya se envió al Presidente de la Comisión.' }}
+      Ya no se puede editar.
+    </p>
+  }
 }
 
 <article class="tarjeta borrador">
@@ -26,7 +39,7 @@
         <strong>Propuesto por la IA</strong> ({{ generadoPor() }}). Tú tienes la última palabra:
         confirma, modifica, agrega o elimina cada observación.
       </span>
-      @if (pendientes()) {
+      @if (pendientes() && enRevision()) {
         <button class="boton boton-chico" type="button" (click)="confirmarPendientes()">
           Confirmar las {{ pendientes() }} pendientes
         </button>
@@ -67,7 +80,7 @@
               </td>
               <td><span class="decision" [attr.data-decision]="o.decision">{{ decisionLegible[o.decision] }}</span></td>
               <td class="acciones">
-                @if (o.decision !== 'ELIMINADA') {
+                @if (o.decision !== 'ELIMINADA' && enRevision()) {
                   @if (o.decision === 'PENDIENTE') {
                     <button type="button" title="Confirmar" aria-label="Confirmar" (click)="confirmar(o)">✓</button>
                   }
@@ -86,8 +99,18 @@
         }
       </tbody>
     </table>
-    @if (!edicion()) {
-      <div class="pie"><button class="boton boton-secundario" type="button" (click)="nueva()">+ Agregar observación</button></div>
+    @if (!edicion() && enRevision()) {
+      <div class="pie">
+        <button class="boton boton-secundario" type="button" (click)="nueva()">+ Agregar observación</button>
+        <span class="enviar">
+          @if (pendientes()) {
+            <small>Revisa las {{ pendientes() }} pendientes para poder enviar.</small>
+          }
+          <button class="boton" type="button" [disabled]="pendientes() > 0" (click)="enviar()">
+            Enviar memorándum al Presidente
+          </button>
+        </span>
+      </div>
     }
   } @else {
     <div class="tarjeta-cuerpo preparando">

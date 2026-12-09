@@ -36,6 +36,8 @@ export class RevisarExpediente implements OnInit, OnDestroy {
   protected readonly conformes = computed(() => this.vigentes().filter((o) => o.estado === 'CONFORME').length);
   protected readonly observadas = computed(() => this.vigentes().length - this.conformes());
   protected readonly pendientes = computed(() => this.observaciones().filter((o) => o.decision === 'PENDIENTE').length);
+  protected readonly enRevision = computed(() => this.expediente()?.estado === 'EN_REVISION');
+  protected readonly enviado = signal(false);
   protected readonly generadoPor = computed(() => this.observaciones().find((o) => o.generadoPor)?.generadoPor ?? '');
   private espera?: ReturnType<typeof setInterval>;
 
@@ -58,6 +60,26 @@ export class RevisarExpediente implements OnInit, OnDestroy {
     this.http
       .get(`${this.base}/informe`, { responseType: 'blob' })
       .subscribe((pdf) => window.open(URL.createObjectURL(pdf), '_blank'));
+  }
+
+  /** CU-13: el memorándum se genera en el servicio documentos; mientras se revisa sale como borrador. */
+  protected verMemorandum(): void {
+    this.error.set('');
+    this.http.get(`${this.base}/memorandum`, { responseType: 'blob' }).subscribe({
+      next: (pdf) => window.open(URL.createObjectURL(pdf), '_blank'),
+      error: () => this.error.set('No se pudo generar el memorándum. ¿Está corriendo el servicio documentos?'),
+    });
+  }
+
+  protected enviar(): void {
+    this.error.set('');
+    this.http.post<ResumenExpediente>(`${this.base}/envio`, {}).subscribe({
+      next: (e) => {
+        this.expediente.set(e);
+        this.enviado.set(true);
+      },
+      error: (r) => this.mostrarError(r),
+    });
   }
 
   protected confirmar(o: Observacion): void {

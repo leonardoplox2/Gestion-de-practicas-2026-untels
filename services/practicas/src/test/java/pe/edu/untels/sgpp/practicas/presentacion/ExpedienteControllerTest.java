@@ -7,13 +7,19 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -21,11 +27,14 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import pe.edu.untels.sgpp.practicas.dominio.EstadoObservacion;
+import pe.edu.untels.sgpp.practicas.dominio.GeneradorMemorandum;
+import pe.edu.untels.sgpp.practicas.dominio.Memorandum;
 import pe.edu.untels.sgpp.practicas.dominio.Observacion;
 import pe.edu.untels.sgpp.practicas.dominio.ObservacionRepositorio;
 import pe.edu.untels.sgpp.practicas.dominio.OrigenObservacion;
@@ -46,6 +55,14 @@ class ExpedienteControllerTest {
 
     @Autowired
     ObservacionRepositorio observaciones;
+
+    @MockitoBean
+    GeneradorMemorandum generador;
+
+    @BeforeEach
+    void pdfDePrueba() {
+        when(generador.pdf(any())).thenReturn("%PDF-1.7 memorandum".getBytes(StandardCharsets.US_ASCII));
+    }
 
     /** La preevaluación corre en segundo plano tras la asignación. */
     private List<Observacion> esperarBorrador(long expedienteId) throws InterruptedException {
@@ -145,6 +162,29 @@ class ExpedienteControllerTest {
         mvc.perform(post("/api/practicas/expedientes/1/asignacion").with(presidente)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"docenteUsuario\":\"docente.demo\"}"))
                 .andExpect(status().isConflict());
+
+        // T11 (CU-13): vista previa del memorándum y envío al Presidente.
+        mvc.perform(get("/api/practicas/expedientes/1/memorandum").with(docente))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_PDF));
+        var enviado = ArgumentCaptor.forClass(Memorandum.class);
+        verify(generador).pdf(enviado.capture());
+        Memorandum vistaPrevia = enviado.getValue();
+        assertThat(vistaPrevia.borrador()).isTrue();
+        assertThat(vistaPrevia.docente()).isEqualTo("Diana Docente");
+        assertThat(vistaPrevia.presidente()).isEqualTo("Pedro Presidente");
+        assertThat(vistaPrevia.filas()).hasSize(12).extracting(Memorandum.Fila::numero).startsWith(1, 2, 3);
+        assertThat(vistaPrevia.resultado()).isEqualTo(EstadoObservacion.OBSERVADO);
+
+        mvc.perform(post("/api/practicas/expedientes/1/envio").with(tokenDe("otro.docente", "DOCENTE")))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/practicas/expedientes/1/envio").with(docente))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("EN_APROBACION"));
+        mvc.perform(post("/api/practicas/expedientes/1/observaciones/confirmacion").with(docente))
+                .andExpect(status().isConflict());
+        mvc.perform(get("/api/practicas/docente/expedientes").with(docente))
+                .andExpect(jsonPath("$").isEmpty());
 
         // No se presenta dos veces.
         mvc.perform(multipart("/api/practicas/yo/expediente")

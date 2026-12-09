@@ -1,6 +1,7 @@
 package pe.edu.untels.sgpp.practicas.infraestructura.persistencia;
 
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 import pe.edu.untels.sgpp.practicas.dominio.Docente;
@@ -23,5 +24,10 @@ class DocenteRepositorioJpa implements DocenteRepositorio {
     @Override
     public boolean existe(String usuario) {
         return jpa.existsById(usuario);
+    }
+
+    @Override
+    public Optional<Docente> buscar(String usuario) {
+        return jpa.findById(usuario).map(DocenteEntidad::aDominio);
     }
 }

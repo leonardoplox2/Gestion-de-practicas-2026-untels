@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pe.edu.untels.sgpp.practicas.aplicacion.ConsultarRevision;
+import pe.edu.untels.sgpp.practicas.aplicacion.ElaborarMemorandum;
 import pe.edu.untels.sgpp.practicas.aplicacion.RevisarObservaciones;
 import pe.edu.untels.sgpp.practicas.dominio.EstadoObservacion;
 import pe.edu.untels.sgpp.practicas.dominio.ArchivoPdf;
@@ -32,10 +33,13 @@ public class RevisionController {
 
     private final ConsultarRevision consultarRevision;
     private final RevisarObservaciones revisar;
+    private final ElaborarMemorandum memorandum;
 
-    public RevisionController(ConsultarRevision consultarRevision, RevisarObservaciones revisar) {
+    public RevisionController(ConsultarRevision consultarRevision, RevisarObservaciones revisar,
+            ElaborarMemorandum memorandum) {
         this.consultarRevision = consultarRevision;
         this.revisar = revisar;
+        this.memorandum = memorandum;
     }
 
     public record ObservacionRequest(String seccion, EstadoObservacion estado, String texto) {
@@ -99,6 +103,24 @@ public class RevisionController {
                 .contentType(MediaType.APPLICATION_PDF)
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().filename(pdf.nombre()).build().toString())
                 .body(pdf.contenido());
+    }
+
+    // CU-13: vista previa del memorándum y envío al Presidente.
+
+    @GetMapping("/expedientes/{id}/memorandum")
+    public ResponseEntity<byte[]> memorandum(@PathVariable Long id, JwtAuthenticationToken token) {
+        autorizado(id, token);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.inline().filename("memorandum-expediente-" + id + ".pdf").build().toString())
+                .body(memorandum.pdf(id));
+    }
+
+    @PostMapping("/expedientes/{id}/envio")
+    @PreAuthorize("hasRole('DOCENTE')")
+    public ResumenExpediente enviar(@PathVariable Long id, JwtAuthenticationToken token) {
+        return memorandum.enviar(id, usuario(token));
     }
 
     /** Un docente solo ve los expedientes que se le asignaron; el Presidente ve todos. */

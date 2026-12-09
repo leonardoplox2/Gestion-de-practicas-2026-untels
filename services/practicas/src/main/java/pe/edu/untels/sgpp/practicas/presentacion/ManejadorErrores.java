@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.RestClientException;
 import pe.edu.untels.sgpp.practicas.dominio.ExpedienteNoEncontradoException;
 import pe.edu.untels.sgpp.practicas.dominio.NoAutorizadoException;
 import pe.edu.untels.sgpp.practicas.dominio.PracticaNoEncontradaException;
@@ -26,5 +27,11 @@ class ManejadorErrores {
     @ExceptionHandler(NoAutorizadoException.class)
     ProblemDetail noAutorizado(NoAutorizadoException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
+    }
+
+    @ExceptionHandler(RestClientException.class)
+    ProblemDetail documentosNoDisponible(RestClientException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
+                "No se pudo generar el memorándum: el servicio de documentos no responde");
     }
 }

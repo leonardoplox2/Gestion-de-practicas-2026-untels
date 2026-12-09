@@ -1,0 +1,56 @@
+package pe.edu.untels.sgpp.practicas.dominio;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.time.LocalDate;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+/** CU-13: el docente envía el memorándum al Presidente solo cuando decidió cada propuesta. */
+class EnvioMemorandumTest {
+
+    private static final LocalDate HOY = LocalDate.of(2026, 12, 10);
+    private final Expediente enRevision = new Expediente(1L, 1L, "estudiante.demo", EstadoExpediente.EN_REVISION,
+            HOY.minusDays(2), false, "docente.demo", null, null);
+
+    private static Observacion propuesta(EstadoObservacion estado) {
+        return Observacion.borradorDeIa(1L,
+                List.of(new Criterio("OBS-09", "Resultados y evidencias", "Hay evidencias", "Faltan evidencias")),
+                new Evaluacion("simulado", List.of(new ResultadoCriterio("OBS-09", estado, "texto")))).getFirst();
+    }
+
+    @Test
+    void noSeEnviaConObservacionesPendientes() {
+        assertThatThrownBy(() -> enRevision.enviarAlPresidente(List.of(propuesta(EstadoObservacion.CONFORME)), HOY))
+                .isInstanceOf(ReglaNegocioException.class)
+                .hasMessageContaining("1 observaciones por revisar");
+    }
+
+    @Test
+    void conUnaObservadaVigenteElResultadoEsObservado() {
+        var enviado = enRevision.enviarAlPresidente(List.of(
+                propuesta(EstadoObservacion.CONFORME).confirmar(),
+                propuesta(EstadoObservacion.OBSERVADO).confirmar()), HOY);
+
+        assertThat(enviado.estado()).isEqualTo(EstadoExpediente.EN_APROBACION);
+        assertThat(enviado.resultado()).isEqualTo(EstadoObservacion.OBSERVADO);
+        assertThat(enviado.fechaEnvio()).isEqualTo(HOY);
+    }
+
+    @Test
+    void lasEliminadasNoCuentanParaElResultado() {
+        var enviado = enRevision.enviarAlPresidente(List.of(
+                propuesta(EstadoObservacion.CONFORME).confirmar(),
+                propuesta(EstadoObservacion.OBSERVADO).eliminar()), HOY);
+
+        assertThat(enviado.resultado()).isEqualTo(EstadoObservacion.CONFORME);
+    }
+
+    @Test
+    void noSeEnviaDosVeces() {
+        var enviado = enRevision.enviarAlPresidente(List.of(propuesta(EstadoObservacion.CONFORME).confirmar()), HOY);
+
+        assertThatThrownBy(() -> enviado.enviarAlPresidente(List.of(), HOY)).isInstanceOf(ReglaNegocioException.class);
+    }
+}

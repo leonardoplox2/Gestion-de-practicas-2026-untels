@@ -19,7 +19,7 @@ interface Practica {
 
 /** Etapas del informe final según el flujo propuesto (CU-39 a CU-43). */
 /** Cuántas etapas están cumplidas según el estado del expediente. */
-const ETAPAS_CUMPLIDAS: Record<EstadoExpediente, number> = { POR_ASIGNAR: 1, EN_REVISION: 2 };
+const ETAPAS_CUMPLIDAS: Record<EstadoExpediente, number> = { POR_ASIGNAR: 1, EN_REVISION: 2, EN_APROBACION: 4 };
 
 const ETAPAS = ['Presentado', 'Docente asignado', 'Preevaluación IA', 'Revisión docente', 'Aprobado', 'Entregado'];
 

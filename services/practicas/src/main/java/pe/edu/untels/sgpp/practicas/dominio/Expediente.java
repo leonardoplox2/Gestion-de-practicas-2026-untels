@@ -1,6 +1,7 @@
 package pe.edu.untels.sgpp.practicas.dominio;
 
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * Expediente del informe final. Se crea cuando el estudiante presenta el informe con su
@@ -13,7 +14,9 @@ public record Expediente(
         EstadoExpediente estado,
         LocalDate fechaPresentacion,
         boolean fueraDePlazo,
-        String docenteRevisor) {
+        String docenteRevisor,
+        EstadoObservacion resultado,
+        LocalDate fechaEnvio) {
 
     /**
      * Art. 29: el informe se presenta dentro de los días posteriores al término de la práctica
@@ -25,7 +28,7 @@ public record Expediente(
         }
         boolean fueraDePlazo = hoy.isAfter(practica.fechaFin().plusDays(plazoDias));
         return new Expediente(null, practica.id(), practica.estudianteUsuario(), EstadoExpediente.POR_ASIGNAR,
-                hoy, fueraDePlazo, null);
+                hoy, fueraDePlazo, null, null, null);
     }
 
     /** CU-40: el Presidente de la Comisión asigna un docente revisor (supuesto A6). */
@@ -34,6 +37,31 @@ public record Expediente(
             throw new ReglaNegocioException("El expediente " + id + " ya tiene docente revisor");
         }
         return new Expediente(id, practicaId, estudianteUsuario, EstadoExpediente.EN_REVISION,
-                fechaPresentacion, fueraDePlazo, docenteUsuario);
+                fechaPresentacion, fueraDePlazo, docenteUsuario, null, null);
+    }
+
+    /**
+     * CU-13: el docente envía el memorándum al Presidente cuando ya decidió cada propuesta de la IA.
+     * El resultado es OBSERVADO si queda alguna observación vigente en ese estado.
+     */
+    public Expediente enviarAlPresidente(List<Observacion> observaciones, LocalDate hoy) {
+        if (estado != EstadoExpediente.EN_REVISION) {
+            throw new ReglaNegocioException("El expediente " + id + " ya no está en revisión");
+        }
+        long pendientes = observaciones.stream().filter(o -> o.decision() == DecisionDocente.PENDIENTE).count();
+        if (pendientes > 0) {
+            throw new ReglaNegocioException("Quedan " + pendientes + " observaciones por revisar");
+        }
+        if (observaciones.stream().noneMatch(Observacion::vigente)) {
+            throw new ReglaNegocioException("El memorándum necesita al menos una observación");
+        }
+        return new Expediente(id, practicaId, estudianteUsuario, EstadoExpediente.EN_APROBACION,
+                fechaPresentacion, fueraDePlazo, docenteRevisor, resultadoDe(observaciones), hoy);
+    }
+
+    public static EstadoObservacion resultadoDe(List<Observacion> observaciones) {
+        return observaciones.stream().filter(Observacion::vigente)
+                .anyMatch(o -> o.estado() == EstadoObservacion.OBSERVADO)
+                ? EstadoObservacion.OBSERVADO : EstadoObservacion.CONFORME;
     }
 }

@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        modulo: [gateway, services/practicas]
+        modulo: [gateway, services/practicas, services/documentos]
     defaults:
       run:
         working-directory: ${{ matrix.modulo }}

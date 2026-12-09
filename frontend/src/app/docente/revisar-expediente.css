@@ -31,7 +31,12 @@
   font: inherit; padding: 0.5rem 0.6rem; border: 1px solid var(--borde); border-radius: 8px;
 }
 .formulario-botones { grid-column: 1 / -1; display: flex; gap: 0.5rem; }
-.pie { padding: 1rem 1.5rem; }
+.pie { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.5rem; }
+.enviar { display: flex; align-items: center; gap: 0.75rem; }
+.enviar small { color: var(--texto-suave); }
+.boton:disabled { opacity: 0.5; cursor: not-allowed; }
+.botones-expediente { display: flex; gap: 0.75rem; }
+.enviado { margin: 1rem 0 0; padding: 0.75rem 1rem; border-radius: 8px; background: #e8f5ec; color: var(--exito); font-weight: 600; }
 .preparando { display: flex; align-items: center; gap: 0.75rem; color: var(--texto-suave); }
 .spinner { width: 20px; height: 20px; border: 3px solid var(--borde); border-top-color: var(--azul); border-radius: 50%; animation: girar 0.8s linear infinite; }
 @keyframes girar { to { transform: rotate(360deg); } }
