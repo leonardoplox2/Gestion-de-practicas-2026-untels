@@ -22,6 +22,19 @@
     mascota.classList.toggle('tapado', enClave && !visible);
     mascota.classList.toggle('espiando', enClave && visible);
   }
+  // Candado: abierto mientras la contraseña está vacía; se cierra con un "clic" al escribir.
+  var candado = document.getElementById('candado');
+  function candadoSegunClave() {
+    var cerrar = clave.value.length > 0;
+    if (cerrar && candado.classList.contains('abierto')) {
+      candado.classList.remove('clic'); void candado.getBoundingClientRect(); candado.classList.add('clic');
+    }
+    candado.classList.toggle('abierto', !cerrar);
+  }
+  if (clave && candado) {
+    candadoSegunClave();
+    clave.addEventListener('input', candadoSegunClave);
+  }
   if (clave) {
     clave.addEventListener('focus', actualizar);
     clave.addEventListener('blur', function () { setTimeout(actualizar, 0); });

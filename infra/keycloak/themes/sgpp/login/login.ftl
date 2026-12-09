@@ -56,7 +56,7 @@
       <#else>
         <label class="lu-campo">
           <span class="lu-icono" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+            <svg class="ic-usuario" viewBox="0 0 24 24"><circle class="cabeza" cx="12" cy="8" r="4"/><path class="hombros" d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
           </span>
           <input id="username" name="username" type="text" value="${(login.username!'')}" placeholder="Usuario o correo"
                  autocomplete="username" autofocus aria-label="Usuario o correo"
@@ -66,13 +66,13 @@
 
       <label class="lu-campo">
         <span class="lu-icono" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3"/></svg>
+          <svg class="ic-candado" id="candado" viewBox="0 0 24 24"><path class="arco" d="M8 11V8a4 4 0 018 0v3"/><rect class="cuerpo" x="5.5" y="11" width="13" height="9.5" rx="2"/><circle class="hueco" cx="12" cy="15.7" r="1.2"/></svg>
         </span>
         <input id="password" name="password" type="password" placeholder="Contraseña" autocomplete="current-password"
                aria-label="Contraseña" <#if usernameHidden??>autofocus</#if>
                <#if messagesPerField.existsError('username','password')>aria-invalid="true"</#if>>
         <button type="button" class="lu-ver" id="ver-clave" aria-label="Mostrar contraseña">
-          <svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="ic-ojo" viewBox="0 0 24 24"><g class="globo"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle class="iris" cx="12" cy="12" r="3"/></g><path class="tachado" d="M4 4l16 16"/></svg>
         </button>
       </label>
 
