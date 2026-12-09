@@ -1,5 +1,5 @@
 /** Contratos del servicio practicas para el expediente del informe final. */
-export type EstadoExpediente = 'POR_ASIGNAR' | 'EN_REVISION' | 'EN_APROBACION';
+export type EstadoExpediente = 'POR_ASIGNAR' | 'EN_REVISION' | 'EN_APROBACION' | 'APROBADO';
 
 export interface Expediente {
   id: number;
@@ -18,12 +18,16 @@ export interface ResumenExpediente {
   fueraDePlazo: boolean;
   estado: EstadoExpediente;
   docenteRevisor: string | null;
+  docenteNombre: string | null;
+  resultado: EstadoObservacion | null;
+  comentarioDevolucion: string | null;
 }
 
 export const ESTADO_LEGIBLE: Record<EstadoExpediente, string> = {
   POR_ASIGNAR: 'Derivado a la Comisión',
   EN_REVISION: 'En revisión del docente',
   EN_APROBACION: 'En aprobación del Presidente',
+  APROBADO: 'Aprobado, por entregar',
 };
 
 export type EstadoObservacion = 'CONFORME' | 'OBSERVADO';

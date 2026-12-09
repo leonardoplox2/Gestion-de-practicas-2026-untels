@@ -12,6 +12,7 @@ const ICONOS = {
   informe: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
   bandeja: 'M4 13l2-8h12l2 8M4 13v6h16v-6M4 13h5l1 2h4l1-2h5',
   revisar: 'M9 12l2 2 4-4M5 4h14v16H5z',
+  aprobar: 'M5 13l4 4L19 7',
   entregar: 'M3 7l9 6 9-6M3 7v10h18V7M3 7h18',
   parametros: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3',
 };
@@ -23,6 +24,7 @@ const MENU_POR_ROL: Record<string, OpcionMenu[]> = {
   ],
   PRESIDENTE_COMISION: [
     { etiqueta: 'Expedientes por asignar', descripcion: 'Asigna un docente revisor a cada informe', ruta: '/presidente/bandeja', icono: ICONOS.bandeja },
+    { etiqueta: 'Memorándums por aprobar', descripcion: 'Aprueba o devuelve al docente el memorándum', ruta: '/presidente/aprobaciones', icono: ICONOS.aprobar },
   ],
   DOCENTE: [
     { etiqueta: 'Informes por revisar', descripcion: 'Revisa el borrador de la IA y confirma las observaciones', ruta: '/docente/bandeja', icono: ICONOS.revisar },

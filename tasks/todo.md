@@ -43,7 +43,7 @@ Cada tarea: una rama `feature/Txx-...` y un PR a `main`. Verificación base de t
   - Aceptación: el docente confirma, modifica, agrega o elimina cada observación; se guarda quién cambió qué frente a lo que propuso la IA.
 - [x] **T11. Memorándum en PDF y vista previa (CU-13)** · M · depende de T10
   - Aceptación: `documentos` genera el PDF con la plantilla de `plantilla-informe-evaluacion.md`; el docente lo previsualiza y lo envía al Presidente.
-- [ ] **T12. Aprobar o devolver (CU-43)** · S · depende de T11
+- [x] **T12. Aprobar o devolver (CU-43)** · S · depende de T11
   - Aceptación: el Presidente aprueba o devuelve al docente con comentario.
 - [ ] **T13. Entrega por Secretaría (CU-43)** · S · depende de T12
   - Aceptación: Secretaría marca la entrega; el estudiante ve y descarga el memorándum; estado OBSERVADO o CONFORME.

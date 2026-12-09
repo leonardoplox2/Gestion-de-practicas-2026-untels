@@ -11,5 +11,8 @@ public record ResumenExpediente(
         LocalDate fechaPresentacion,
         boolean fueraDePlazo,
         EstadoExpediente estado,
-        String docenteRevisor) {
+        String docenteRevisor,
+        String docenteNombre,
+        EstadoObservacion resultado,
+        String comentarioDevolucion) {
 }

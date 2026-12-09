@@ -13,6 +13,9 @@
       </button>
     }
   </div>
+  @if (enRevision() && e.comentarioDevolucion) {
+    <p class="devuelto" role="status"><strong>El Presidente devolvió el memorándum:</strong> {{ e.comentarioDevolucion }}</p>
+  }
   @if (!enRevision()) {
     <p class="enviado" role="status">
       {{ enviado() ? 'Memorándum enviado al Presidente de la Comisión.' : 'Este expediente ya se envió al Presidente de la Comisión.' }}

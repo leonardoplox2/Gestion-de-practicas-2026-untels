@@ -12,7 +12,7 @@ class EnvioMemorandumTest {
 
     private static final LocalDate HOY = LocalDate.of(2026, 12, 10);
     private final Expediente enRevision = new Expediente(1L, 1L, "estudiante.demo", EstadoExpediente.EN_REVISION,
-            HOY.minusDays(2), false, "docente.demo", null, null);
+            HOY.minusDays(2), false, "docente.demo", null, null, null);
 
     private static Observacion propuesta(EstadoObservacion estado) {
         return Observacion.borradorDeIa(1L,
@@ -52,5 +52,26 @@ class EnvioMemorandumTest {
         var enviado = enRevision.enviarAlPresidente(List.of(propuesta(EstadoObservacion.CONFORME).confirmar()), HOY);
 
         assertThatThrownBy(() -> enviado.enviarAlPresidente(List.of(), HOY)).isInstanceOf(ReglaNegocioException.class);
+    }
+
+    @Test
+    void elPresidenteApruebaYConservaElResultado() {
+        var aprobado = enRevision.enviarAlPresidente(List.of(propuesta(EstadoObservacion.OBSERVADO).confirmar()), HOY)
+                .aprobar();
+
+        assertThat(aprobado.estado()).isEqualTo(EstadoExpediente.APROBADO);
+        assertThat(aprobado.resultado()).isEqualTo(EstadoObservacion.OBSERVADO);
+    }
+
+    @Test
+    void elPresidenteDevuelveConMotivoYVuelveARevision() {
+        var enviado = enRevision.enviarAlPresidente(List.of(propuesta(EstadoObservacion.CONFORME).confirmar()), HOY);
+
+        assertThatThrownBy(() -> enviado.devolver("  ")).isInstanceOf(ReglaNegocioException.class);
+        var devuelto = enviado.devolver("Revisa de nuevo los anexos");
+        assertThat(devuelto.estado()).isEqualTo(EstadoExpediente.EN_REVISION);
+        assertThat(devuelto.comentarioDevolucion()).isEqualTo("Revisa de nuevo los anexos");
+        assertThat(devuelto.resultado()).isNull();
+        assertThatThrownBy(enRevision::aprobar).isInstanceOf(ReglaNegocioException.class);
     }
 }

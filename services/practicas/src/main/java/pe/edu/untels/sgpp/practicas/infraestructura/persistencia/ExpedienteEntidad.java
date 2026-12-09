@@ -29,6 +29,7 @@ class ExpedienteEntidad {
     @Enumerated(EnumType.STRING)
     EstadoObservacion resultado;
     LocalDate fechaEnvio;
+    String comentarioDevolucion;
 
     static ExpedienteEntidad de(Expediente e) {
         var entidad = new ExpedienteEntidad();
@@ -41,10 +42,12 @@ class ExpedienteEntidad {
         entidad.docenteRevisor = e.docenteRevisor();
         entidad.resultado = e.resultado();
         entidad.fechaEnvio = e.fechaEnvio();
+        entidad.comentarioDevolucion = e.comentarioDevolucion();
         return entidad;
     }
 
     Expediente aDominio() {
-        return new Expediente(id, practicaId, estudianteUsuario, estado, fechaPresentacion, fueraDePlazo, docenteRevisor, resultado, fechaEnvio);
+        return new Expediente(id, practicaId, estudianteUsuario, estado, fechaPresentacion, fueraDePlazo, docenteRevisor, resultado, fechaEnvio,
+                comentarioDevolucion);
     }
 }

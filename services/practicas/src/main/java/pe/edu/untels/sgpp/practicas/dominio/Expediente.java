@@ -16,7 +16,8 @@ public record Expediente(
         boolean fueraDePlazo,
         String docenteRevisor,
         EstadoObservacion resultado,
-        LocalDate fechaEnvio) {
+        LocalDate fechaEnvio,
+        String comentarioDevolucion) {
 
     /**
      * Art. 29: el informe se presenta dentro de los días posteriores al término de la práctica
@@ -28,7 +29,7 @@ public record Expediente(
         }
         boolean fueraDePlazo = hoy.isAfter(practica.fechaFin().plusDays(plazoDias));
         return new Expediente(null, practica.id(), practica.estudianteUsuario(), EstadoExpediente.POR_ASIGNAR,
-                hoy, fueraDePlazo, null, null, null);
+                hoy, fueraDePlazo, null, null, null, null);
     }
 
     /** CU-40: el Presidente de la Comisión asigna un docente revisor (supuesto A6). */
@@ -37,7 +38,7 @@ public record Expediente(
             throw new ReglaNegocioException("El expediente " + id + " ya tiene docente revisor");
         }
         return new Expediente(id, practicaId, estudianteUsuario, EstadoExpediente.EN_REVISION,
-                fechaPresentacion, fueraDePlazo, docenteUsuario, null, null);
+                fechaPresentacion, fueraDePlazo, docenteUsuario, null, null, null);
     }
 
     /**
@@ -56,7 +57,30 @@ public record Expediente(
             throw new ReglaNegocioException("El memorándum necesita al menos una observación");
         }
         return new Expediente(id, practicaId, estudianteUsuario, EstadoExpediente.EN_APROBACION,
-                fechaPresentacion, fueraDePlazo, docenteRevisor, resultadoDe(observaciones), hoy);
+                fechaPresentacion, fueraDePlazo, docenteRevisor, resultadoDe(observaciones), hoy, null);
+    }
+
+    /** CU-43: el Presidente aprueba el memorándum y pasa a Secretaría para la entrega. */
+    public Expediente aprobar() {
+        enAprobacion();
+        return new Expediente(id, practicaId, estudianteUsuario, EstadoExpediente.APROBADO,
+                fechaPresentacion, fueraDePlazo, docenteRevisor, resultado, fechaEnvio, null);
+    }
+
+    /** CU-43: el Presidente lo devuelve al docente, que vuelve a revisar con el comentario a la vista. */
+    public Expediente devolver(String comentario) {
+        enAprobacion();
+        if (comentario == null || comentario.isBlank()) {
+            throw new ReglaNegocioException("Escribe el motivo de la devolución para el docente");
+        }
+        return new Expediente(id, practicaId, estudianteUsuario, EstadoExpediente.EN_REVISION,
+                fechaPresentacion, fueraDePlazo, docenteRevisor, null, null, comentario.strip());
+    }
+
+    private void enAprobacion() {
+        if (estado != EstadoExpediente.EN_APROBACION) {
+            throw new ReglaNegocioException("El expediente " + id + " no está pendiente de aprobación");
+        }
     }
 
     public static EstadoObservacion resultadoDe(List<Observacion> observaciones) {

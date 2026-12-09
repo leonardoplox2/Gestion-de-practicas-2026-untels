@@ -186,6 +186,25 @@ class ExpedienteControllerTest {
         mvc.perform(get("/api/practicas/docente/expedientes").with(docente))
                 .andExpect(jsonPath("$").isEmpty());
 
+        // T12 (CU-43): el Presidente devuelve con motivo, el docente reenvía y el Presidente aprueba.
+        mvc.perform(get("/api/practicas/expedientes").param("estado", "EN_APROBACION").with(presidente))
+                .andExpect(jsonPath("$[0].resultado").value("OBSERVADO"));
+        mvc.perform(post("/api/practicas/expedientes/1/devolucion").with(presidente)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"comentario\":\" \"}"))
+                .andExpect(status().isConflict());
+        mvc.perform(post("/api/practicas/expedientes/1/devolucion").with(presidente)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"comentario\":\"Precisa la observación de anexos\"}"))
+                .andExpect(jsonPath("$.estado").value("EN_REVISION"))
+                .andExpect(jsonPath("$.comentarioDevolucion").value("Precisa la observación de anexos"));
+        mvc.perform(post("/api/practicas/expedientes/1/aprobacion").with(docente))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/practicas/expedientes/1/envio").with(docente))
+                .andExpect(jsonPath("$.estado").value("EN_APROBACION"));
+        mvc.perform(post("/api/practicas/expedientes/1/aprobacion").with(presidente))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("APROBADO"))
+                .andExpect(jsonPath("$.resultado").value("OBSERVADO"));
+
         // No se presenta dos veces.
         mvc.perform(multipart("/api/practicas/yo/expediente")
                         .file(pdf("informe", "otra.pdf"))

@@ -4,5 +4,6 @@ package pe.edu.untels.sgpp.practicas.dominio;
 public enum EstadoExpediente {
     POR_ASIGNAR,
     EN_REVISION,
-    EN_APROBACION
+    EN_APROBACION,
+    APROBADO
 }

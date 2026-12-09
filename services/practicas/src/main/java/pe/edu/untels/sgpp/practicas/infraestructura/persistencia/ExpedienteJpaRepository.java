@@ -14,7 +14,9 @@ interface ExpedienteJpaRepository extends JpaRepository<ExpedienteEntidad, Long>
     @Query("""
             select new pe.edu.untels.sgpp.practicas.dominio.ResumenExpediente(
                 e.id, p.estudianteNombre, p.codigoEstudiante, p.entidad,
-                e.fechaPresentacion, e.fueraDePlazo, e.estado, e.docenteRevisor)
+                e.fechaPresentacion, e.fueraDePlazo, e.estado, e.docenteRevisor,
+                (select d.nombre from DocenteEntidad d where d.usuario = e.docenteRevisor),
+                e.resultado, e.comentarioDevolucion)
             from ExpedienteEntidad e, PracticaEntidad p
             where p.id = e.practicaId and e.estado = :estado
             order by e.fechaPresentacion, e.id
@@ -24,7 +26,9 @@ interface ExpedienteJpaRepository extends JpaRepository<ExpedienteEntidad, Long>
     @Query("""
             select new pe.edu.untels.sgpp.practicas.dominio.ResumenExpediente(
                 e.id, p.estudianteNombre, p.codigoEstudiante, p.entidad,
-                e.fechaPresentacion, e.fueraDePlazo, e.estado, e.docenteRevisor)
+                e.fechaPresentacion, e.fueraDePlazo, e.estado, e.docenteRevisor,
+                (select d.nombre from DocenteEntidad d where d.usuario = e.docenteRevisor),
+                e.resultado, e.comentarioDevolucion)
             from ExpedienteEntidad e, PracticaEntidad p
             where p.id = e.practicaId and e.docenteRevisor = :docenteUsuario and e.estado = :estado
             order by e.fechaPresentacion, e.id
@@ -34,7 +38,9 @@ interface ExpedienteJpaRepository extends JpaRepository<ExpedienteEntidad, Long>
     @Query("""
             select new pe.edu.untels.sgpp.practicas.dominio.ResumenExpediente(
                 e.id, p.estudianteNombre, p.codigoEstudiante, p.entidad,
-                e.fechaPresentacion, e.fueraDePlazo, e.estado, e.docenteRevisor)
+                e.fechaPresentacion, e.fueraDePlazo, e.estado, e.docenteRevisor,
+                (select d.nombre from DocenteEntidad d where d.usuario = e.docenteRevisor),
+                e.resultado, e.comentarioDevolucion)
             from ExpedienteEntidad e, PracticaEntidad p
             where p.id = e.practicaId and e.id = :expedienteId
             """)

@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import pe.edu.untels.sgpp.practicas.aplicacion.AprobarMemorandum;
 import pe.edu.untels.sgpp.practicas.aplicacion.AsignarRevisor;
 import pe.edu.untels.sgpp.practicas.aplicacion.ConsultarExpedientes;
 import pe.edu.untels.sgpp.practicas.aplicacion.PresentarInforme;
@@ -35,13 +36,15 @@ public class ExpedienteController {
     private final PresentarInforme presentarInforme;
     private final ConsultarExpedientes consultarExpedientes;
     private final AsignarRevisor asignarRevisor;
+    private final AprobarMemorandum aprobarMemorandum;
     private final DocenteRepositorio docentes;
 
     public ExpedienteController(PresentarInforme presentarInforme, ConsultarExpedientes consultarExpedientes,
-            AsignarRevisor asignarRevisor, DocenteRepositorio docentes) {
+            AsignarRevisor asignarRevisor, AprobarMemorandum aprobarMemorandum, DocenteRepositorio docentes) {
         this.presentarInforme = presentarInforme;
         this.consultarExpedientes = consultarExpedientes;
         this.asignarRevisor = asignarRevisor;
+        this.aprobarMemorandum = aprobarMemorandum;
         this.docentes = docentes;
     }
 
@@ -84,6 +87,23 @@ public class ExpedienteController {
     @PreAuthorize("hasRole('PRESIDENTE_COMISION')")
     public Expediente asignar(@PathVariable Long id, @RequestBody AsignacionRequest solicitud) {
         return asignarRevisor.ejecutar(id, solicitud.docenteUsuario());
+    }
+
+    public record DevolucionRequest(String comentario) {
+    }
+
+    /** CU-43: aprobar el memorándum; pasa a Secretaría para la entrega. */
+    @PostMapping("/expedientes/{id}/aprobacion")
+    @PreAuthorize("hasRole('PRESIDENTE_COMISION')")
+    public ResumenExpediente aprobar(@PathVariable Long id) {
+        return aprobarMemorandum.aprobar(id);
+    }
+
+    /** CU-43: devolver el memorándum al docente con el motivo. */
+    @PostMapping("/expedientes/{id}/devolucion")
+    @PreAuthorize("hasRole('PRESIDENTE_COMISION')")
+    public ResumenExpediente devolver(@PathVariable Long id, @RequestBody DevolucionRequest solicitud) {
+        return aprobarMemorandum.devolver(id, solicitud.comentario());
     }
 
     private static String usuario(Jwt token) {
