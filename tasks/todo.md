@@ -7,7 +7,7 @@ Cada tarea: una rama `feature/Txx-...` y un PR a `main`. Verificación base de t
 - [x] **T1. Infraestructura local** · M
   - Aceptación: `docker compose -f infra/docker-compose.yml up -d` levanta PostgreSQL (2 bases) y Keycloak con el realm `sgpp`, 5 roles y un usuario de demo por rol; `.env.example` con `GEMINI_API_KEY` vacía.
   - Verificar: obtener un token por `curl` con `estudiante.demo` y ver su rol en el JWT.
-- [ ] **T2. API Gateway** · S · depende de T1
+- [x] **T2. API Gateway** · S · depende de T1
   - Aceptación: rutas `/api/practicas/**` y `/api/documentos/**`; 401 sin token; versión de Spring Cloud compatible verificada.
   - Verificar: prueba de integración; `curl` sin token da 401.
 - [ ] **T3. Esqueleto de `practicas`** · M · depende de T1

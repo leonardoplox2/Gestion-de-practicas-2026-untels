@@ -17,7 +17,7 @@ Angular (frontend) ──► API Gateway ──► microservicios (REST/JSON, Op
 
 | Capa | Tecnología |
 |---|---|
-| Backend | Java 25 LTS, Spring Boot 4.1, Spring Security (JWT), Spring Data JPA, Flyway, springdoc-openapi |
+| Backend | Java 25 LTS, Spring Boot 4.2 + Spring Cloud 2026.0, Spring Security (JWT), Spring Data JPA, Flyway, springdoc-openapi |
 | Gateway | Spring Cloud Gateway |
 | Identidad | Keycloak (OIDC) |
 | Frontend | Angular 22 + TypeScript |

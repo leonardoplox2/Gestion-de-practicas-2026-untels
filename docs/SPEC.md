@@ -69,7 +69,7 @@ Cada módulo tendrá su propia mini-spec (`docs/spec/SPEC-<id>.md`) al iniciar s
 
 ## Stack
 
-Java 25 LTS · Spring Boot 4.1 (Web, Security, Data JPA, Validation) · Flyway · springdoc-openapi · Spring Cloud Gateway · Keycloak · PostgreSQL (una base por servicio) · OpenHTMLtoPDF · Spring Mail · SDK Google Gen AI para Java (API de Gemini, ADR 0002) · Angular 22 + TypeScript · JUnit 5 · Testcontainers · Docker Compose · GitHub Actions · VS Code.
+Java 25 LTS · Spring Boot 4.2 (Web, Security, Data JPA, Validation) · Flyway · springdoc-openapi · Spring Cloud Gateway · Keycloak · PostgreSQL (una base por servicio) · OpenHTMLtoPDF · Spring Mail · SDK Google Gen AI para Java (API de Gemini, ADR 0002) · Angular 22 + TypeScript · JUnit 5 · Testcontainers · Docker Compose · GitHub Actions · VS Code.
 
 ## Comandos
 

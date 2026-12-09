@@ -49,7 +49,7 @@ Cada fase termina en un **checkpoint** que tú verificas en tu computadora antes
 
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| Spring Cloud Gateway sin versión compatible con Spring Boot 4.1 | Alto | En T2 se verifica el release train; si no hay, se fija Spring Boot 4.0.x en todo el proyecto con un ADR |
+| Spring Cloud Gateway sin versión compatible con Spring Boot 4.1 | Alto | Ocurrió: se resolvió en T2 subiendo a Spring Boot 4.2 + Spring Cloud 2026.0 (ADR 0003) |
 | Configurar Keycloak consume el día 1 | Alto | Realm en JSON importado al arrancar; usuarios de demo listos |
 | Docker Desktop lento o sin WSL 2 en Windows | Medio | Verificar requisitos el domingo; servicios Java se pueden correr fuera de Docker con `./mvnw spring-boot:run` |
 | Una sola persona y 17 tareas en 4 días | Alto | Rebanadas verticales; si el jueves no alcanza, se recorta T14 (reevaluación) y el PDF se reemplaza por la vista previa HTML |

@@ -13,7 +13,7 @@ El profesor del curso pidió que la propuesta vaya más allá de un sistema web 
 
 Después, el docente confirma, modifica, agrega o elimina cada observación (CU-42). La IA acelera el trabajo, pero no reemplaza al docente: él tiene la última palabra.
 
-El stack fijo (Java 25, Spring Boot 4.1, Angular 22, PostgreSQL, Keycloak) no incluye ningún servicio de IA, así que esta decisión lo amplía.
+El stack fijo (Java 25, Spring Boot 4.2 (ADR 0003), Angular 22, PostgreSQL, Keycloak) no incluye ningún servicio de IA, así que esta decisión lo amplía.
 
 ## Decisión
 
