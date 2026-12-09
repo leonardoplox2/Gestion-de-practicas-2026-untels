@@ -109,3 +109,31 @@ form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap
   .lu-cortina { display: none; }
   .lu { animation: none; }
 }
+
+/* Al cargar, cada elemento entra uno por uno después de abrirse las franjas. */
+.lu-logo, .lu h1, .lu-sub, .lu-llama, .lu-mensaje, form > *, .lu-registro, .lu-texto > * {
+  animation: entrar 0.5s cubic-bezier(.2, .8, .3, 1) both;
+}
+.lu-logo { animation-delay: 0.85s; }
+.lu h1 { animation-delay: 0.97s; }
+.lu-sub { animation-delay: 1.09s; }
+.lu-llama { animation-name: entrar-llama; animation-duration: 0.7s; animation-delay: 1.21s; }
+.lu-mensaje { animation-delay: 1.33s; }
+form > :nth-child(1) { animation-delay: 1.4s; }
+form > :nth-child(2) { animation-delay: 1.52s; }
+form > :nth-child(3) { animation-delay: 1.64s; }
+form > :nth-child(4) { animation-delay: 1.76s; }
+form > :nth-child(5) { animation-delay: 1.88s; }
+form > :nth-child(6) { animation-delay: 2s; }
+.lu-registro { animation-delay: 2.1s; }
+.lu-texto > :nth-child(1) { animation-name: entrar-escudo; animation-duration: 0.7s; animation-delay: 1s; }
+.lu-texto > :nth-child(2) { animation-delay: 1.25s; }
+.lu-texto > :nth-child(3) { animation-delay: 1.45s; }
+#constelaciones { animation: aparecer-suave 1.5s ease 1s both; }
+@keyframes entrar { from { opacity: 0; transform: translateY(14px); } }
+@keyframes entrar-llama { 0% { opacity: 0; transform: translateY(30px) scale(0.8); } 70% { opacity: 1; transform: translateY(-4px) scale(1.03); } }
+@keyframes entrar-escudo { from { opacity: 0; transform: scale(0.6) rotate(-8deg); } }
+@keyframes aparecer-suave { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .lu-logo, .lu h1, .lu-sub, .lu-llama, .lu-mensaje, form > *, .lu-registro, .lu-texto > *, #constelaciones { animation: none; }
+}
