@@ -50,6 +50,39 @@
     });
   }
 
+  // Títulos: se parten en letras para animarlas una por una.
+  [['.lu h1', 0.97], ['.lu-texto h2', 1.25]].forEach(function (par) {
+    var t = document.querySelector(par[0]);
+    if (!t) return;
+    var letras = Array.from(t.textContent);
+    t.setAttribute('aria-label', t.textContent);
+    t.textContent = '';
+    letras.forEach(function (c, i) {
+      var l = document.createElement('span');
+      l.className = 'letra'; l.textContent = c; l.setAttribute('aria-hidden', 'true');
+      l.style.setProperty('--n', i);
+      l.style.animationDelay = (par[1] + i * 0.05) + 's';
+      t.appendChild(l);
+    });
+  });
+
+  // Botón: onda donde se hace clic y estado de carga al enviar.
+  var boton = document.getElementById('kc-login');
+  if (boton) {
+    boton.addEventListener('pointerdown', function (e) {
+      var r = boton.getBoundingClientRect(), d = Math.max(r.width, r.height);
+      var o = document.createElement('span');
+      o.className = 'onda';
+      o.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px';
+      boton.appendChild(o);
+      setTimeout(function () { o.remove(); }, 650);
+    });
+    boton.form.addEventListener('submit', function () {
+      boton.classList.add('cargando');
+      boton.querySelector('.texto').textContent = 'Ingresando…';
+    });
+  }
+
   // Constelaciones: estrellas que se mueven despacio y se unen con líneas cuando están cerca.
   var lienzo = document.getElementById('constelaciones');
   if (!lienzo || getComputedStyle(lienzo.parentElement).display === 'none') return;

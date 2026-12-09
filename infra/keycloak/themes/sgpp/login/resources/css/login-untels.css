@@ -175,3 +175,48 @@ form > :nth-child(6) { animation-delay: 2s; }
 @media (prefers-reduced-motion: reduce) {
   .lu-campo svg * { animation: none !important; stroke-dashoffset: 0 !important; transition: none !important; }
 }
+
+/* Títulos: cada letra cae y rebota por separado */
+.letra { display: inline-block; white-space: pre; animation: letra 0.6s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes letra { from { opacity: 0; transform: translateY(-18px) rotate(-12deg); } }
+.lu h1:hover .letra, .lu-texto h2:hover .letra { animation: ola 0.6s ease; animation-delay: calc(var(--n) * 40ms); }
+@keyframes ola { 40% { transform: translateY(-6px); } }
+.lu-texto h2::after { animation: crecer 0.7s ease 2s both; }
+@keyframes crecer { from { width: 0; } }
+/* Subtítulo y textos: se escriben con un brillo que los recorre */
+.lu-sub, .lu-texto p {
+  background: linear-gradient(90deg, currentColor 40%, #d4a02a 50%, currentColor 60%) 0 0 / 250% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: entrar 0.5s cubic-bezier(.2, .8, .3, 1) both, brillo-texto 2.2s ease 2.2s both;
+}
+.lu-sub { animation-delay: 1.09s, 2.2s; }
+.lu-texto p { animation-delay: 1.45s, 2.4s; }
+@keyframes brillo-texto { from { background-position: 100% 0; } to { background-position: 0 0; } }
+/* Enlaces: subrayado que se desliza */
+.lu a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size 0.3s; }
+.lu a:hover { text-decoration: none; background-size: 100% 1.5px; }
+
+/* Botón: brillo que lo cruza cada cierto tiempo, onda al hacer clic y estado "Ingresando…" */
+.lu-boton { position: relative; overflow: hidden; isolation: isolate; }
+.lu-boton::before {
+  content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; z-index: -1;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.45), transparent); transform: skewX(-20deg);
+  animation: barrido 3.2s ease-in-out 2.6s infinite;
+}
+@keyframes barrido { 0% { left: -60%; } 35%, 100% { left: 130%; } }
+.lu-boton:hover { background: linear-gradient(90deg, #1f75af, #0e4a73); }
+.lu-boton:hover .texto { letter-spacing: 0.12em; }
+.lu-boton .texto { transition: letter-spacing 0.25s; }
+.lu-boton:active { transform: translateY(1px) scale(0.97); }
+.onda { position: absolute; border-radius: 50%; background: rgb(255 255 255 / 0.5); transform: scale(0); animation: onda 0.6s ease-out forwards; pointer-events: none; }
+@keyframes onda { to { transform: scale(4); opacity: 0; } }
+.lu-boton.cargando .texto::before {
+  content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px;
+  border: 2px solid rgb(255 255 255 / 0.4); border-top-color: #fff; border-radius: 50%; animation: girar 0.7s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .letra, .lu-sub, .lu-texto p, .lu-boton::before, .lu-texto h2::after { animation: none !important; }
+  .lu-sub, .lu-texto p { -webkit-text-fill-color: currentColor; background: none; }
+}

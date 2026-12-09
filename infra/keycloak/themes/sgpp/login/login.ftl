@@ -90,7 +90,7 @@
       </div>
 
       <input type="hidden" id="id-hidden-input" name="credentialId" <#if auth.selectedCredential?has_content>value="${auth.selectedCredential}"</#if>>
-      <button class="lu-boton" name="login" id="kc-login" type="submit">Ingresar</button>
+      <button class="lu-boton" name="login" id="kc-login" type="submit"><span class="texto">Ingresar</span></button>
     </form>
 
     <#if realm.password && realm.registrationAllowed && !registrationDisabled??>
