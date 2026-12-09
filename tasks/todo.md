@@ -13,8 +13,8 @@ Cada tarea: una rama `feature/Txx-...` y un PR a `main`. Verificación base de t
 - [x] **T3. Esqueleto de `practicas`** · M · depende de T1
   - Aceptación: 4 capas, Flyway, resource server JWT con roles de Keycloak, datos de demo (estudiantes, prácticas concluidas, docentes), `GET /api/practicas/yo`.
   - Verificar: 200 con rol `ESTUDIANTE`, 403 con otro rol.
-- [ ] **T4. Integración continua** · S · depende de T3
-  - Aceptación: GitHub Actions corre `./mvnw verify` y las pruebas del frontend en cada PR.
+- [x] **T4. Integración continua** · S · depende de T3
+  - Aceptación: GitHub Actions corre `./mvnw verify` y las pruebas del frontend en cada PR. (El job del frontend se agrega en T5.)
 - [ ] **T5. Base del frontend Angular** · M · depende de T2
   - Aceptación: login con Keycloak y menú según rol a través del gateway.
   - Verificar: `estudiante.demo` y `presidente.demo` ven menús distintos.
