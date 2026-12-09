@@ -71,6 +71,12 @@ export class RevisarExpediente implements OnInit, OnDestroy {
     });
   }
 
+  protected verMemorandumAnterior(id: number): void {
+    this.http
+      .get(`${API_URL}/practicas/expedientes/${id}/memorandum`, { responseType: 'blob' })
+      .subscribe((pdf) => window.open(URL.createObjectURL(pdf), '_blank'));
+  }
+
   protected enviar(): void {
     this.error.set('');
     this.http.post<ResumenExpediente>(`${this.base}/envio`, {}).subscribe({

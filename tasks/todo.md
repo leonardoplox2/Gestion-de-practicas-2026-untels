@@ -47,11 +47,11 @@ Cada tarea: una rama `feature/Txx-...` y un PR a `main`. Verificación base de t
   - Aceptación: el Presidente aprueba o devuelve al docente con comentario.
 - [x] **T13. Entrega por Secretaría (CU-43)** · S · depende de T12
   - Aceptación: Secretaría marca la entrega; el estudiante ve y descarga el memorándum; estado OBSERVADO o CONFORME.
-- [ ] **T14. Reevaluación de un informe observado** · S · depende de T13
+- [x] **T14. Reevaluación de un informe observado** · S · depende de T13
   - Aceptación: el estudiante sube una nueva versión y el flujo vuelve a T8 conservando el historial.
 
 ### Checkpoint 3
-- [ ] Flujo completo de punta a punta, incluida una vuelta de corrección.
+- [x] Flujo completo de punta a punta, incluida una vuelta de corrección.
 
 ## Fase 4: Entrega (viernes 11)
 

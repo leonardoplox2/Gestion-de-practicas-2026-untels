@@ -9,6 +9,12 @@ export interface Expediente {
   docenteRevisor: string | null;
   resultado: EstadoObservacion | null;
   fechaEntrega: string | null;
+  expedienteAnteriorId: number | null;
+}
+
+/** Con el memorándum OBSERVADO ya entregado, el estudiante puede presentar el informe corregido. */
+export function puedeCorregir(e: Expediente | null): boolean {
+  return e?.estado === 'ENTREGADO' && e.resultado === 'OBSERVADO';
 }
 
 export interface ResumenExpediente {
@@ -23,6 +29,7 @@ export interface ResumenExpediente {
   docenteNombre: string | null;
   resultado: EstadoObservacion | null;
   comentarioDevolucion: string | null;
+  expedienteAnteriorId: number | null;
 }
 
 export const ESTADO_LEGIBLE: Record<EstadoExpediente, string> = {

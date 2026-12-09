@@ -2,6 +2,7 @@ package pe.edu.untels.sgpp.practicas.aplicacion;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pe.edu.untels.sgpp.practicas.dominio.ArchivoPdf;
@@ -10,7 +11,6 @@ import pe.edu.untels.sgpp.practicas.dominio.ExpedienteRepositorio;
 import pe.edu.untels.sgpp.practicas.dominio.Practica;
 import pe.edu.untels.sgpp.practicas.dominio.PracticaNoEncontradaException;
 import pe.edu.untels.sgpp.practicas.dominio.PracticaRepositorio;
-import pe.edu.untels.sgpp.practicas.dominio.ReglaNegocioException;
 
 /** CU-23 + CU-39: el estudiante presenta su informe final y se deriva al Presidente de la Comisión. */
 @Service
@@ -20,9 +20,11 @@ public class PresentarInforme {
     private final ExpedienteRepositorio expedientes;
     private final ParametrosReglamento parametros;
     private final Clock reloj;
+    private final ApplicationEventPublisher eventos;
 
     public PresentarInforme(PracticaRepositorio practicas, ExpedienteRepositorio expedientes,
-            ParametrosReglamento parametros, Clock reloj) {
+            ParametrosReglamento parametros, Clock reloj, ApplicationEventPublisher eventos) {
+        this.eventos = eventos;
         this.practicas = practicas;
         this.expedientes = expedientes;
         this.parametros = parametros;
@@ -33,10 +35,15 @@ public class PresentarInforme {
     public Expediente ejecutar(String estudianteUsuario, ArchivoPdf informe, ArchivoPdf declaracionJurada) {
         Practica practica = practicas.buscarPorEstudiante(estudianteUsuario)
                 .orElseThrow(() -> new PracticaNoEncontradaException(estudianteUsuario));
-        expedientes.buscarUltimoPorPractica(practica.id()).ifPresent(e -> {
-            throw new ReglaNegocioException("Ya presentaste tu informe final; está en estado " + e.estado());
-        });
-        Expediente expediente = Expediente.presentar(practica, LocalDate.now(reloj), parametros.plazoInformeDias());
-        return expedientes.guardar(expediente, informe, declaracionJurada);
+        LocalDate hoy = LocalDate.now(reloj);
+        // Primera vez: va al Presidente. Corrección de un informe observado: vuelve al mismo docente y a la IA.
+        Expediente expediente = expedientes.buscarUltimoPorPractica(practica.id())
+                .map(anterior -> anterior.corregir(hoy))
+                .orElseGet(() -> Expediente.presentar(practica, hoy, parametros.plazoInformeDias()));
+        Expediente guardado = expedientes.guardar(expediente, informe, declaracionJurada);
+        if (guardado.expedienteAnteriorId() != null) {
+            eventos.publishEvent(new RevisorAsignado(guardado.id()));
+        }
+        return guardado;
     }
 }

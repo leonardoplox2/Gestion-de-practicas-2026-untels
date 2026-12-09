@@ -1,8 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { API_URL } from '../config';
-import { ESTADO_LEGIBLE, Expediente } from '../expediente';
+import { ESTADO_LEGIBLE, Expediente, puedeCorregir } from '../expediente';
 
 /** CU-23 + CU-39: el estudiante presenta el informe final (F-06) y la declaración jurada. */
 @Component({
@@ -13,6 +13,7 @@ import { ESTADO_LEGIBLE, Expediente } from '../expediente';
     <p class="subtitulo-pagina">Sube tu informe con la estructura del Formato 06 y tu declaración jurada, ambos en PDF.</p>
 
     @if (expediente(); as e) {
+      @if (!corrigiendo()) {
       <article class="tarjeta">
         <header class="tarjeta-cabecera">
           <h3>Expediente N.° {{ e.id }}</h3>
@@ -31,9 +32,15 @@ import { ESTADO_LEGIBLE, Expediente } from '../expediente';
           }
         </div>
       </article>
-    } @else if (cargado()) {
+      }
+    }
+    @if (cargado() && (!expediente() || corrigiendo())) {
+      @if (corrigiendo()) {
+        <p class="aviso">Tu informe fue observado. Sube la versión corregida: la revisará de nuevo la IA y el mismo docente,
+          y el expediente anterior queda en tu historial.</p>
+      }
       <form class="tarjeta" (submit)="enviar($event)">
-        <header class="tarjeta-cabecera"><h3>Documentos</h3></header>
+        <header class="tarjeta-cabecera"><h3>{{ corrigiendo() ? 'Informe corregido' : 'Documentos' }}</h3></header>
         <div class="tarjeta-cuerpo campos">
           <label class="archivo">
             <span>Informe final (F-06) · PDF</span>
@@ -78,6 +85,7 @@ export class PresentarInforme {
   protected readonly estadoLegible = ESTADO_LEGIBLE;
   protected readonly expediente = signal<Expediente | null>(null);
   protected readonly cargado = signal(false);
+  protected readonly corrigiendo = computed(() => puedeCorregir(this.expediente()));
   protected readonly acepta = signal(false);
   protected readonly elegidos = signal(0);
   protected readonly enviando = signal(false);
@@ -85,7 +93,10 @@ export class PresentarInforme {
 
   constructor() {
     this.http.get<Expediente>(`${API_URL}/practicas/yo/expediente`).subscribe({
-      next: (e) => this.expediente.set(e),
+      next: (e) => {
+        this.expediente.set(e);
+        this.cargado.set(true);
+      },
       error: () => this.cargado.set(true),
     });
   }

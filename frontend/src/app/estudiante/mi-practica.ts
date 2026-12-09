@@ -71,7 +71,10 @@ const ETAPAS = ['Presentado', 'Docente asignado', 'Preevaluación IA', 'Revisió
               </div>
               @if (e.resultado === 'OBSERVADO') {
                 <p>Corrige tu informe según las observaciones del memorándum y vuelve a presentarlo.</p>
+                <a class="boton" routerLink="/informe">Presentar informe corregido</a>
               }
+            } @else if (e.expedienteAnteriorId) {
+              <p>Presentaste tu informe corregido (expediente N.° {{ e.id }}). Lo revisa otra vez el mismo docente.</p>
             } @else {
               <p>Tu informe ya fue presentado. Sigue su avance en esta línea de etapas.</p>
             }

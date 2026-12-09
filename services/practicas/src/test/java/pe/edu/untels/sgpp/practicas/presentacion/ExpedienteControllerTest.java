@@ -228,7 +228,25 @@ class ExpedienteControllerTest {
                 .andExpect(jsonPath("$.estado").value("ENTREGADO"))
                 .andExpect(jsonPath("$.resultado").value("OBSERVADO"));
 
-        // No se presenta dos veces.
+        // T14: con el memorándum OBSERVADO entregado, el estudiante presenta el informe corregido;
+        // vuelve al mismo docente y a la IA en un expediente nuevo que conserva el anterior.
+        mvc.perform(multipart("/api/practicas/yo/expediente")
+                        .file(pdf("informe", "informe-corregido.pdf"))
+                        .file(pdf("declaracionJurada", "dj.pdf"))
+                        .with(estudiante))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(2))
+                .andExpect(jsonPath("$.estado").value("EN_REVISION"))
+                .andExpect(jsonPath("$.docenteRevisor").value("docente.demo"))
+                .andExpect(jsonPath("$.expedienteAnteriorId").value(1));
+        assertThat(esperarBorrador(2L)).hasSize(12);
+        mvc.perform(get("/api/practicas/docente/expedientes").with(docente))
+                .andExpect(jsonPath("$[0].id").value(2))
+                .andExpect(jsonPath("$[0].expedienteAnteriorId").value(1));
+        mvc.perform(get("/api/practicas/expedientes/1/memorandum").with(docente))
+                .andExpect(status().isOk());
+
+        // Mientras se revisa la corrección no se presenta otra vez.
         mvc.perform(multipart("/api/practicas/yo/expediente")
                         .file(pdf("informe", "otra.pdf"))
                         .file(pdf("declaracionJurada", "dj.pdf"))

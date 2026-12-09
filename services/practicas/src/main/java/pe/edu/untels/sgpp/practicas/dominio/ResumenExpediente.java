@@ -14,5 +14,6 @@ public record ResumenExpediente(
         String docenteRevisor,
         String docenteNombre,
         EstadoObservacion resultado,
-        String comentarioDevolucion) {
+        String comentarioDevolucion,
+        Long expedienteAnteriorId) {
 }

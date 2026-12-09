@@ -12,7 +12,7 @@ class EnvioMemorandumTest {
 
     private static final LocalDate HOY = LocalDate.of(2026, 12, 10);
     private final Expediente enRevision = new Expediente(1L, 1L, "estudiante.demo", EstadoExpediente.EN_REVISION,
-            HOY.minusDays(2), false, "docente.demo", null, null, null, null);
+            HOY.minusDays(2), false, "docente.demo", null, null, null, null, null);
 
     private static Observacion propuesta(EstadoObservacion estado) {
         return Observacion.borradorDeIa(1L,
@@ -84,5 +84,21 @@ class EnvioMemorandumTest {
         assertThat(entregado.estado()).isEqualTo(EstadoExpediente.ENTREGADO);
         assertThat(entregado.resultado()).isEqualTo(EstadoObservacion.CONFORME);
         assertThat(entregado.fechaEntrega()).isEqualTo(HOY.plusDays(1));
+    }
+
+    @Test
+    void unInformeObservadoYEntregadoSeCorrigeEnUnExpedienteNuevoParaElMismoDocente() {
+        var conforme = enRevision.enviarAlPresidente(List.of(propuesta(EstadoObservacion.CONFORME).confirmar()), HOY)
+                .aprobar().entregar(HOY);
+        var observado = enRevision.enviarAlPresidente(List.of(propuesta(EstadoObservacion.OBSERVADO).confirmar()), HOY)
+                .aprobar().entregar(HOY);
+
+        assertThatThrownBy(() -> conforme.corregir(HOY)).isInstanceOf(ReglaNegocioException.class);
+        assertThatThrownBy(() -> enRevision.corregir(HOY)).isInstanceOf(ReglaNegocioException.class);
+        var corregido = observado.corregir(HOY.plusDays(5));
+        assertThat(corregido.id()).isNull();
+        assertThat(corregido.expedienteAnteriorId()).isEqualTo(1L);
+        assertThat(corregido.estado()).isEqualTo(EstadoExpediente.EN_REVISION);
+        assertThat(corregido.docenteRevisor()).isEqualTo("docente.demo");
     }
 }

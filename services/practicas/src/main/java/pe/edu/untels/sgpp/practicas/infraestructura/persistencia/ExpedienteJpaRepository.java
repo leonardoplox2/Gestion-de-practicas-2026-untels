@@ -16,7 +16,7 @@ interface ExpedienteJpaRepository extends JpaRepository<ExpedienteEntidad, Long>
                 e.id, p.estudianteNombre, p.codigoEstudiante, p.entidad,
                 e.fechaPresentacion, e.fueraDePlazo, e.estado, e.docenteRevisor,
                 (select d.nombre from DocenteEntidad d where d.usuario = e.docenteRevisor),
-                e.resultado, e.comentarioDevolucion)
+                e.resultado, e.comentarioDevolucion, e.expedienteAnteriorId)
             from ExpedienteEntidad e, PracticaEntidad p
             where p.id = e.practicaId and e.estado = :estado
             order by e.fechaPresentacion, e.id
@@ -28,7 +28,7 @@ interface ExpedienteJpaRepository extends JpaRepository<ExpedienteEntidad, Long>
                 e.id, p.estudianteNombre, p.codigoEstudiante, p.entidad,
                 e.fechaPresentacion, e.fueraDePlazo, e.estado, e.docenteRevisor,
                 (select d.nombre from DocenteEntidad d where d.usuario = e.docenteRevisor),
-                e.resultado, e.comentarioDevolucion)
+                e.resultado, e.comentarioDevolucion, e.expedienteAnteriorId)
             from ExpedienteEntidad e, PracticaEntidad p
             where p.id = e.practicaId and e.docenteRevisor = :docenteUsuario and e.estado = :estado
             order by e.fechaPresentacion, e.id
@@ -40,7 +40,7 @@ interface ExpedienteJpaRepository extends JpaRepository<ExpedienteEntidad, Long>
                 e.id, p.estudianteNombre, p.codigoEstudiante, p.entidad,
                 e.fechaPresentacion, e.fueraDePlazo, e.estado, e.docenteRevisor,
                 (select d.nombre from DocenteEntidad d where d.usuario = e.docenteRevisor),
-                e.resultado, e.comentarioDevolucion)
+                e.resultado, e.comentarioDevolucion, e.expedienteAnteriorId)
             from ExpedienteEntidad e, PracticaEntidad p
             where p.id = e.practicaId and e.id = :expedienteId
             """)

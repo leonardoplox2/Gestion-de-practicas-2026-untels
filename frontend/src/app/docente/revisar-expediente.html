@@ -13,6 +13,14 @@
       </button>
     }
   </div>
+  @if (e.expedienteAnteriorId) {
+    <p class="correccion">
+      Informe corregido. Corrige el expediente N.° {{ e.expedienteAnteriorId }}, que salió observado.
+      <button class="boton boton-chico boton-secundario" type="button" (click)="verMemorandumAnterior(e.expedienteAnteriorId)">
+        Ver memorándum anterior
+      </button>
+    </p>
+  }
   @if (enRevision() && e.comentarioDevolucion) {
     <p class="devuelto" role="status"><strong>El Presidente devolvió el memorándum:</strong> {{ e.comentarioDevolucion }}</p>
   }
