@@ -1,4 +1,4 @@
-import { opcionesDeMenu } from './menu';
+import { nombresDeRoles, opcionesDeMenu } from './menu';
 
 describe('opcionesDeMenu', () => {
   it('el estudiante y el presidente ven menús distintos', () => {
@@ -12,5 +12,11 @@ describe('opcionesDeMenu', () => {
 
   it('ignora roles técnicos de Keycloak', () => {
     expect(opcionesDeMenu(['offline_access', 'uma_authorization'])).toEqual([]);
+  });
+});
+
+describe('nombresDeRoles', () => {
+  it('muestra el nombre legible del rol y omite los técnicos', () => {
+    expect(nombresDeRoles(['offline_access', 'PRESIDENTE_COMISION'])).toBe('Presidente de Comisión');
   });
 });

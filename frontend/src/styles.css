@@ -1,8 +1,57 @@
+/* Colores tomados del logo institucional de la UNTELS. */
+:root {
+  --azul: #1f75af;
+  --azul-oscuro: #0e4a73;
+  --dorado: #d4a02a;
+  --dorado-claro: #f3d77a;
+  --fondo: #f3f6f9;
+  --borde: #d9e2ea;
+  --texto: #1b2733;
+  --texto-suave: #5d6b78;
+  --exito: #1b7a3d;
+}
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #1d2733; }
-h2 { margin-top: 0; }
-.vacio { color: #5b6876; }
-.ficha { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.5rem; }
-.ficha dt { font-weight: 600; color: #5b6876; }
-.ficha dd { margin: 0; }
-.estado { background: #e3f4e8; color: #1b6b34; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.85rem; }
+body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; color: var(--texto); }
+
+.titulo-pagina { margin: 0 0 0.25rem; color: var(--azul-oscuro); font-size: 1.5rem; }
+.subtitulo-pagina { margin: 0 0 1.5rem; color: var(--texto-suave); }
+
+.tarjeta {
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgb(14 74 115 / 0.06);
+  overflow: hidden;
+}
+.tarjeta-cabecera {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--borde);
+  border-top: 4px solid var(--azul);
+}
+.tarjeta-cabecera h3 { margin: 0; font-size: 1.05rem; color: var(--azul-oscuro); }
+.tarjeta-cuerpo { padding: 1.25rem 1.5rem; }
+
+.ficha { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem 2rem; margin: 0; }
+.ficha div { display: flex; flex-direction: column; gap: 0.2rem; }
+.ficha dt { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--texto-suave); }
+.ficha dd { margin: 0; font-weight: 600; }
+
+.estado { display: inline-block; padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; }
+.estado-exito { background: #e2f3e8; color: var(--exito); }
+.estado-pendiente { background: #fdf3d8; color: #8a6510; }
+
+.boton {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  background: var(--azul); color: #fff;
+  border: none; border-radius: 8px;
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.boton:hover { background: var(--azul-oscuro); }
+
+.vacio { color: var(--texto-suave); }
+.aviso {
+  padding: 1rem 1.25rem; border-radius: 10px;
+  background: #fff; border: 1px dashed var(--borde); color: var(--texto-suave);
+}

@@ -30,6 +30,7 @@ services:
       - "8180:8180"
     volumes:
       - ./keycloak/realm-sgpp.json:/opt/keycloak/data/import/realm-sgpp.json:ro
+      - ./keycloak/themes/sgpp:/opt/keycloak/themes/sgpp:ro
 
 volumes:
   pgdata:

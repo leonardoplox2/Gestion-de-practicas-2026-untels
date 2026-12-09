@@ -1,7 +1,7 @@
 {
   "realm": "sgpp",
   "enabled": true,
-  "displayName": "Gestión de Prácticas UNTELS",
+  "displayName": "Sistema de Gestión de Prácticas · UNTELS",
   "roles": {
     "realm": [
       {
@@ -132,5 +132,11 @@
         "ADMIN"
       ]
     }
-  ]
+  ],
+  "loginTheme": "sgpp",
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "es"
+  ],
+  "defaultLocale": "es"
 }

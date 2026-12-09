@@ -1,18 +1,34 @@
-<header class="barra">
-  <h1>Gestión de Prácticas · UNTELS</h1>
-  <div class="sesion">
-    <span>{{ usuario }}</span>
-    <button type="button" (click)="salir()">Cerrar sesión</button>
+<header class="cabecera">
+  <a routerLink="/" class="marca" aria-label="Inicio">
+    <img src="logo-untels.png" alt="Universidad Nacional Tecnológica de Lima Sur" />
+  </a>
+  <div class="sistema">
+    <span class="sistema-nombre">Sistema de Gestión de Prácticas</span>
+    <span class="sistema-sub">Prácticas preprofesionales · Facultad de Ingeniería</span>
+  </div>
+  <div class="usuario">
+    <span class="avatar" aria-hidden="true">{{ sesion.iniciales }}</span>
+    <span class="usuario-datos">
+      <strong>{{ sesion.nombre }}</strong>
+      <small>{{ sesion.rolLegible }}</small>
+    </span>
+    <button type="button" class="boton-salir" (click)="sesion.salir()">Cerrar sesión</button>
   </div>
 </header>
 
 <div class="cuerpo">
-  <nav aria-label="Menú principal">
-    @for (opcion of menu; track opcion.ruta) {
-      <a [routerLink]="opcion.ruta" routerLinkActive="activo">{{ opcion.etiqueta }}</a>
-    } @empty {
-      <p class="vacio">Tu usuario no tiene un rol del sistema.</p>
+  <nav class="lateral" aria-label="Menú principal">
+    <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10" /></svg>
+      Inicio
+    </a>
+    @for (opcion of sesion.menu; track opcion.ruta) {
+      <a [routerLink]="opcion.ruta" routerLinkActive="activo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="opcion.icono" /></svg>
+        {{ opcion.etiqueta }}
+      </a>
     }
+    <p class="lateral-pie">UNTELS · {{ anio }}</p>
   </nav>
   <main>
     <router-outlet />
