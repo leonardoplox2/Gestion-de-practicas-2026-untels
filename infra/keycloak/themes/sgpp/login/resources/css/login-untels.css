@@ -179,7 +179,8 @@ form > :nth-child(6) { animation-delay: 2s; }
 /* Títulos: cada letra cae y rebota por separado */
 .letra { display: inline-block; white-space: pre; animation: letra 0.6s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes letra { from { opacity: 0; transform: translateY(-18px) rotate(-12deg); } }
-.lu h1:hover .letra, .lu-texto h2:hover .letra { animation: ola 0.6s ease; animation-delay: calc(var(--n) * 40ms); }
+.letra-ola { display: inline-block; }
+.lu h1:hover .letra-ola, .lu-texto h2:hover .letra-ola { animation: ola 0.6s ease calc(var(--n) * 40ms); }
 @keyframes ola { 40% { transform: translateY(-6px); } }
 .lu-texto h2::after { animation: crecer 0.7s ease 2s both; }
 @keyframes crecer { from { width: 0; } }

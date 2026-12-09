@@ -59,8 +59,10 @@
     t.textContent = '';
     letras.forEach(function (c, i) {
       var l = document.createElement('span');
-      l.className = 'letra'; l.textContent = c; l.setAttribute('aria-hidden', 'true');
-      l.style.setProperty('--n', i);
+      // Dos capas: la de afuera cae al cargar y la de adentro hace la ola, así no se pisan.
+      var dentro = document.createElement('span');
+      dentro.className = 'letra-ola'; dentro.textContent = c; dentro.style.setProperty('--n', i);
+      l.className = 'letra'; l.appendChild(dentro); l.setAttribute('aria-hidden', 'true');
       l.style.animationDelay = (par[1] + i * 0.05) + 's';
       t.appendChild(l);
     });
