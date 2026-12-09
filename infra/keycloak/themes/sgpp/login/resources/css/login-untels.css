@@ -1,0 +1,89 @@
+/* Login UNTELS: azul #1f75af, azul oscuro #0e4a73, dorado #d4a02a. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  background: linear-gradient(160deg, #0e4a73, #1f75af);
+  display: grid; place-items: center; padding: 1.5rem; color: #1d2733;
+}
+.lu {
+  width: min(1040px, 100%); min-height: 600px; display: grid; grid-template-columns: 1fr 1.1fr;
+  background: #fff; border-radius: 22px; overflow: hidden; box-shadow: 0 30px 70px rgb(0 0 0 / 0.35);
+}
+
+/* Panel del formulario */
+.lu-formulario { padding: 2.25rem 3rem 2rem; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.lu-logo { width: 250px; max-width: 100%; margin-bottom: 1.5rem; }
+.lu h1 { margin: 0; font-size: 2rem; color: #0e4a73; }
+.lu-sub { margin: 0.25rem 0 0.5rem; color: #6b7785; font-size: 0.9rem; }
+form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 0.9rem; }
+
+.lu-campo {
+  display: flex; align-items: center; gap: 0.6rem; padding: 0 1rem; height: 50px;
+  background: #fff; border: 1px solid #e3e9ef; border-radius: 999px; box-shadow: 0 6px 18px rgb(14 74 115 / 0.08);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.lu-campo:focus-within { border-color: #1f75af; box-shadow: 0 6px 18px rgb(31 117 175 / 0.25); }
+.lu-campo input { flex: 1; border: 0; outline: 0; font: inherit; font-size: 0.95rem; background: transparent; color: #1d2733; }
+.lu-campo input[aria-invalid="true"] { color: #b3261e; }
+.lu-icono svg, .lu-ver svg { width: 20px; height: 20px; fill: none; stroke: #1f75af; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lu-ver { border: 0; background: none; padding: 0.25rem; cursor: pointer; display: grid; }
+.lu-ver.visible svg { stroke: #d4a02a; }
+
+.lu-opciones { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; color: #6b7785; padding: 0 0.4rem; }
+.lu-recordar { display: flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+.lu-recordar input { accent-color: #1f75af; }
+.lu a { color: #1f75af; text-decoration: none; font-weight: 600; }
+.lu a:hover { text-decoration: underline; }
+
+.lu-boton {
+  margin: 0.5rem auto 0; width: 190px; height: 46px; border: 0; border-radius: 999px; cursor: pointer;
+  font: inherit; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #fff;
+  background: linear-gradient(90deg, #0e4a73, #1f75af); box-shadow: 0 10px 22px rgb(31 117 175 / 0.4);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.lu-boton:hover { transform: translateY(-1px); box-shadow: 0 14px 26px rgb(31 117 175 / 0.5); }
+.lu-boton:disabled { opacity: 0.7; cursor: wait; }
+
+.lu-mensaje, .lu-error { width: 100%; max-width: 340px; margin: 0.25rem 0; padding: 0.6rem 0.9rem; border-radius: 10px; font-size: 0.85rem; }
+.lu-error, .lu-error.lu-mensaje { background: #fdecea; color: #9a2a1d; }
+.lu-mensaje { background: #eef5fb; color: #0e4a73; }
+.lu-mensaje.lu-error { background: #fdecea; color: #9a2a1d; }
+.lu-mensaje.lu-success { background: #e8f5ec; color: #1d7a3a; }
+.lu-usuario-fijo { margin: 0; font-weight: 600; }
+.lu-registro { margin-top: 1.25rem; font-size: 0.82rem; color: #6b7785; }
+
+/* Mascota: búho original en los colores de la universidad */
+.lu-buho { width: 112px; height: 94px; margin: 0.25rem 0 -0.4rem; overflow: visible; }
+.lu-buho .cuerpo { fill: #0e4a73; }
+.lu-buho .oreja { fill: #0e4a73; }
+.lu-buho .ojo { fill: #fff; stroke: #d4a02a; stroke-width: 3; }
+.lu-buho .pupila { fill: #1d2733; }
+.lu-buho .brillo { fill: #fff; }
+.lu-buho .pico { fill: #d4a02a; }
+.lu-buho .ala { fill: #1f75af; transition: transform 0.35s cubic-bezier(.5, 1.6, .4, 1); transform-box: fill-box; }
+.lu-buho .ala.izquierda { transform-origin: 30% 100%; }
+.lu-buho .ala.derecha { transform-origin: 70% 100%; }
+.lu-buho.tapado .ala.izquierda { transform: translate(14px, -30px) rotate(28deg); }
+.lu-buho.tapado .ala.derecha { transform: translate(-14px, -30px) rotate(-28deg); }
+.lu-buho.espiando .ala.derecha { transform: translate(-8px, -14px) rotate(-12deg); }
+#pupilas { transition: transform 0.08s linear; }
+
+/* Panel de bienvenida con borde ondulado y constelaciones */
+.lu-bienvenida { position: relative; background: linear-gradient(150deg, #1f75af 0%, #0e4a73 70%, #0a3656 100%); color: #fff; overflow: hidden; }
+#constelaciones { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lu-ola { position: absolute; top: 0; left: -1px; height: 100%; width: 110px; fill: #fff; }
+.lu-texto { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 2rem 3rem 2rem 7rem; }
+.lu-texto img { width: 86px; margin-bottom: 1rem; filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.35)); }
+.lu-texto h2 { margin: 0 0 0.75rem; font-size: 2.1rem; }
+.lu-texto h2::after { content: ""; display: block; width: 56px; height: 4px; margin: 0.6rem auto 0; border-radius: 4px; background: #d4a02a; }
+.lu-texto p { margin: 0; max-width: 330px; line-height: 1.6; color: #dbe9f4; }
+
+@media (max-width: 820px) {
+  .lu { grid-template-columns: 1fr; min-height: 0; }
+  .lu-bienvenida { display: none; }
+  .lu-formulario { padding: 2rem 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lu-buho .ala, #pupilas { transition: none; }
+}
