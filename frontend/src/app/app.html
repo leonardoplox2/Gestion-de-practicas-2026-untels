@@ -1,3 +1,5 @@
+<div class="cortina" aria-hidden="true"><div class="arriba"></div><div class="abajo"></div></div>
+
 <header class="cabecera">
   <a routerLink="/" class="marca" aria-label="Inicio">
     <img src="logo-untels.png" alt="Universidad Nacional Tecnológica de Lima Sur" />
@@ -16,8 +18,9 @@
   </div>
 </header>
 
-<div class="cuerpo">
+<div class="cuerpo" [class.inicial]="inicial()">
   <nav class="lateral" aria-label="Menú principal">
+    <app-constelaciones />
     <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10" /></svg>
       Inicio
