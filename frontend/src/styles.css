@@ -55,3 +55,11 @@ body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, san
   padding: 1rem 1.25rem; border-radius: 10px;
   background: #fff; border: 1px dashed var(--borde); color: var(--texto-suave);
 }
+
+.tabla { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.tabla th {
+  text-align: left; padding: 0.8rem 1rem; background: #eef4f9; color: var(--azul-oscuro);
+  font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 2px solid var(--dorado);
+}
+.tabla td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--borde); }
+.tabla tbody tr:hover { background: #f8fbfd; }

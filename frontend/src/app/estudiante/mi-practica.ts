@@ -1,10 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { API_URL } from '../config';
+import { EstadoExpediente, Expediente } from '../expediente';
 
 interface Practica {
   estudianteNombre: string;
@@ -17,6 +18,9 @@ interface Practica {
 }
 
 /** Etapas del informe final según el flujo propuesto (CU-39 a CU-43). */
+/** Cuántas etapas están cumplidas según el estado del expediente. */
+const ETAPAS_CUMPLIDAS: Record<EstadoExpediente, number> = { POR_ASIGNAR: 1, EN_REVISION: 2 };
+
 const ETAPAS = ['Presentado', 'Docente asignado', 'Preevaluación IA', 'Revisión docente', 'Aprobado', 'Entregado'];
 
 /** CU-23: el estudiante ve su práctica (GET /api/practicas/yo a través del gateway). */
@@ -49,11 +53,13 @@ const ETAPAS = ['Presentado', 'Docente asignado', 'Preevaluación IA', 'Revisió
         <header class="tarjeta-cabecera"><h3>Informe final</h3></header>
         <div class="tarjeta-cuerpo">
           <ol class="etapas">
-            @for (etapa of etapas; track etapa) {
-              <li>{{ etapa }}</li>
+            @for (etapa of etapas; track etapa; let i = $index) {
+              <li [class.cumplida]="i < cumplidas()">{{ etapa }}</li>
             }
           </ol>
-          @if (p.estado === 'CONCLUIDA') {
+          @if (expediente()) {
+            <p>Tu informe ya fue presentado. Sigue su avance en esta línea de etapas.</p>
+          } @else if (p.estado === 'CONCLUIDA') {
             <p>Tu práctica está concluida. El siguiente paso es presentar tu informe final con la declaración jurada.</p>
             <a class="boton" routerLink="/informe">Presentar informe final</a>
           }
@@ -75,15 +81,26 @@ const ETAPAS = ['Presentado', 'Docente asignado', 'Preevaluación IA', 'Revisió
       width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center;
       background: #fff; border: 2px solid var(--borde); color: var(--texto-suave); font-weight: 700; z-index: 1;
     }
+    .etapas li.cumplida { color: var(--azul-oscuro); font-weight: 600; }
+    .etapas li.cumplida::before { background: var(--azul); border-color: var(--azul); color: #fff; }
+    .etapas li.cumplida + li.cumplida::after { background: var(--azul); }
     .etapas li + li::after {
       content: ''; position: absolute; top: 1rem; left: -50%; width: 100%; height: 2px; background: var(--borde);
     }
   `,
 })
 export class MiPractica {
+  private readonly http = inject(HttpClient);
   protected readonly etapas = ETAPAS;
+  protected readonly expediente = toSignal(
+    this.http.get<Expediente>(`${API_URL}/practicas/yo/expediente`).pipe(catchError(() => of(null))),
+  );
+  protected readonly cumplidas = computed(() => {
+    const e = this.expediente();
+    return e ? ETAPAS_CUMPLIDAS[e.estado] : 0;
+  });
   protected readonly practica = toSignal(
-    inject(HttpClient)
+    this.http
       .get<Practica>(`${API_URL}/practicas/yo`)
       .pipe(catchError(() => of(null))),
   );

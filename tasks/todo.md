@@ -24,7 +24,7 @@ Cada tarea: una rama `feature/Txx-...` y un PR a `main`. Verificación base de t
 
 ## Fase 2: Presentación, asignación e IA (miércoles 9)
 
-- [ ] **T6. Presentar informe con declaración jurada (CU-23, CU-39)** · M · depende de T3, T5
+- [x] **T6. Presentar informe con declaración jurada (CU-23, CU-39)** · M · depende de T3, T5
   - Aceptación: el estudiante sube el informe F-06 (PDF) y la declaración jurada; se crea el expediente y queda POR_ASIGNAR en la bandeja del Presidente.
 - [ ] **T7. Asignar docente revisor (CU-40)** · S · depende de T6
   - Aceptación: el Presidente ve su bandeja y asigna un docente (A6); estado EN_REVISION.
