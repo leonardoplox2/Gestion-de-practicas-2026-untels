@@ -68,7 +68,9 @@ interface Requisitos {
           } @else if (v.solicitud.numeroCarta) {
             <div class="acciones seccion">
               <button class="boton" type="button" (click)="descargarCarta()">Descargar carta (PDF)</button>
-              <a class="boton boton-secundario" routerLink="/plaza">Registrar mi plaza</a>
+              @if (v.practica.estado === 'CARTA_EMITIDA' || v.practica.estado === 'EN_POSTULACION') {
+                <a class="boton boton-secundario" routerLink="/plaza">Registrar mi plaza</a>
+              }
             </div>
           } @else {
             <p class="seccion">El Director de Escuela está evaluando tu solicitud.</p>
@@ -143,7 +145,7 @@ export class SolicitudCarta {
       next: (v) => { this.vista.set(v); this.entidad = v.practica.entidad ?? ''; },
       error: (r: HttpErrorResponse) => {
         if (r.status === 409 && r.error?.detail?.includes('no tiene solicitud')) {
-          this.error.set('Tu práctica se registró antes del módulo de solicitudes; no necesitas carta.');
+          this.mensaje.set('Tu práctica ya está registrada sin solicitud de carta (por ejemplo, la validaste por el Art. 28). No necesitas una carta de presentación.');
           return;
         }
         this.http.get<Requisitos>(`${API_URL}/practicas/yo/requisitos`).subscribe({
