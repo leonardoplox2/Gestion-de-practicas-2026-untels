@@ -60,6 +60,11 @@ class PlazaRepositorioJdbc implements PlazaRepositorio {
     }
 
     @Override
+    public List<String> usuariosDeEntidad(String ruc) {
+        return jdbc.sql("SELECT usuario FROM usuario_entidad WHERE ruc = ? ORDER BY usuario").param(ruc).query(String.class).list();
+    }
+
+    @Override
     public void vincularEntidad(String usuario, String ruc) {
         jdbc.sql("INSERT INTO usuario_entidad (usuario, ruc) VALUES (?, ?) ON CONFLICT (usuario) DO UPDATE SET ruc = EXCLUDED.ruc")
                 .params(usuario, ruc).update();

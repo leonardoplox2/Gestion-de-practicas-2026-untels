@@ -1,9 +1,12 @@
-package pe.edu.untels.sgpp.practicas.dominio;
+package pe.edu.untels.sgpp.notificaciones.dominio;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
-/** CU-34: avisos dirigidos al usuario, a uno de sus roles ("rol:X") o a su entidad ("ruc:X"). */
+/** CU-34: avisos guardados por destinatario y las lecturas de cada usuario. */
 public interface BandejaNotificaciones {
+
+    void guardar(Aviso aviso, LocalDateTime fecha);
 
     List<Notificacion> recientes(List<String> destinatarios, String usuario, int maximo);
 

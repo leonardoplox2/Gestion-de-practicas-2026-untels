@@ -26,7 +26,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import pe.edu.untels.sgpp.practicas.dominio.DirectorioUsuarios;
 import pe.edu.untels.sgpp.practicas.dominio.DocenteRepositorio;
 
-/** CU-34 a CU-38 y CU-44 con los datos de demostración; Keycloak se reemplaza por un doble. */
+/** CU-35 a CU-38 y CU-44 con los datos de demostración; Keycloak se reemplaza por un doble. */
 @SpringBootTest(properties = "sgpp.ia.gemini-api-key=")
 @AutoConfigureMockMvc
 @Testcontainers
@@ -44,19 +44,6 @@ class ComunesControllerTest {
 
     @MockitoBean
     DirectorioUsuarios directorio;
-
-    @Test
-    void elAdministradorVeSusAvisosYLosMarcaComoLeidos() throws Exception {
-        var admin = tokenDe("admin.demo", "ADMIN");
-        mvc.perform(get("/api/practicas/notificaciones").with(admin))
-                .andExpect(jsonPath("$.sinLeer").value(1))
-                .andExpect(jsonPath("$.notificaciones[0].mensaje").isNotEmpty());
-        mvc.perform(post("/api/practicas/notificaciones/lectura").with(admin))
-                .andExpect(jsonPath("$.sinLeer").value(0));
-        // Otro usuario con el mismo rol conserva sus avisos sin leer.
-        mvc.perform(get("/api/practicas/notificaciones").with(tokenDe("admin2.demo", "ADMIN")))
-                .andExpect(jsonPath("$.sinLeer").value(1));
-    }
 
     @Test
     void elDirectorGeneraElReporteDelPeriodo() throws Exception {

@@ -19,21 +19,17 @@ import org.springframework.web.bind.annotation.RestController;
 import pe.edu.untels.sgpp.practicas.aplicacion.GenerarReporte;
 import pe.edu.untels.sgpp.practicas.aplicacion.GestionarCasos;
 import pe.edu.untels.sgpp.practicas.aplicacion.GestionarCasos.VistaCaso;
-import pe.edu.untels.sgpp.practicas.aplicacion.GestionarNotificaciones;
-import pe.edu.untels.sgpp.practicas.aplicacion.GestionarNotificaciones.Bandeja;
 import pe.edu.untels.sgpp.practicas.dominio.Reporte;
 
-/** CU-34, CU-35 y CU-38: servicios comunes a todos los módulos. */
+/** CU-35 y CU-38 (las notificaciones, CU-34, viven en el microservicio notificaciones): servicios comunes a todos los módulos. */
 @RestController
 @RequestMapping("/api/practicas")
 public class ComunesController {
 
-    private final GestionarNotificaciones notificaciones;
     private final GenerarReporte reportes;
     private final GestionarCasos casos;
 
-    public ComunesController(GestionarNotificaciones notificaciones, GenerarReporte reportes, GestionarCasos casos) {
-        this.notificaciones = notificaciones;
+    public ComunesController(GenerarReporte reportes, GestionarCasos casos) {
         this.reportes = reportes;
         this.casos = casos;
     }
@@ -42,16 +38,6 @@ public class ComunesController {
     }
 
     public record Resolucion(String resolucion) {
-    }
-
-    @GetMapping("/notificaciones")
-    public Bandeja notificaciones(@AuthenticationPrincipal Jwt token) {
-        return notificaciones.mias(usuario(token), roles(token));
-    }
-
-    @PostMapping("/notificaciones/lectura")
-    public Bandeja marcarLeidas(@AuthenticationPrincipal Jwt token) {
-        return notificaciones.marcarLeidas(usuario(token), roles(token));
     }
 
     @GetMapping("/reportes")

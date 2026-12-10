@@ -28,6 +28,8 @@ spring:
 # Los parámetros del reglamento (CU-37) viven en la tabla parametro (migración V11).
 sgpp:
   documentos-url: ${DOCUMENTOS_URL:http://localhost:8082}
+  # CU-34: bandeja de avisos en su propio microservicio (ADR 0005).
+  notificaciones-url: ${NOTIFICACIONES_URL:http://localhost:8083}
   # Va en el memorándum (CU-13). Supuesto: la Comisión tiene un solo Presidente vigente.
   comision:
     presidente: ${PRESIDENTE_COMISION:Pedro Presidente}

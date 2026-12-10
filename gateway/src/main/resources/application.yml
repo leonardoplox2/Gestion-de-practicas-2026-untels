@@ -18,6 +18,10 @@ spring:
               uri: ${PRACTICAS_URL:http://localhost:8081}
               predicates:
                 - Path=/api/practicas/**
+            - id: notificaciones
+              uri: ${NOTIFICACIONES_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/notificaciones/**
 
 sgpp:
   frontend-url: ${FRONTEND_URL:http://localhost:4200}

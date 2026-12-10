@@ -97,7 +97,7 @@ Recorre las 24 peticiones del flujo completo con 32 verificaciones, incluidas un
 ## Trabajo futuro
 
 - Ingreso con el correo institucional (SSO de la UNTELS mediante Keycloak) y recuperación de contraseña por correo.
-- Separar `reportes` y `notificaciones` en servicios propios y enviar los avisos por correo (ver ADR 0004).
+- Enviar los avisos también por correo desde el servicio `notificaciones`, y una cola u *outbox* para no perder avisos si ese servicio está caído (ver ADR 0005).
 - Integración con el sistema académico real.
 - Plazos del reglamento con alertas por correo (Art. 29: evaluación en 7 días hábiles).
 - Gemini con plan de pago o modelo propio para usar informes reales (la capa gratuita no permite datos de estudiantes).

@@ -1,28 +1,35 @@
-package pe.edu.untels.sgpp.practicas.aplicacion;
+package pe.edu.untels.sgpp.notificaciones.aplicacion;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import pe.edu.untels.sgpp.practicas.dominio.BandejaNotificaciones;
-import pe.edu.untels.sgpp.practicas.dominio.Notificacion;
-import pe.edu.untels.sgpp.practicas.dominio.PlazaRepositorio;
+import pe.edu.untels.sgpp.notificaciones.dominio.Aviso;
+import pe.edu.untels.sgpp.notificaciones.dominio.BandejaNotificaciones;
+import pe.edu.untels.sgpp.notificaciones.dominio.Notificacion;
 
-/** CU-34: bandeja de avisos del usuario: los suyos, los de sus roles y, si representa a una entidad, los de su RUC. */
+/** CU-34: recibe avisos de los otros servicios y arma la bandeja del usuario (los suyos y los de sus roles). */
 @Service
 public class GestionarNotificaciones {
 
     private static final int MAXIMO = 30;
 
     private final BandejaNotificaciones bandeja;
-    private final PlazaRepositorio plazas;
+    private final Clock reloj;
 
-    public GestionarNotificaciones(BandejaNotificaciones bandeja, PlazaRepositorio plazas) {
+    public GestionarNotificaciones(BandejaNotificaciones bandeja, Clock reloj) {
         this.bandeja = bandeja;
-        this.plazas = plazas;
+        this.reloj = reloj;
     }
 
     public record Bandeja(long sinLeer, List<Notificacion> notificaciones) {
+    }
+
+    @Transactional
+    public void enviar(Aviso aviso) {
+        bandeja.guardar(aviso, LocalDateTime.now(reloj));
     }
 
     @Transactional(readOnly = true)
@@ -37,13 +44,10 @@ public class GestionarNotificaciones {
         return mias(usuario, roles);
     }
 
-    private List<String> destinatarios(String usuario, List<String> roles) {
+    private static List<String> destinatarios(String usuario, List<String> roles) {
         List<String> d = new ArrayList<>();
         d.add(usuario);
         roles.forEach(r -> d.add("rol:" + r));
-        if (roles.contains("ENTIDAD")) {
-            plazas.rucDelUsuario(usuario).ifPresent(ruc -> d.add("ruc:" + ruc));
-        }
         return d;
     }
 }

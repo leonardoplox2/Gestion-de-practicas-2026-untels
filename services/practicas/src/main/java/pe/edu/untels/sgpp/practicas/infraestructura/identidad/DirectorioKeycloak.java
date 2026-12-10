@@ -34,15 +34,13 @@ class DirectorioKeycloak implements DirectorioUsuarios {
 
     private final RestClient cliente;
     private final String realm;
-    private final String clienteId;
-    private final String secreto;
+    private final TokenDeServicio tokenDeServicio;
 
     DirectorioKeycloak(@Value("${sgpp.keycloak.url}") String url, @Value("${sgpp.keycloak.realm}") String realm,
-            @Value("${sgpp.keycloak.cliente}") String clienteId, @Value("${sgpp.keycloak.secreto}") String secreto) {
+            TokenDeServicio tokenDeServicio) {
         this.cliente = RestClient.create(url);
         this.realm = realm;
-        this.clienteId = clienteId;
-        this.secreto = secreto;
+        this.tokenDeServicio = tokenDeServicio;
     }
 
     @Override
@@ -158,12 +156,6 @@ class DirectorioKeycloak implements DirectorioUsuarios {
     }
 
     private String token() {
-        var formulario = new LinkedMultiValueMap<String, String>();
-        formulario.add("grant_type", "client_credentials");
-        formulario.add("client_id", clienteId);
-        formulario.add("client_secret", secreto);
-        Map<String, Object> respuesta = cliente.post().uri("/realms/" + realm + "/protocol/openid-connect/token")
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED).body(formulario).retrieve().body(OBJETO);
-        return (String) respuesta.get("access_token");
+        return tokenDeServicio.token();
     }
 }
