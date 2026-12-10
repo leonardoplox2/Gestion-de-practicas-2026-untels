@@ -1,0 +1,27 @@
+package pe.edu.untels.sgpp.practicas.presentacion;
+
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import pe.edu.untels.sgpp.practicas.aplicacion.ConsultarMiPractica;
+import pe.edu.untels.sgpp.practicas.dominio.Practica;
+
+@RestController
+@RequestMapping("/api/practicas")
+public class PracticaController {
+
+    private final ConsultarMiPractica consultarMiPractica;
+
+    public PracticaController(ConsultarMiPractica consultarMiPractica) {
+        this.consultarMiPractica = consultarMiPractica;
+    }
+
+    @GetMapping("/yo")
+    @PreAuthorize("hasRole('ESTUDIANTE')")
+    public Practica miPractica(@AuthenticationPrincipal Jwt token) {
+        return consultarMiPractica.ejecutar(token.getClaimAsString("preferred_username"));
+    }
+}

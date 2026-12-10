@@ -1,0 +1,39 @@
+<div class="cortina" aria-hidden="true"><div class="arriba"></div><div class="abajo"></div></div>
+
+<header class="cabecera">
+  <a routerLink="/" class="marca" aria-label="Inicio">
+    <img src="logo-untels.png" alt="Universidad Nacional Tecnológica de Lima Sur" />
+  </a>
+  <div class="sistema">
+    <span class="sistema-nombre">Sistema de Gestión de Prácticas</span>
+    <span class="sistema-sub">Prácticas preprofesionales · Facultad de Ingeniería</span>
+  </div>
+  <div class="usuario">
+    <span class="avatar" aria-hidden="true">{{ sesion.iniciales }}</span>
+    <span class="usuario-datos">
+      <strong>{{ sesion.nombre }}</strong>
+      <small>{{ sesion.rolLegible }}</small>
+    </span>
+    <button type="button" class="boton-salir" (click)="sesion.salir()">Cerrar sesión</button>
+  </div>
+</header>
+
+<div class="cuerpo" [class.inicial]="inicial()">
+  <nav class="lateral" aria-label="Menú principal">
+    <app-constelaciones />
+    <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10" /></svg>
+      Inicio
+    </a>
+    @for (opcion of sesion.menu; track opcion.ruta) {
+      <a [routerLink]="opcion.ruta" routerLinkActive="activo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="opcion.icono" /></svg>
+        {{ opcion.etiqueta }}
+      </a>
+    }
+    <p class="lateral-pie">UNTELS · {{ anio }}</p>
+  </nav>
+  <main>
+    <router-outlet />
+  </main>
+</div>

@@ -1,0 +1,237 @@
+/* Login UNTELS: azul #1f75af, azul oscuro #0e4a73, dorado #d4a02a. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  background: #0e4a73;
+  display: grid; place-items: center; padding: 1.5rem; color: #1d2733;
+}
+/* Fondo: foto del frontis (ya viene desenfocada en el JPG) con un velo azul y un zoom lento.
+   Sin backdrop-filter: recalcular el desenfoque en cada cuadro del zoom hacía lenta la página. */
+body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; }
+body::before {
+  background: url("../img/campus-untels.jpg") center 40% / cover no-repeat;
+  animation: acercar 24s ease-in-out infinite alternate;
+  will-change: transform;  /* el zoom lo hace la GPU sin repintar la página */
+}
+body::after {
+  background: linear-gradient(160deg, rgb(14 74 115 / 0.78) 0%, rgb(31 117 175 / 0.45) 55%, rgb(14 74 115 / 0.7) 100%);
+}
+@keyframes acercar { from { transform: scale(1); } to { transform: scale(1.08); } }
+.lu { position: relative; }
+.lu {
+  width: min(1040px, 100%); min-height: 600px; display: grid; grid-template-columns: 1fr 1.1fr;
+  background: #fff; border-radius: 22px; overflow: hidden; box-shadow: 0 30px 70px rgb(0 0 0 / 0.35);
+}
+
+/* Panel del formulario */
+.lu-formulario { padding: 2.25rem 3rem 2rem; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.lu-logo { width: 250px; max-width: 100%; margin-bottom: 1.5rem; }
+.lu h1 { margin: 0; font-size: 2rem; color: #0e4a73; }
+.lu-sub { margin: 0.25rem 0 0.5rem; color: #6b7785; font-size: 0.9rem; }
+form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 0.9rem; }
+
+.lu-campo {
+  display: flex; align-items: center; gap: 0.6rem; padding: 0 1rem; height: 50px;
+  background: #fff; border: 1px solid #e3e9ef; border-radius: 999px; box-shadow: 0 6px 18px rgb(14 74 115 / 0.08);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.lu-campo:focus-within { border-color: #1f75af; box-shadow: 0 6px 18px rgb(31 117 175 / 0.25); }
+.lu-campo input { flex: 1; border: 0; outline: 0; font: inherit; font-size: 0.95rem; background: transparent; color: #1d2733; }
+.lu-campo input[aria-invalid="true"] { color: #b3261e; }
+.lu-icono svg, .lu-ver svg { width: 20px; height: 20px; fill: none; stroke: #1f75af; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lu-ver { border: 0; background: none; padding: 0.25rem; cursor: pointer; display: grid; }
+.lu-ver.visible svg { stroke: #d4a02a; }
+
+.lu-opciones { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; color: #6b7785; padding: 0 0.4rem; }
+.lu-recordar { display: flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+.lu-recordar input { accent-color: #1f75af; }
+.lu a { color: #1f75af; text-decoration: none; font-weight: 600; }
+.lu a:hover { text-decoration: underline; }
+
+.lu-boton {
+  margin: 0.5rem auto 0; width: 190px; height: 46px; border: 0; border-radius: 999px; cursor: pointer;
+  font: inherit; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #fff;
+  background: linear-gradient(90deg, #0e4a73, #1f75af); box-shadow: 0 10px 22px rgb(31 117 175 / 0.4);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.lu-boton:hover { transform: translateY(-1px); box-shadow: 0 14px 26px rgb(31 117 175 / 0.5); }
+.lu-boton:disabled { opacity: 0.7; cursor: wait; }
+
+.lu-mensaje, .lu-error { width: 100%; max-width: 340px; margin: 0.25rem 0; padding: 0.6rem 0.9rem; border-radius: 10px; font-size: 0.85rem; }
+.lu-error, .lu-error.lu-mensaje { background: #fdecea; color: #9a2a1d; }
+.lu-mensaje { background: #eef5fb; color: #0e4a73; }
+.lu-mensaje.lu-error { background: #fdecea; color: #9a2a1d; }
+.lu-mensaje.lu-success { background: #e8f5ec; color: #1d7a3a; }
+.lu-usuario-fijo { margin: 0; font-weight: 600; }
+.lu-registro { margin-top: 1.25rem; font-size: 0.82rem; color: #6b7785; }
+
+/* Mascota: llama original con chalina en los colores de la universidad */
+.lu-llama { width: 118px; height: 108px; margin: 0.25rem 0 -0.55rem; overflow: visible; }
+.lu-llama .oreja, .lu-llama .cabeza, .lu-llama .cuello { fill: #f6efe2; stroke: #d9c7a5; stroke-width: 1.5; }
+.lu-llama .oreja-dentro { fill: #e8b8a8; }
+.lu-llama .flequillo { fill: #fffaf0; stroke: #d9c7a5; stroke-width: 1.2; }
+.lu-llama .pompon { fill: #d4a02a; }
+.lu-llama .hocico { fill: #fffaf0; stroke: #e3d4b8; stroke-width: 1.2; }
+.lu-llama .nariz, .lu-llama .boca { fill: none; stroke: #5b4a3a; stroke-width: 1.8; stroke-linecap: round; }
+.lu-llama .ojo { fill: #fff; stroke: #5b4a3a; stroke-width: 1.2; }
+.lu-llama .pupila { fill: #2b2420; }
+.lu-llama .brillo { fill: #fff; }
+.lu-llama .mejilla { fill: #f3b3a6; opacity: 0.7; }
+.lu-llama .chalina { fill: #1f75af; }
+.lu-llama .chalina-franja { stroke: #d4a02a; stroke-width: 2.5; }
+.lu-llama .parpado { fill: #f6efe2; stroke: #d9c7a5; stroke-width: 1; transform: scaleY(0); transform-box: fill-box; transform-origin: top; transition: transform 0.25s ease; }
+.lu-llama .pestanas { fill: none; stroke: #5b4a3a; stroke-width: 1.6; stroke-linecap: round; opacity: 0; transition: opacity 0.2s; }
+.lu-llama.tapado .parpado, .lu-llama.espiando .parpado.izquierdo { transform: scaleY(1); }
+.lu-llama.tapado .pestanas, .lu-llama.espiando .pestanas.izquierdo { opacity: 1; }
+.lu-llama .oreja, .lu-llama .oreja-dentro, .lu-llama .pompon { transform-box: view-box; transform-origin: 60px 40px; transition: transform 0.3s; }
+.lu-llama.tapado .oreja, .lu-llama.tapado .oreja-dentro, .lu-llama.tapado .pompon { transform: scaleY(0.92); }
+#pupilas { transition: transform 0.08s linear; }
+
+/* Transición de entrada: dos franjas azules que se abren hacia arriba y hacia abajo */
+.lu-cortina { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+.lu-cortina div {
+  position: absolute; left: 0; right: 0; height: 50.5%;
+  background: linear-gradient(180deg, #0e4a73, #1f75af);
+  animation: 0.9s cubic-bezier(.7, 0, .2, 1) 0.25s both;
+}
+.lu-cortina .arriba { top: 0; border-bottom: 4px solid #d4a02a; animation-name: abrir-arriba; }
+.lu-cortina .abajo { bottom: 0; border-top: 4px solid #d4a02a; background: linear-gradient(0deg, #0e4a73, #1f75af); animation-name: abrir-abajo; }
+@keyframes abrir-arriba { to { transform: translateY(-102%); } }
+@keyframes abrir-abajo { to { transform: translateY(102%); } }
+.lu { animation: aparecer 0.7s ease 0.6s both; }
+@keyframes aparecer { from { opacity: 0; transform: scale(0.96); } }
+
+/* Panel de bienvenida con borde ondulado y constelaciones */
+.lu-bienvenida { position: relative; background: linear-gradient(150deg, #1f75af 0%, #0e4a73 70%, #0a3656 100%); color: #fff; overflow: hidden; }
+#constelaciones { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lu-ola { position: absolute; top: 0; left: -1px; height: 100%; width: 110px; fill: #fff; }
+.lu-texto { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 2rem 3rem 2rem 7rem; }
+.lu-texto img { width: 86px; margin-bottom: 1rem; filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.35)); }
+.lu-texto h2 { margin: 0 0 0.75rem; font-size: 2.1rem; }
+.lu-texto h2::after { content: ""; display: block; width: 56px; height: 4px; margin: 0.6rem auto 0; border-radius: 4px; background: #d4a02a; }
+.lu-texto p { margin: 0; max-width: 330px; line-height: 1.6; color: #dbe9f4; }
+
+@media (max-width: 820px) {
+  .lu { grid-template-columns: 1fr; min-height: 0; }
+  .lu-bienvenida { display: none; }
+  .lu-formulario { padding: 2rem 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lu-llama .parpado, #pupilas { transition: none; }
+  .lu-cortina { display: none; }
+  body::before { animation: none; }
+  .lu { animation: none; }
+}
+
+/* Al cargar, cada elemento entra uno por uno después de abrirse las franjas. */
+.lu-logo, .lu h1, .lu-sub, .lu-llama, .lu-mensaje, form > *, .lu-registro, .lu-texto > * {
+  animation: entrar 0.5s cubic-bezier(.2, .8, .3, 1) both;
+}
+.lu-logo { animation-delay: 0.85s; }
+.lu h1 { animation-delay: 0.97s; }
+.lu-sub { animation-delay: 1.09s; }
+.lu-llama { animation-name: entrar-llama; animation-duration: 0.7s; animation-delay: 1.21s; }
+.lu-mensaje { animation-delay: 1.33s; }
+form > :nth-child(1) { animation-delay: 1.4s; }
+form > :nth-child(2) { animation-delay: 1.52s; }
+form > :nth-child(3) { animation-delay: 1.64s; }
+form > :nth-child(4) { animation-delay: 1.76s; }
+form > :nth-child(5) { animation-delay: 1.88s; }
+form > :nth-child(6) { animation-delay: 2s; }
+.lu-registro { animation-delay: 2.1s; }
+.lu-texto > :nth-child(1) { animation-name: entrar-escudo; animation-duration: 0.7s; animation-delay: 1s; }
+.lu-texto > :nth-child(2) { animation-delay: 1.25s; }
+.lu-texto > :nth-child(3) { animation-delay: 1.45s; }
+#constelaciones { animation: aparecer-suave 1.5s ease 1s both; }
+@keyframes entrar { from { opacity: 0; transform: translateY(14px); } }
+@keyframes entrar-llama { 0% { opacity: 0; transform: translateY(30px) scale(0.8); } 70% { opacity: 1; transform: translateY(-4px) scale(1.03); } }
+@keyframes entrar-escudo { from { opacity: 0; transform: scale(0.6) rotate(-8deg); } }
+@keyframes aparecer-suave { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .lu-logo, .lu h1, .lu-sub, .lu-llama, .lu-mensaje, form > *, .lu-registro, .lu-texto > *, #constelaciones { animation: none; }
+}
+
+/* Íconos animados de los campos */
+.lu-icono svg, .lu-ver svg { overflow: visible; }
+.lu-icono svg * , .lu-ver svg * { transform-box: fill-box; }
+/* Al cargar, los trazos se dibujan */
+.lu-campo svg path, .lu-campo svg circle:not(.hueco), .lu-campo svg rect {
+  stroke-dasharray: 60; stroke-dashoffset: 60; animation: trazar 0.9s ease forwards;
+}
+.lu-campo:nth-of-type(1) svg * { animation-delay: 1.6s; }
+.lu-campo:nth-of-type(2) svg * { animation-delay: 1.75s; }
+@keyframes trazar { to { stroke-dashoffset: 0; } }
+.lu-icono .hueco { fill: #1f75af; stroke: none; }
+
+/* Usuario: la cabeza saluda al enfocar el campo */
+.ic-usuario .cabeza { transform-origin: center bottom; }
+.lu-campo:focus-within .ic-usuario .cabeza { animation: trazar 0.9s ease forwards, saludar 0.6s ease; }
+@keyframes saludar { 30% { transform: translateY(-2.5px); } 60% { transform: translateY(0.5px); } }
+
+/* Candado: abierto mientras está vacío; se cierra con un "clic" al escribir */
+.ic-candado .arco { transform-origin: 80% 100%; transition: transform 0.35s cubic-bezier(.5, 1.8, .5, 1); }
+.ic-candado.abierto .arco { transform: translateY(-2.5px) rotate(18deg); }
+.ic-candado.clic { animation: clic 0.35s ease; }
+@keyframes clic { 40% { transform: scale(1.18); } }
+.lu-campo:focus-within .ic-candado:not(.abierto) .cuerpo { animation: trazar 0.9s ease forwards, sacudir 0.4s ease; }
+@keyframes sacudir { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+
+/* Ojo: parpadea al pasar el mouse; tachado cuando la contraseña está oculta */
+.ic-ojo .globo { transform-origin: center; }
+.lu-ver:hover .ic-ojo .globo { animation: parpadear 0.45s ease; }
+@keyframes parpadear { 45% { transform: scaleY(0.1); } }
+.ic-ojo .tachado { stroke-dasharray: 23; stroke-dashoffset: 23; transition: stroke-dashoffset 0.3s ease; animation: none !important; }
+.lu-ver:not(.visible) .ic-ojo .tachado { stroke-dashoffset: 0; }
+.lu-ver.visible .ic-ojo .iris { animation: trazar 0.01s forwards, mirar 0.5s ease; }
+@keyframes mirar { 40% { transform: scale(1.35); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lu-campo svg * { animation: none !important; stroke-dashoffset: 0 !important; transition: none !important; }
+}
+
+/* Títulos: cada letra cae y rebota por separado */
+.letra { display: inline-block; white-space: pre; animation: letra 0.6s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes letra { from { opacity: 0; transform: translateY(-18px) rotate(-12deg); } }
+.letra-ola { display: inline-block; }
+.lu h1:hover .letra-ola, .lu-texto h2:hover .letra-ola { animation: ola 0.6s ease calc(var(--n) * 40ms); }
+@keyframes ola { 40% { transform: translateY(-6px); } }
+.lu-texto h2::after { animation: crecer 0.7s ease 2s both; }
+@keyframes crecer { from { width: 0; } }
+/* Subtítulo y textos: se escriben con un brillo que los recorre */
+.lu-sub, .lu-texto p {
+  background: linear-gradient(90deg, currentColor 40%, #d4a02a 50%, currentColor 60%) 0 0 / 250% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: entrar 0.5s cubic-bezier(.2, .8, .3, 1) both, brillo-texto 2.2s ease 2.2s both;
+}
+.lu-sub { animation-delay: 1.09s, 2.2s; }
+.lu-texto p { animation-delay: 1.45s, 2.4s; }
+@keyframes brillo-texto { from { background-position: 100% 0; } to { background-position: 0 0; } }
+/* Enlaces: subrayado que se desliza */
+.lu a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size 0.3s; }
+.lu a:hover { text-decoration: none; background-size: 100% 1.5px; }
+
+/* Botón: brillo que lo cruza cada cierto tiempo, onda al hacer clic y estado "Ingresando…" */
+.lu-boton { position: relative; overflow: hidden; isolation: isolate; }
+.lu-boton::before {
+  content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; z-index: -1;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.45), transparent); transform: skewX(-20deg);
+  animation: barrido 3.2s ease-in-out 2.6s infinite;
+}
+@keyframes barrido { 0% { left: -60%; } 35%, 100% { left: 130%; } }
+.lu-boton:hover { background: linear-gradient(90deg, #1f75af, #0e4a73); }
+.lu-boton:hover .texto { letter-spacing: 0.12em; }
+.lu-boton .texto { transition: letter-spacing 0.25s; }
+.lu-boton:active { transform: translateY(1px) scale(0.97); }
+.onda { position: absolute; border-radius: 50%; background: rgb(255 255 255 / 0.5); transform: scale(0); animation: onda 0.6s ease-out forwards; pointer-events: none; }
+@keyframes onda { to { transform: scale(4); opacity: 0; } }
+.lu-boton.cargando .texto::before {
+  content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px;
+  border: 2px solid rgb(255 255 255 / 0.4); border-top-color: #fff; border-radius: 50%; animation: girar 0.7s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .letra, .lu-sub, .lu-texto p, .lu-boton::before, .lu-texto h2::after { animation: none !important; }
+  .lu-sub, .lu-texto p { -webkit-text-fill-color: currentColor; background: none; }
+}

@@ -1,0 +1,151 @@
+<a routerLink="/docente/bandeja" class="volver">← Informes por revisar</a>
+
+@if (expediente(); as e) {
+  <h2 class="titulo-pagina">Expediente N.° {{ e.id }} · {{ e.estudianteNombre }}</h2>
+  <p class="subtitulo-pagina">
+    {{ e.entidad }} · código {{ e.codigoEstudiante }} · presentado el {{ e.fechaPresentacion | date: 'dd/MM/yyyy' }}
+  </p>
+  <div class="botones-expediente">
+    <button class="boton boton-secundario" type="button" (click)="abrirInforme()">Ver informe final (PDF)</button>
+    @if (observaciones().length) {
+      <button class="boton boton-secundario" type="button" (click)="verMemorandum()">
+        {{ enRevision() ? 'Vista previa del memorándum' : 'Ver memorándum enviado' }}
+      </button>
+    }
+  </div>
+  @if (e.expedienteAnteriorId) {
+    <p class="correccion">
+      Informe corregido. Corrige el expediente N.° {{ e.expedienteAnteriorId }}, que salió observado.
+      <button class="boton boton-chico boton-secundario" type="button" (click)="verMemorandumAnterior(e.expedienteAnteriorId)">
+        Ver memorándum anterior
+      </button>
+    </p>
+  }
+  @if (enRevision() && e.comentarioDevolucion) {
+    <p class="devuelto" role="status"><strong>El Presidente devolvió el memorándum:</strong> {{ e.comentarioDevolucion }}</p>
+  }
+  @if (!enRevision()) {
+    <p class="enviado" role="status">
+      {{ enviado() ? 'Memorándum enviado al Presidente de la Comisión.' : 'Este expediente ya se envió al Presidente de la Comisión.' }}
+      Ya no se puede editar.
+    </p>
+  }
+}
+
+<article class="tarjeta borrador">
+  <header class="tarjeta-cabecera">
+    <h3>Informe de evaluación</h3>
+    @if (observaciones().length) {
+      <span class="resumen">
+        <span class="estado estado-exito">{{ conformes() }} conformes</span>
+        <span class="estado estado-pendiente">{{ observadas() }} observadas</span>
+        <span class="estado estado-neutro">{{ pendientes() }} por revisar</span>
+      </span>
+    }
+  </header>
+
+  @if (observaciones().length) {
+    <div class="aviso-ia">
+      <span>
+        <strong>Propuesto por la IA</strong> ({{ generadoPor() }}). Tú tienes la última palabra:
+        confirma, modifica, agrega o elimina cada observación.
+      </span>
+      @if (pendientes() && enRevision()) {
+        <button class="boton boton-chico" type="button" (click)="confirmarPendientes()">
+          Confirmar las {{ pendientes() }} pendientes
+        </button>
+      }
+    </div>
+    @if (error()) {
+      <p class="alerta" role="alert">{{ error() }}</p>
+    }
+
+    <table class="tabla">
+      <thead>
+        <tr><th>N.°</th><th>Sección del informe</th><th>Observación</th><th>Estado</th><th>Revisión</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (o of observaciones(); track o.id) {
+          @if (edicion()?.id === o.id) {
+            <tr class="editando">
+              <td>{{ o.numero }}</td>
+              <td class="seccion">{{ o.seccion }}</td>
+              <td colspan="4">
+                <ng-container *ngTemplateOutlet="formulario" />
+              </td>
+            </tr>
+          } @else {
+            <tr [class.eliminada]="o.decision === 'ELIMINADA'">
+              <td>{{ o.numero }}</td>
+              <td class="seccion">{{ o.seccion }}</td>
+              <td>
+                {{ o.texto }}
+                @if (o.decision === 'MODIFICADA' && o.textoIa) {
+                  <small class="propuesta-ia">La IA proponía: {{ o.estadoIa === 'CONFORME' ? 'Conforme' : 'Observado' }} · {{ o.textoIa }}</small>
+                }
+              </td>
+              <td>
+                <span class="estado" [class.estado-exito]="o.estado === 'CONFORME'" [class.estado-pendiente]="o.estado === 'OBSERVADO'">
+                  {{ o.estado === 'CONFORME' ? 'Conforme' : 'Observado' }}
+                </span>
+              </td>
+              <td><span class="decision" [attr.data-decision]="o.decision">{{ decisionLegible[o.decision] }}</span></td>
+              <td class="acciones">
+                @if (o.decision !== 'ELIMINADA' && enRevision()) {
+                  @if (o.decision === 'PENDIENTE') {
+                    <button type="button" title="Confirmar" aria-label="Confirmar" (click)="confirmar(o)">✓</button>
+                  }
+                  <button type="button" title="Modificar" aria-label="Modificar" (click)="editar(o)">✎</button>
+                  <button type="button" title="Eliminar" aria-label="Eliminar" (click)="eliminar(o)">🗑</button>
+                }
+              </td>
+            </tr>
+          }
+        }
+        @if (edicion()?.id === null) {
+          <tr class="editando">
+            <td>+</td>
+            <td colspan="5"><ng-container *ngTemplateOutlet="formulario" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (!edicion() && enRevision()) {
+      <div class="pie">
+        <button class="boton boton-secundario" type="button" (click)="nueva()">+ Agregar observación</button>
+        <span class="enviar">
+          @if (pendientes()) {
+            <small>Revisa las {{ pendientes() }} pendientes para poder enviar.</small>
+          }
+          <button class="boton" type="button" [disabled]="pendientes() > 0" (click)="enviar()">
+            Enviar memorándum al Presidente
+          </button>
+        </span>
+      </div>
+    }
+  } @else {
+    <div class="tarjeta-cuerpo preparando">
+      <span class="spinner" aria-hidden="true"></span>
+      La IA está revisando el informe contra el banco de observaciones. Esto toma unos segundos…
+    </div>
+  }
+</article>
+
+<ng-template #formulario>
+  @if (edicion(); as e) {
+    <form class="formulario" (submit)="$event.preventDefault(); guardar(e)">
+      @if (e.id === null) {
+        <input name="seccion" [(ngModel)]="e.seccion" placeholder="Sección del informe (ej. Bibliografía)" required />
+      }
+      <select name="estado" [(ngModel)]="e.estado">
+        <option value="CONFORME">Conforme</option>
+        <option value="OBSERVADO">Observado</option>
+      </select>
+      <textarea name="texto" [(ngModel)]="e.texto" rows="2" placeholder="Observación" required></textarea>
+      <div class="formulario-botones">
+        <button class="boton boton-chico" type="submit">Guardar</button>
+        <button class="boton boton-chico boton-secundario" type="button" (click)="edicion.set(null)">Cancelar</button>
+      </div>
+    </form>
+  }
+</ng-template>

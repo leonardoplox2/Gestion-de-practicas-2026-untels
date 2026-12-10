@@ -1,0 +1,71 @@
+openapi: 3.1.0
+info:
+  title: SGPP · servicio documentos
+  description: Genera el PDF del memorándum (CU-13). Solo lo llama practicas por la red interna; no se publica en el gateway.
+  version: 1.0-mvp
+servers:
+- url: http://documentos:8082
+  description: Red interna de Docker
+paths:
+  /api/documentos/memorandums:
+    post:
+      tags:
+      - memorandum-controller
+      operationId: memorandum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Memorandum"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: byte
+components:
+  schemas:
+    Fila:
+      type: object
+      properties:
+        numero:
+          type: integer
+          format: int32
+        seccion:
+          type: string
+        observacion:
+          type: string
+        estado:
+          type: string
+    Memorandum:
+      type: object
+      properties:
+        numero:
+          type: string
+        fecha:
+          type: string
+          format: date
+        presidente:
+          type: string
+        docente:
+          type: string
+        expediente:
+          type: integer
+          format: int64
+        estudiante:
+          type: string
+        codigoEstudiante:
+          type: string
+        entidad:
+          type: string
+        filas:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fila"
+        resultado:
+          type: string
+        borrador:
+          type: boolean

@@ -1,0 +1,23 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/sgpp}
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: practicas
+              uri: ${PRACTICAS_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/practicas/**
+
+sgpp:
+  frontend-url: ${FRONTEND_URL:http://localhost:4200}

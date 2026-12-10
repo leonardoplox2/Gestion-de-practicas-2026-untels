@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Memorándum {{numero}}</title>
+<style>
+  @page { size: A4; margin: 1.6cm 2.2cm 1.6cm 2.2cm;
+          @bottom-center { content: "Sistema de Gestión de Prácticas · UNTELS · página " counter(page) " de " counter(pages);
+                           font-family: Helvetica, sans-serif; font-size: 8pt; color: #6b7785; } }
+  body { font-family: Helvetica, sans-serif; font-size: 10.5pt; color: #1d2733; line-height: 1.35; }
+  .cabecera { border-bottom: 2px solid #d4a02a; padding-bottom: 8px; margin-bottom: 12px; }
+  .cabecera img { height: 52px; float: left; margin-right: 12px; }
+  .cabecera .institucion { font-weight: bold; color: #0e4a73; font-size: 11pt; }
+  .cabecera .oficina { color: #1f75af; font-size: 9pt; }
+  .borrador { color: #b3261e; border: 1.5px solid #b3261e; padding: 3px 8px; font-size: 9pt; font-weight: bold;
+              float: right; margin-top: 10px; }
+  h1 { font-size: 13pt; text-align: center; color: #0e4a73; margin: 4px 0 10px; clear: both; }
+  table.datos td { padding: 1px 8px 1px 0; vertical-align: top; }
+  table.datos td.etiqueta { font-weight: bold; width: 80px; }
+  hr { border: 0; border-top: 1px solid #c9d3de; margin: 12px 0; }
+  table.observaciones { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 9pt; }
+  table.observaciones th { background: #1f75af; color: #fff; text-align: left; padding: 5px 6px; }
+  table.observaciones td { border-bottom: 1px solid #d7dee6; padding: 3px 6px; vertical-align: top; }
+  table.observaciones td.n { width: 24px; text-align: center; }
+  table.observaciones td.seccion { width: 30%; font-weight: bold; color: #0e4a73; }
+  .estado { font-weight: bold; }
+  .CONFORME { color: #1d7a3a; }
+  .OBSERVADO { color: #9a6700; }
+  .resultado { margin-top: 10px; font-size: 11pt; }
+  .firma { margin-top: 36px; text-align: center; }
+  .firma .linea { border-top: 1px solid #1d2733; width: 220px; margin: 0 auto 4px; }
+</style>
+</head>
+<body>
+  <div class="cabecera">
+    {{marca_borrador}}
+    <img src="{{logo}}" alt="UNTELS" />
+    <div class="institucion">UNIVERSIDAD NACIONAL TECNOLÓGICA DE LIMA SUR</div>
+    <div class="oficina">Facultad de Ingeniería · Comisión de Prácticas Preprofesionales</div>
+  </div>
+
+  <h1>MEMORÁNDUM N.° {{numero}}</h1>
+
+  <table class="datos">
+    <tr><td class="etiqueta">A</td><td>: {{presidente}}, Presidente de la Comisión de Prácticas</td></tr>
+    <tr><td class="etiqueta">DE</td><td>: {{docente}}, Docente revisor</td></tr>
+    <tr><td class="etiqueta">ASUNTO</td><td>: Evaluación del informe final de prácticas preprofesionales</td></tr>
+    <tr><td class="etiqueta">FECHA</td><td>: {{fecha}}</td></tr>
+  </table>
+  <hr />
+  <table class="datos">
+    <tr><td class="etiqueta">Expediente</td><td>: N.° {{expediente}}</td></tr>
+    <tr><td class="etiqueta">Estudiante</td><td>: {{estudiante}} ({{codigo}})</td></tr>
+    <tr><td class="etiqueta">Entidad</td><td>: {{entidad}}</td></tr>
+  </table>
+
+  <p>Tengo el agrado de dirigirme a usted para informarle el resultado de la revisión del informe final
+  presentado por el estudiante, según el siguiente detalle:</p>
+
+  <table class="observaciones">
+    <thead><tr><th>N.°</th><th>Sección del informe</th><th>Observación</th><th>Estado</th></tr></thead>
+    <tbody>
+{{filas}}
+    </tbody>
+  </table>
+
+  <p class="resultado">Resultado: <span class="estado {{resultado}}">{{resultado}}</span></p>
+
+  <p>Atentamente,</p>
+  <div class="firma">
+    <div class="linea"></div>
+    {{docente}}<br />Docente revisor
+  </div>
+</body>
+</html>

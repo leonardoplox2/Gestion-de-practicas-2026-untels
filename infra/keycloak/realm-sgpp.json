@@ -1,0 +1,142 @@
+{
+  "realm": "sgpp",
+  "enabled": true,
+  "displayName": "Sistema de Gestión de Prácticas · UNTELS",
+  "roles": {
+    "realm": [
+      {
+        "name": "ESTUDIANTE"
+      },
+      {
+        "name": "PRESIDENTE_COMISION"
+      },
+      {
+        "name": "DOCENTE"
+      },
+      {
+        "name": "SECRETARIA"
+      },
+      {
+        "name": "ADMIN"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "sgpp-frontend",
+      "name": "Frontend Angular",
+      "publicClient": true,
+      "enabled": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "estudiante.demo",
+      "enabled": true,
+      "email": "estudiante.demo@sgpp.test",
+      "emailVerified": true,
+      "firstName": "Ana",
+      "lastName": "Estudiante",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ESTUDIANTE"
+      ]
+    },
+    {
+      "username": "presidente.demo",
+      "enabled": true,
+      "email": "presidente.demo@sgpp.test",
+      "emailVerified": true,
+      "firstName": "Pedro",
+      "lastName": "Presidente",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "PRESIDENTE_COMISION"
+      ]
+    },
+    {
+      "username": "docente.demo",
+      "enabled": true,
+      "email": "docente.demo@sgpp.test",
+      "emailVerified": true,
+      "firstName": "Diana",
+      "lastName": "Docente",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "DOCENTE"
+      ]
+    },
+    {
+      "username": "secretaria.demo",
+      "enabled": true,
+      "email": "secretaria.demo@sgpp.test",
+      "emailVerified": true,
+      "firstName": "Sara",
+      "lastName": "Secretaria",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "SECRETARIA"
+      ]
+    },
+    {
+      "username": "admin.demo",
+      "enabled": true,
+      "email": "admin.demo@sgpp.test",
+      "emailVerified": true,
+      "firstName": "Alan",
+      "lastName": "Administrador",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN"
+      ]
+    }
+  ],
+  "loginTheme": "sgpp",
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "es"
+  ],
+  "defaultLocale": "es"
+}

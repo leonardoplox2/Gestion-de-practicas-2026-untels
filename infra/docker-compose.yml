@@ -1,0 +1,87 @@
+# Sistema completo del MVP: PostgreSQL, Keycloak, los 3 servicios Java y el frontend.
+# Todo:          docker compose -f infra/docker-compose.yml up -d --build   -> http://localhost:4200
+# Solo la base:  docker compose -f infra/docker-compose.yml up -d postgres keycloak   (para desarrollar
+#                corriendo los servicios con ./mvnw spring-boot:run y npm start)
+name: sgpp
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sgpp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sgpp}
+      POSTGRES_DB: postgres
+    ports:
+      - "5433:5432"  # 5433 en la PC para no chocar con un PostgreSQL instalado en Windows
+    volumes:
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sgpp}"]
+      interval: 5s
+      retries: 10
+
+  keycloak:
+    image: keycloak/keycloak:26.8
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_HTTP_PORT: 8180
+      # Los tokens siempre dicen localhost:8180 (lo que ve el navegador), aunque los servicios
+      # hablen con Keycloak por la red interna de Docker.
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+    ports:
+      - "8180:8180"
+    volumes:
+      - ./keycloak/realm-sgpp.json:/opt/keycloak/data/import/realm-sgpp.json:ro
+      - ./keycloak/themes/sgpp:/opt/keycloak/themes/sgpp:ro
+
+  practicas:
+    build: ../services/practicas
+    depends_on:
+      postgres: { condition: service_healthy }
+      keycloak: { condition: service_started }
+    env_file:
+      - path: ../.env          # GEMINI_API_KEY; sin clave se usa el evaluador simulado
+        required: false
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/sgpp_practicas
+      # Las mismas credenciales que recibe postgres (pisan las de ../.env para que nunca difieran).
+      POSTGRES_USER: ${POSTGRES_USER:-sgpp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sgpp}
+      DOCUMENTOS_URL: http://documentos:8082
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: &jwks http://keycloak:8180/realms/sgpp/protocol/openid-connect/certs
+    ports:
+      - "8081:8081"
+    restart: on-failure
+
+  documentos:
+    build: ../services/documentos
+    depends_on: [keycloak]
+    environment:
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: *jwks
+    # Sin puerto publicado ni ruta en el gateway: solo practicas lo llama por la red interna
+    # (así nadie puede armar un memorándum con datos inventados).
+    restart: on-failure
+
+  gateway:
+    build: ../gateway
+    depends_on: [practicas, documentos]
+    environment:
+      PRACTICAS_URL: http://practicas:8081
+      FRONTEND_URL: http://localhost:4200
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: *jwks
+    ports:
+      - "8080:8080"
+    restart: on-failure
+
+  frontend:
+    build: ../frontend
+    depends_on: [gateway]
+    ports:
+      - "4200:80"
+
+volumes:
+  pgdata:

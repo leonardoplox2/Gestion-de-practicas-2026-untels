@@ -1,0 +1,623 @@
+openapi: 3.1.0
+info:
+  title: SGPP · servicio practicas
+  description: Expedientes del informe final, revisión con IA y memorándum (CU-23, CU-39 a CU-43, CU-33). Requiere un token de Keycloak (realm sgpp).
+  version: 1.0-mvp
+servers:
+- url: http://localhost:8080
+  description: Gateway
+paths:
+  /api/practicas/expedientes/{id}/observaciones/{obs}:
+    put:
+      tags:
+      - revision-controller
+      operationId: modificar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: obs
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ObservacionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Observacion"
+    delete:
+      tags:
+      - revision-controller
+      operationId: eliminar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: obs
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Observacion"
+  /api/practicas/yo/expediente:
+    get:
+      tags:
+      - expediente-controller
+      operationId: miExpediente
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Expediente"
+    post:
+      tags:
+      - expediente-controller
+      operationId: presentar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                informe:
+                  type: string
+                  format: binary
+                declaracionJurada:
+                  type: string
+                  format: binary
+              required:
+              - declaracionJurada
+              - informe
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Expediente"
+  /api/practicas/expedientes/{id}/observaciones:
+    get:
+      tags:
+      - revision-controller
+      operationId: borrador
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Observacion"
+    post:
+      tags:
+      - revision-controller
+      operationId: agregar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ObservacionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Observacion"
+  /api/practicas/expedientes/{id}/observaciones/{obs}/confirmacion:
+    post:
+      tags:
+      - revision-controller
+      operationId: confirmar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: obs
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Observacion"
+  /api/practicas/expedientes/{id}/observaciones/confirmacion:
+    post:
+      tags:
+      - revision-controller
+      operationId: confirmarPendientes
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Observacion"
+  /api/practicas/expedientes/{id}/envio:
+    post:
+      tags:
+      - revision-controller
+      operationId: enviar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ResumenExpediente"
+  /api/practicas/expedientes/{id}/entrega:
+    post:
+      tags:
+      - expediente-controller
+      operationId: entregar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ResumenExpediente"
+  /api/practicas/expedientes/{id}/devolucion:
+    post:
+      tags:
+      - expediente-controller
+      operationId: devolver
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DevolucionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ResumenExpediente"
+  /api/practicas/expedientes/{id}/asignacion:
+    post:
+      tags:
+      - expediente-controller
+      operationId: asignar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AsignacionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Expediente"
+  /api/practicas/expedientes/{id}/aprobacion:
+    post:
+      tags:
+      - expediente-controller
+      operationId: aprobar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ResumenExpediente"
+  /api/practicas/yo:
+    get:
+      tags:
+      - practica-controller
+      operationId: miPractica
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Practica"
+  /api/practicas/yo/expediente/memorandum:
+    get:
+      tags:
+      - expediente-controller
+      operationId: miMemorandum
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+  /api/practicas/expedientes:
+    get:
+      tags:
+      - expediente-controller
+      operationId: porEstado
+      parameters:
+      - name: estado
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - POR_ASIGNAR
+          - EN_REVISION
+          - EN_APROBACION
+          - APROBADO
+          - ENTREGADO
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ResumenExpediente"
+  /api/practicas/expedientes/{id}:
+    get:
+      tags:
+      - revision-controller
+      operationId: expediente
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ResumenExpediente"
+  /api/practicas/expedientes/{id}/memorandum:
+    get:
+      tags:
+      - revision-controller
+      operationId: memorandum
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+  /api/practicas/expedientes/{id}/informe:
+    get:
+      tags:
+      - revision-controller
+      operationId: informe
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+  /api/practicas/docentes:
+    get:
+      tags:
+      - expediente-controller
+      operationId: docentes
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Docente"
+  /api/practicas/docente/expedientes:
+    get:
+      tags:
+      - revision-controller
+      operationId: bandeja
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ResumenExpediente"
+components:
+  schemas:
+    ObservacionRequest:
+      type: object
+      properties:
+        seccion:
+          type: string
+        estado:
+          type: string
+          enum:
+          - CONFORME
+          - OBSERVADO
+        texto:
+          type: string
+    Observacion:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        expedienteId:
+          type: integer
+          format: int64
+        numero:
+          type: integer
+          format: int32
+        codigoCriterio:
+          type: string
+        seccion:
+          type: string
+        estado:
+          type: string
+          enum:
+          - CONFORME
+          - OBSERVADO
+        texto:
+          type: string
+        origen:
+          type: string
+          enum:
+          - IA
+          - DOCENTE
+        generadoPor:
+          type: string
+        decision:
+          type: string
+          enum:
+          - PENDIENTE
+          - CONFIRMADA
+          - MODIFICADA
+          - AGREGADA
+          - ELIMINADA
+        estadoIa:
+          type: string
+          enum:
+          - CONFORME
+          - OBSERVADO
+        textoIa:
+          type: string
+    Expediente:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        practicaId:
+          type: integer
+          format: int64
+        estudianteUsuario:
+          type: string
+        estado:
+          type: string
+          enum:
+          - POR_ASIGNAR
+          - EN_REVISION
+          - EN_APROBACION
+          - APROBADO
+          - ENTREGADO
+        fechaPresentacion:
+          type: string
+          format: date
+        fueraDePlazo:
+          type: boolean
+        docenteRevisor:
+          type: string
+        resultado:
+          type: string
+          enum:
+          - CONFORME
+          - OBSERVADO
+        fechaEnvio:
+          type: string
+          format: date
+        comentarioDevolucion:
+          type: string
+        fechaEntrega:
+          type: string
+          format: date
+        expedienteAnteriorId:
+          type: integer
+          format: int64
+    ResumenExpediente:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        estudianteNombre:
+          type: string
+        codigoEstudiante:
+          type: string
+        entidad:
+          type: string
+        fechaPresentacion:
+          type: string
+          format: date
+        fueraDePlazo:
+          type: boolean
+        estado:
+          type: string
+          enum:
+          - POR_ASIGNAR
+          - EN_REVISION
+          - EN_APROBACION
+          - APROBADO
+          - ENTREGADO
+        docenteRevisor:
+          type: string
+        docenteNombre:
+          type: string
+        resultado:
+          type: string
+          enum:
+          - CONFORME
+          - OBSERVADO
+        comentarioDevolucion:
+          type: string
+        expedienteAnteriorId:
+          type: integer
+          format: int64
+    DevolucionRequest:
+      type: object
+      properties:
+        comentario:
+          type: string
+    AsignacionRequest:
+      type: object
+      properties:
+        docenteUsuario:
+          type: string
+    Practica:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        estudianteUsuario:
+          type: string
+        estudianteNombre:
+          type: string
+        codigoEstudiante:
+          type: string
+        entidad:
+          type: string
+        fechaInicio:
+          type: string
+          format: date
+        fechaFin:
+          type: string
+          format: date
+        horas:
+          type: integer
+          format: int32
+        estado:
+          type: string
+          enum:
+          - EN_CURSO
+          - CONCLUIDA
+    Docente:
+      type: object
+      properties:
+        usuario:
+          type: string
+        nombre:
+          type: string

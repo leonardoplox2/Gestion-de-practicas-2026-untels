@@ -1,0 +1,868 @@
+{
+  "info": {
+    "name": "SGPP UNTELS · Flujo del informe final con IA",
+    "description": "Flujo completo del MVP (CU-23, CU-39 a CU-43, CU-26, CU-27, CU-13 y CU-33) a través del gateway. Ejecuta las carpetas en orden.\n\nRequisitos: el sistema levantado con Docker Compose (ver README) y una base limpia (`docker compose -f infra/docker-compose.yml down -v` y `up -d`), porque cada estudiante solo puede tener un expediente activo.\n\nEn el paso 1.2 elige los PDF de `docs/demo/ejemplos/` (Postman pide seleccionar el archivo). Con Newman se usan las rutas relativas desde la raíz del repo.\n\nCon Gemini la revisión tarda más: el paso del borrador consulta de nuevo cada 3 s, hasta 20 veces.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gateway",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "keycloak",
+      "value": "http://localhost:8180"
+    },
+    {
+      "key": "token_estudiante",
+      "value": ""
+    },
+    {
+      "key": "token_presidente",
+      "value": ""
+    },
+    {
+      "key": "token_docente",
+      "value": ""
+    },
+    {
+      "key": "token_secretaria",
+      "value": ""
+    },
+    {
+      "key": "expedienteId",
+      "value": ""
+    },
+    {
+      "key": "observacionId",
+      "value": ""
+    },
+    {
+      "key": "reintentos",
+      "value": "0"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Estudiante presenta el informe",
+      "item": [
+        {
+          "name": "Iniciar sesión (estudiante.demo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('token recibido', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token_estudiante', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "url": "{{keycloak}}/realms/sgpp/protocol/openid-connect/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "sgpp-frontend"
+                },
+                {
+                  "key": "username",
+                  "value": "estudiante.demo"
+                },
+                {
+                  "key": "password",
+                  "value": "demo"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mi práctica",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/practicas/yo",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_estudiante}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Presentar informe final y declaración jurada (CU-23, CU-39)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('queda POR_ASIGNAR', () => pm.expect(pm.response.json().estado).to.eql('POR_ASIGNAR'));",
+                  "pm.collectionVariables.set('expedienteId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{gateway}}/api/practicas/yo/expediente",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_estudiante}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "informe",
+                  "type": "file",
+                  "src": "docs/demo/ejemplos/informe-observado.pdf"
+                },
+                {
+                  "key": "declaracionJurada",
+                  "type": "file",
+                  "src": "docs/demo/ejemplos/declaracion-jurada.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Estado de mi expediente (CU-33)",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/practicas/yo/expediente",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_estudiante}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sin token: el gateway rechaza",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/practicas/yo/expediente",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('responde 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Presidente asigna docente revisor",
+      "item": [
+        {
+          "name": "Iniciar sesión (presidente.demo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('token recibido', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token_presidente', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "url": "{{keycloak}}/realms/sgpp/protocol/openid-connect/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "sgpp-frontend"
+                },
+                {
+                  "key": "username",
+                  "value": "presidente.demo"
+                },
+                {
+                  "key": "password",
+                  "value": "demo"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Expedientes por asignar",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/practicas/expedientes?estado=POR_ASIGNAR",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_presidente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Docentes disponibles",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/practicas/docentes",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_presidente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Asignar a docente.demo (CU-40)",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway}}/api/practicas/expedientes/{{expedienteId}}/asignacion",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_presidente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"docenteUsuario\": \"docente.demo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('queda EN_REVISION', () => pm.expect(pm.response.json().estado).to.eql('EN_REVISION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Un estudiante no puede asignar (403)",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway}}/api/practicas/expedientes/{{expedienteId}}/asignacion",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_estudiante}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"docenteUsuario\": \"docente.demo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('responde 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Docente revisa el borrador de la IA",
+      "item": [
+        {
+          "name": "Iniciar sesión (docente.demo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('token recibido', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token_docente', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "url": "{{keycloak}}/realms/sgpp/protocol/openid-connect/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "sgpp-frontend"
+                },
+                {
+                  "key": "username",
+                  "value": "docente.demo"
+                },
+                {
+                  "key": "password",
+                  "value": "demo"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mis informes por revisar",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/practicas/docente/expedientes",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Borrador de observaciones de la IA (CU-41)",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/practicas/expedientes/{{expedienteId}}/observaciones",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// La IA trabaja en segundo plano: si el borrador aún está vacío, vuelve a consultar en 3 s (máx. 20 veces).",
+                  "const obs = pm.response.json();",
+                  "const intento = Number(pm.collectionVariables.get('reintentos') || 0);",
+                  "if (obs.length === 0 && intento < 20) {",
+                  "  pm.collectionVariables.set('reintentos', intento + 1);",
+                  "  postman.setNextRequest(pm.info.requestName);",
+                  "  setTimeout(() => {}, 3000);",
+                  "} else {",
+                  "  pm.collectionVariables.set('reintentos', 0);",
+                  "  pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('la IA generó observaciones', () => pm.expect(obs.length).to.be.above(0));",
+                  "  if (obs.length) pm.collectionVariables.set('observacionId', obs[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modificar una observación (CU-42)",
+          "request": {
+            "method": "PUT",
+            "url": "{{gateway}}/api/practicas/expedientes/{{expedienteId}}/observaciones/{{observacionId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"OBSERVADO\",\n  \"texto\": \"Faltan secciones del F-06: misión y visión, alcance y limitaciones, y anexos.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Agregar una observación (CU-42)",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway}}/api/practicas/expedientes/{{expedienteId}}/observaciones",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seccion\": \"Descripción de actividades\",\n  \"estado\": \"OBSERVADO\",\n  \"texto\": \"Detallar fechas y horas de cada actividad (total 300 h).\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmar las pendientes (CU-42)",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway}}/api/practicas/expedientes/{{expedienteId}}/observaciones/confirmacion",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vista previa del memorándum en PDF (CU-43, CU-13)",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/practicas/expedientes/{{expedienteId}}/memorandum",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('es un PDF', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enviar al Presidente (CU-43)",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway}}/api/practicas/expedientes/{{expedienteId}}/envio",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('queda EN_APROBACION', () => pm.expect(pm.response.json().estado).to.eql('EN_APROBACION'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Presidente aprueba",
+      "item": [
+        {
+          "name": "Memorándums por aprobar",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/practicas/expedientes?estado=EN_APROBACION",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_presidente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aprobar (CU-43)",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway}}/api/practicas/expedientes/{{expedienteId}}/aprobacion",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_presidente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('queda APROBADO', () => pm.expect(pm.response.json().estado).to.eql('APROBADO'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Secretaría entrega y el estudiante descarga",
+      "item": [
+        {
+          "name": "Iniciar sesión (secretaria.demo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('token recibido', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token_secretaria', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "url": "{{keycloak}}/realms/sgpp/protocol/openid-connect/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "sgpp-frontend"
+                },
+                {
+                  "key": "username",
+                  "value": "secretaria.demo"
+                },
+                {
+                  "key": "password",
+                  "value": "demo"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Memorándums por entregar",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/practicas/expedientes?estado=APROBADO",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_secretaria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Marcar como entregado",
+          "request": {
+            "method": "POST",
+            "url": "{{gateway}}/api/practicas/expedientes/{{expedienteId}}/entrega",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_secretaria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('queda ENTREGADO', () => pm.expect(pm.response.json().estado).to.eql('ENTREGADO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "El estudiante descarga su memorándum (CU-33)",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/practicas/yo/expediente/memorandum",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_estudiante}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('es un PDF', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

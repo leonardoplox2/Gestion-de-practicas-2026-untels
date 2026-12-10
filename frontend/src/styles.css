@@ -1,0 +1,136 @@
+/* Colores tomados del logo institucional de la UNTELS. */
+:root {
+  --azul: #1f75af;
+  --azul-oscuro: #0e4a73;
+  --dorado: #d4a02a;
+  --dorado-claro: #f3d77a;
+  --fondo: #f3f6f9;
+  --borde: #d9e2ea;
+  --texto: #1b2733;
+  --texto-suave: #5d6b78;
+  --exito: #1b7a3d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; color: var(--texto); }
+
+.titulo-pagina { margin: 0 0 0.25rem; color: var(--azul-oscuro); font-size: 1.5rem; }
+.subtitulo-pagina { margin: 0 0 1.5rem; color: var(--texto-suave); }
+
+.tarjeta {
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgb(14 74 115 / 0.06);
+  overflow: hidden;
+}
+.tarjeta-cabecera {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--borde);
+  border-top: 4px solid var(--azul);
+}
+.tarjeta-cabecera h3 { margin: 0; font-size: 1.05rem; color: var(--azul-oscuro); }
+.tarjeta-cuerpo { padding: 1.25rem 1.5rem; }
+
+.ficha { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem 2rem; margin: 0; }
+.ficha div { display: flex; flex-direction: column; gap: 0.2rem; }
+.ficha dt { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--texto-suave); }
+.ficha dd { margin: 0; font-weight: 600; }
+
+.estado { display: inline-block; padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; }
+.estado-exito { background: #e2f3e8; color: var(--exito); }
+.estado-pendiente { background: #fdf3d8; color: #8a6510; }
+
+.boton {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  background: var(--azul); color: #fff;
+  border: none; border-radius: 8px;
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.boton:hover { background: var(--azul-oscuro); }
+
+.vacio { color: var(--texto-suave); }
+.aviso {
+  padding: 1rem 1.25rem; border-radius: 10px;
+  background: #fff; border: 1px dashed var(--borde); color: var(--texto-suave);
+}
+
+.tabla { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.tabla th {
+  text-align: left; padding: 0.8rem 1rem; background: #eef4f9; white-space: nowrap; color: var(--azul-oscuro);
+  font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 2px solid var(--dorado);
+}
+.tabla td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--borde); }
+.tabla tbody tr:hover { background: #f8fbfd; }
+
+/* Interacciones globales del panel (mismo lenguaje que el login). */
+.cortina { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+.cortina div { position: absolute; left: 0; right: 0; height: 50.5%; background: linear-gradient(180deg, var(--azul-oscuro), var(--azul)); }
+.cortina .arriba { top: 0; border-bottom: 4px solid var(--dorado); animation: abrir-arriba 0.8s cubic-bezier(0.7, 0, 0.3, 1) 0.15s forwards; }
+.cortina .abajo { bottom: 0; border-top: 4px solid var(--dorado); animation: abrir-abajo 0.8s cubic-bezier(0.7, 0, 0.3, 1) 0.15s forwards; }
+@keyframes abrir-arriba { to { transform: translateY(-101%); } }
+@keyframes abrir-abajo { to { transform: translateY(101%); } }
+
+main > * > * { animation: entrar 0.55s ease-out both; }
+main > * > :nth-child(1) { animation-delay: var(--base); }
+main > * > :nth-child(2) { animation-delay: calc(var(--base) + 0.12s); }
+main > * > :nth-child(3) { animation-delay: calc(var(--base) + 0.24s); }
+main > * > :nth-child(4) { animation-delay: calc(var(--base) + 0.36s); }
+main > * > :nth-child(n+5) { animation-delay: calc(var(--base) + 0.48s); }
+@keyframes entrar { from { opacity: 0; transform: translateY(18px); } }
+
+.titulo-pagina {
+  position: relative; display: inline-block; padding-bottom: 0.3rem;
+  background: linear-gradient(90deg, var(--azul-oscuro) 40%, var(--dorado) 50%, var(--azul-oscuro) 60%) 0 0 / 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: entrar 0.55s ease-out var(--base) both, brillo-texto 1.6s ease-in-out calc(var(--base) + 0.5s) both;
+}
+.titulo-pagina::after {
+  content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%;
+  background: var(--dorado); border-radius: 2px; transform: scaleX(0); transform-origin: left;
+  animation: subrayar 0.6s ease-out calc(var(--base) + 0.4s) forwards;
+}
+@keyframes brillo-texto { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes subrayar { to { transform: scaleX(1); } }
+
+.tarjeta { transition: box-shadow 0.25s, transform 0.25s; }
+.tarjeta:hover { box-shadow: 0 10px 24px rgb(14 74 115 / 0.12); }
+
+.tabla tbody tr { animation: entrar 0.4s ease-out both; transition: background 0.2s; }
+.tabla tbody tr:nth-child(1) { animation-delay: calc(var(--base) + 0.3s); }
+.tabla tbody tr:nth-child(2) { animation-delay: calc(var(--base) + 0.38s); }
+.tabla tbody tr:nth-child(3) { animation-delay: calc(var(--base) + 0.46s); }
+.tabla tbody tr:nth-child(4) { animation-delay: calc(var(--base) + 0.54s); }
+.tabla tbody tr:nth-child(n+5) { animation-delay: calc(var(--base) + 0.62s); }
+.estado { animation: aparecer-estado 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--base) + 0.7s) both; }
+@keyframes aparecer-estado { from { opacity: 0; transform: scale(0.4); } }
+
+.boton { position: relative; overflow: hidden; transition: background 0.2s, letter-spacing 0.25s, transform 0.1s, box-shadow 0.25s; }
+.boton::before {
+  content: ''; position: absolute; top: 0; left: -75%; width: 50%; height: 100%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.35), transparent);
+  transform: skewX(-20deg); pointer-events: none;
+}
+.boton:hover { letter-spacing: 0.02em; box-shadow: 0 6px 16px rgb(31 117 175 / 0.3); }
+.boton:hover::before { animation: barrido 0.8s ease-out; }
+.boton:active { transform: scale(0.97); }
+.boton:disabled { opacity: 0.6; cursor: not-allowed; }
+@keyframes barrido { to { left: 130%; } }
+
+.onda {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  background: rgb(255 255 255 / 0.45); transform: scale(0);
+  animation: onda 0.6s ease-out forwards;
+}
+.boton-salir .onda, .acceso .onda { background: rgb(31 117 175 / 0.25); }
+@keyframes onda { to { transform: scale(2.2); opacity: 0; } }
+
+/* Al cargar la app el contenido espera a que se abra la cortina; al navegar entra enseguida. */
+main { --base: 0.05s; }
+.inicial main { --base: 1s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cortina { display: none; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+}
