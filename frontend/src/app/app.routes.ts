@@ -12,5 +12,8 @@ export const routes: Routes = [
   { path: 'docente/expediente/:id', loadComponent: () => import('./docente/revisar-expediente').then((m) => m.RevisarExpediente), title: 'Revisión · Prácticas UNTELS' },
   { path: 'solicitud', loadComponent: () => import('./estudiante/solicitud').then((m) => m.SolicitudCarta), title: 'Carta de presentación · Prácticas UNTELS' },
   { path: 'director/solicitudes', loadComponent: () => import('./director/solicitudes').then((m) => m.SolicitudesDirector), title: 'Solicitudes · Prácticas UNTELS' },
+  { path: 'plaza', loadComponent: () => import('./estudiante/plaza').then((m) => m.MiPlaza), title: 'Mi plaza · Prácticas UNTELS' },
+  { path: 'comision/formalizacion', loadComponent: () => import('./comision/formalizacion').then((m) => m.Formalizacion), title: 'Formalización · Prácticas UNTELS' },
+  { path: 'entidad/practicantes', loadComponent: () => import('./entidad/practicantes').then((m) => m.Practicantes), title: 'Practicantes · Prácticas UNTELS' },
   { path: '**', loadComponent: () => import('./pendiente').then((m) => m.Pendiente) },
 ];

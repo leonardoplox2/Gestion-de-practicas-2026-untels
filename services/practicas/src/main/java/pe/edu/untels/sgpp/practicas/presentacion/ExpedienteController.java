@@ -98,7 +98,7 @@ public class ExpedienteController {
 
     /** Docentes que el Presidente puede asignar como revisores. */
     @GetMapping("/docentes")
-    @PreAuthorize("hasRole('PRESIDENTE_COMISION')")
+    @PreAuthorize("hasAnyRole('PRESIDENTE_COMISION', 'COMISION', 'DIRECTOR')")
     public List<Docente> docentes() {
         return docentes.listar();
     }
