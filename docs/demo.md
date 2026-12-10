@@ -1,4 +1,4 @@
-# Guion de la demo · SGPP UNTELS (v1.0-mvp)
+# Guion de la demo · SGPP UNTELS
 
 Demostración del flujo **propuesto** de revisión del informe final con IA (CU-23, CU-39 a CU-43, CU-26, CU-27, CU-13 y CU-33): el estudiante presenta el informe, el Presidente de la Comisión asigna un docente, la IA genera el borrador de observaciones, el docente lo revisa, el Presidente aprueba y Secretaría entrega el memorándum al estudiante.
 
@@ -27,7 +27,14 @@ Demostración del flujo **propuesto** de revisión del informe final con IA (CU-
 | `estudiante3.demo` | Estudiante (Carla Mendoza) | Escenario C: fuera de plazo, horas que no cuadran |
 | `estudiante4.demo` | Estudiante (Diego Ramos) | Escenario D: práctica en curso |
 | `docente2.demo` | Docente revisor (Marco Revisor) | Revisa los escenarios B y C |
-| `admin.demo` | Administrador | Ve el acceso a *Parámetros del reglamento* (pantalla pendiente, trabajo futuro) |
+| `admin.demo` | Administrador | Crea cuentas y cambia roles (Keycloak), ajusta los parámetros del reglamento |
+| `director.demo` | Director de Escuela (Elena Directora) | Aprueba cartas, resuelve ampliaciones, incidencias y casos; emite la constancia; reportes |
+| `comision.demo` | Comisión de Prácticas | Verifica entidades, formaliza, registra fichas, convoca reuniones |
+| `entidad.demo` | Entidad receptora (Tienda Ejemplo, RUC 20601234567) | Carta de aceptación, incidencias y certificado F-05 de Diego |
+| `coordinador.demo` | Coordinador académico | Resuelve casos no contemplados; reportes |
+| `estudiante5.demo` | Estudiante (Fiorella Torres) | Escenario F: de la solicitud de carta a la práctica en curso |
+| `estudiante6.demo` | Estudiante (Gabriel Soto) | Escenario G: no cumple el Art. 18 b (5 ciclos, 120 créditos) |
+| `estudiante7.demo` | Estudiante (Hugo Paredes) | Escenario H: no presentó el informe a tiempo, la práctica queda sin validez |
 
 Informes de ejemplo (ficticios) en [`docs/demo/ejemplos/`](demo/ejemplos/): `informe-conforme.pdf` (cumple el F-06), `informe-observado.pdf` (le faltan secciones, evidencias y anexos) y `declaracion-jurada.pdf`.
 
@@ -56,9 +63,24 @@ Datos ficticios listos en la base limpia (migración V10) y PDF en [`docs/demo/e
 | Escenario | Estudiante | Qué subir | Qué muestra | Qué decir |
 |---|---|---|---|---|
 | **B. Informe completo** | `estudiante2.demo` | `informe-bruno-completo.pdf` + `declaracion-jurada-bruno.pdf` | Asignado a `docente2.demo`, la IA marca casi todo conforme; el docente confirma y el resultado sale CONFORME. | "La IA distingue un informe completo de uno incompleto; no observa por observar." |
-| **C. Fuera de plazo y horas que no cuadran** | `estudiante3.demo` | `informe-carla-horas-no-cuadran.pdf` + `declaracion-jurada-carla-sin-firma.pdf` | El Presidente ve la etiqueta *Fuera de plazo* (terminó el 30/09, más de 30 días, Art. 29). La IA observa que las actividades suman 220 h y no 300, que faltan conclusiones y anexos, y que la declaración jurada no está firmada. | "El plazo del reglamento es un parámetro configurable, no un número fijo en el código. Y la IA cruza datos dentro del informe." |
+| **C. Ampliación y horas que no cuadran** | `estudiante3.demo` | `informe-carla-horas-no-cuadran.pdf` + `declaracion-jurada-carla-sin-firma.pdf` | En *Mi práctica* Carla ve su plazo (Art. 29) y pide la única ampliación (Art. 30); el Director la aprueba en *Ampliaciones de plazo*. Luego presenta: la IA observa que las actividades suman 220 h y no 300, que faltan conclusiones y anexos, y que la declaración jurada no está firmada. | "Los plazos son parámetros configurables (CU-37), no números fijos. Y la IA cruza datos dentro del informe." |
 | **D. Práctica en curso** | `estudiante4.demo` | Cualquier PDF | El sistema rechaza el informe: *Solo se presenta el informe final de una práctica concluida*. | "Las reglas del reglamento se validan en el dominio, no solo en la pantalla." |
 | **E. Dos docentes** | `presidente.demo` | — | Al asignar, el Presidente elige entre Diana Docente y Marco Revisor; cada docente solo ve sus expedientes (otro docente recibe 403). | "Cada rol ve solo lo suyo; la seguridad está en el servidor." |
+
+## Proceso completo (44 casos de uso)
+
+Además del informe final, el sistema cubre todo el reglamento. Escenarios listos en la base limpia (migraciones V11 a V15):
+
+| Escenario | Quién | Recorrido | Casos de uso |
+|---|---|---|---|
+| **F. De la solicitud a la práctica** | `estudiante5.demo` → `director.demo` → `estudiante5.demo` → `comision.demo` → `entidad.demo` → `comision.demo` | Fiorella revisa sus requisitos y solicita la carta; el Director la aprueba y se descarga la carta F-01; ella registra la plaza y firma el compromiso F-03; la Comisión declara apta a la entidad; la entidad sube la carta de aceptación; la Comisión registra la ficha F-04 y asigna supervisor: la práctica pasa a **En curso**. | CU-01 a CU-06, CU-08 a CU-12, CU-14, CU-15 |
+| **G. No cumple requisitos** | `estudiante6.demo` | Gabriel intenta solicitar la carta y el sistema lo impide citando el Art. 18 b. | CU-01, CU-02 |
+| **Diego: horas y certificado** | `estudiante4.demo` → `docente.demo` → `entidad.demo` → `director.demo` | Diego registra horas (máximo 6 por día y 30 por semana); al llegar a 300 se avisa a la entidad. El supervisor registra un monitoreo; la entidad reporta una incidencia y emite el certificado F-05 (práctica **Concluida**); el Director archiva o sanciona la incidencia. | CU-16 a CU-22 |
+| **Bruno: dictamen y constancia** | `presidente.demo` → `director.demo` → `estudiante2.demo` | Tras el escenario B (informe CONFORME y entregado), el Presidente emite el dictamen y el Director la constancia; Bruno la descarga en PDF. | CU-25, CU-29, CU-30 |
+| **H. Sin validez** | `estudiante7.demo` | Hugo terminó el 15/09 y no presentó informe: el temporizador marca la práctica **Sin validez** (al minuto de arrancar). | CU-31 |
+| **Servicios comunes** | `admin.demo`, `presidente.demo`, `director.demo`, `coordinador.demo` | Campana de notificaciones en la cabecera; el Administrador crea una cuenta con clave temporal y cambia un parámetro; el Presidente agrega un criterio al banco de la IA; el Director registra un caso no contemplado y el Coordinador lo resuelve; *Reportes* del periodo con exportación a CSV. | CU-34 a CU-38, CU-44 |
+
+> Si Keycloak ya estaba creado de una versión anterior, recréalo para que importe los usuarios y el cliente nuevos: `docker compose -f infra/docker-compose.yml up -d --force-recreate keycloak`.
 
 Orden sugerido si hay poco tiempo: guion principal (escenario A, Ana) → D (10 segundos) → C (lo más llamativo de la IA) → B.
 
@@ -75,7 +97,7 @@ Recorre las 24 peticiones del flujo completo con 32 verificaciones, incluidas un
 ## Trabajo futuro
 
 - Ingreso con el correo institucional (SSO de la UNTELS mediante Keycloak) y recuperación de contraseña por correo.
-- Resto de módulos del proceso (solicitud, formalización, desarrollo) con los 44 casos de uso.
+- Separar `reportes` y `notificaciones` en servicios propios y enviar los avisos por correo (ver ADR 0004).
 - Integración con el sistema académico real.
 - Plazos del reglamento con alertas por correo (Art. 29: evaluación en 7 días hábiles).
 - Gemini con plan de pago o modelo propio para usar informes reales (la capa gratuita no permite datos de estudiantes).

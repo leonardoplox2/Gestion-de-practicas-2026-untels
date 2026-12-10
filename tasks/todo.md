@@ -59,8 +59,18 @@ Cada tarea: una rama `feature/Txx-...` y un PR a `main`. Verificación base de t
   - Aceptación: informes de ejemplo (uno conforme, uno con observaciones), colección Postman del flujo y README con cómo ejecutar.
 - [x] **T16. Revisión de código y seguridad** · S
   - Aceptación: `code-review` medio y `security-review` sin hallazgos críticos abiertos; OpenAPI exportado a `docs/api/`.
-- [ ] **T17. Versión de entrega** · XS
+- [x] **T17. Versión de entrega** · XS
   - Aceptación: `main` integrado, tag `v1.0-mvp` y guion de demo en `docs/demo.md`.
 
 ### Checkpoint final
 - [ ] Criterios de éxito del MVP en `docs/SPEC.md` cumplidos.
+
+## Fase 5: Sistema completo (10-dic)
+
+- [x] **M1. Solicitud y carta de presentación** (CU-01 a CU-07) · PR #4
+- [x] **M2. Plaza y formalización** (CU-08 a CU-12, CU-14, CU-15) · PR #5
+- [x] **M3. Desarrollo y supervisión** (CU-16 a CU-22) · PR #6
+- [x] **M4. Cierre de la práctica** (CU-24, CU-25, CU-28 a CU-31) · PR #7
+- [x] **M5. Servicios comunes** (CU-34 a CU-38, CU-44) · PR #8
+- [ ] Etiqueta `v1.1-sistema-completo` sobre `main` (crearla desde la PC: el proxy de la nube bloquea etiquetas).
+
