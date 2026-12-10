@@ -98,14 +98,15 @@ public class GestionarSolicitud {
         return vista(guardada, solicitud);
     }
 
-    /** CU-04: bandeja del Director, primero las más antiguas. */
+    /** CU-04: bandeja del Director: primero las pendientes de carta, de la más antigua a la más reciente. */
     public List<VistaSolicitud> bandeja() {
         Map<Long, Solicitud> porPractica = solicitudes.listar().stream()
                 .collect(Collectors.toMap(Solicitud::practicaId, Function.identity()));
         return practicas.listar().stream()
                 .filter(p -> porPractica.containsKey(p.id()))
                 .map(p -> vista(p, porPractica.get(p.id())))
-                .sorted(Comparator.comparing((VistaSolicitud v) -> v.solicitud().fechaSolicitud()))
+                .sorted(Comparator.comparing((VistaSolicitud v) -> v.solicitud().numeroCarta() != null)
+                        .thenComparing(v -> v.solicitud().fechaSolicitud()))
                 .toList();
     }
 
