@@ -131,6 +131,78 @@
       "realmRoles": [
         "ADMIN"
       ]
+    },
+    {
+      "username": "estudiante2.demo",
+      "enabled": true,
+      "email": "estudiante2.demo@sgpp.test",
+      "emailVerified": true,
+      "firstName": "Bruno",
+      "lastName": "Quispe",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ESTUDIANTE"
+      ]
+    },
+    {
+      "username": "estudiante3.demo",
+      "enabled": true,
+      "email": "estudiante3.demo@sgpp.test",
+      "emailVerified": true,
+      "firstName": "Carla",
+      "lastName": "Mendoza",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ESTUDIANTE"
+      ]
+    },
+    {
+      "username": "estudiante4.demo",
+      "enabled": true,
+      "email": "estudiante4.demo@sgpp.test",
+      "emailVerified": true,
+      "firstName": "Diego",
+      "lastName": "Ramos",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ESTUDIANTE"
+      ]
+    },
+    {
+      "username": "docente2.demo",
+      "enabled": true,
+      "email": "docente2.demo@sgpp.test",
+      "emailVerified": true,
+      "firstName": "Marco",
+      "lastName": "Revisor",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "DOCENTE"
+      ]
     }
   ],
   "loginTheme": "sgpp",
