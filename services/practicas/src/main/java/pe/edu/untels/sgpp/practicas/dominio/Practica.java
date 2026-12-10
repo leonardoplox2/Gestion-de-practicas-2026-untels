@@ -79,6 +79,18 @@ public record Practica(
         return conEstado(EstadoPractica.ANULADA);
     }
 
+    /** CU-30: constancia de PPP emitida. */
+    public Practica emitirConstancia() {
+        exigir(EstadoPractica.CONCLUIDA);
+        return conEstado(EstadoPractica.CON_CONSTANCIA);
+    }
+
+    /** CU-31: venció el plazo del informe final sin presentarlo (Art. 30). */
+    public Practica invalidar() {
+        exigir(EstadoPractica.CONCLUIDA);
+        return conEstado(EstadoPractica.SIN_VALIDEZ);
+    }
+
     public Practica conEstado(EstadoPractica nuevo) {
         return new Practica(id, estudianteUsuario, estudianteNombre, codigoEstudiante, entidad,
                 fechaInicio, fechaFin, horas, nuevo);

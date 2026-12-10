@@ -323,6 +323,24 @@
       "realmRoles": [
         "ESTUDIANTE"
       ]
+    },
+    {
+      "username": "estudiante7.demo",
+      "enabled": true,
+      "email": "estudiante7.demo@sgpp.test",
+      "emailVerified": true,
+      "firstName": "Hugo",
+      "lastName": "Paredes",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ESTUDIANTE"
+      ]
     }
   ],
   "loginTheme": "sgpp",

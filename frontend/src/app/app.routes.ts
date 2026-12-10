@@ -19,5 +19,7 @@ export const routes: Routes = [
   { path: 'docente/supervision', loadComponent: () => import('./docente/supervision').then((m) => m.Supervision), title: 'Supervisión · Prácticas UNTELS' },
   { path: 'reuniones', loadComponent: () => import('./comision/reuniones').then((m) => m.Reuniones), title: 'Reuniones · Prácticas UNTELS' },
   { path: 'director/incidencias', loadComponent: () => import('./director/incidencias').then((m) => m.Incidencias), title: 'Incidencias · Prácticas UNTELS' },
+  { path: 'cierres', loadComponent: () => import('./comision/cierres').then((m) => m.Cierres), title: 'Dictámenes y constancias · Prácticas UNTELS' },
+  { path: 'director/ampliaciones', loadComponent: () => import('./director/ampliaciones').then((m) => m.Ampliaciones), title: 'Ampliaciones · Prácticas UNTELS' },
   { path: '**', loadComponent: () => import('./pendiente').then((m) => m.Pendiente) },
 ];

@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
@@ -7,6 +7,9 @@ import { catchError, of } from 'rxjs';
 import { API_URL } from '../config';
 import { EstadoExpediente, Expediente } from '../expediente';
 import { NOMBRE_ESTADO, Practica, claseEstado, descargar } from '../practica';
+import { FormsModule } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
+import { VistaCierre } from '../comision/cierres';
 
 
 /** Etapas del informe final según el flujo propuesto (CU-39 a CU-43). */
@@ -18,7 +21,7 @@ const ETAPAS = ['Presentado', 'Docente asignado', 'Preevaluación IA', 'Revisió
 /** CU-23: el estudiante ve su práctica (GET /api/practicas/yo a través del gateway). */
 @Component({
   selector: 'app-mi-practica',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, FormsModule],
   template: `
     <h2 class="titulo-pagina">Mi práctica</h2>
     <p class="subtitulo-pagina">Datos registrados de tu práctica preprofesional.</p>
@@ -78,6 +81,44 @@ const ETAPAS = ['Presentado', 'Docente asignado', 'Preevaluación IA', 'Revisió
         </div>
       </article>
       }
+      @if (cierre(); as c) {
+        @if (p.estado === 'CONCLUIDA' && !c.presentoInforme) {
+          <article class="tarjeta seguimiento">
+            <header class="tarjeta-cabecera"><h3>Plazo del informe final</h3>
+              <span class="estado estado-pendiente">Hasta el {{ c.fechaLimite | date: 'dd/MM/yyyy' }}</span></header>
+            <div class="tarjeta-cuerpo">
+              @if (c.ampliacion) {
+                <p>Ampliación (Art. 30): <strong>{{ c.ampliacion.estado === 'PENDIENTE' ? 'en evaluación por el Director' : c.ampliacion.estado === 'APROBADA' ? 'aprobada' : 'rechazada' }}</strong>
+                  @if (c.ampliacion.resolucion) { · {{ c.ampliacion.resolucion }} }</p>
+              } @else {
+                <p>Si no llegas a tiempo, puedes pedir una única ampliación de 30 días antes de que venza el plazo.</p>
+                <div class="formulario">
+                  <label class="ancho">Motivo <textarea [(ngModel)]="motivo" maxlength="1000"></textarea></label>
+                  <div><button class="boton boton-secundario" type="button" (click)="ampliar()">Solicitar ampliación</button></div>
+                </div>
+              }
+              @if (mensaje()) { <p class="alerta seccion">{{ mensaje() }}</p> }
+            </div>
+          </article>
+        }
+        @if (p.estado === 'CON_CONSTANCIA') {
+          <article class="tarjeta seguimiento">
+            <header class="tarjeta-cabecera"><h3>Constancia de prácticas preprofesionales</h3><span class="estado estado-exito">Emitida</span></header>
+            <div class="tarjeta-cuerpo acciones entre">
+              <span>N.° {{ c.cierre?.numeroConstancia }} · dictamen N.° {{ c.cierre?.numeroDictamen }}</span>
+              <button class="boton" type="button" (click)="constancia()">Descargar constancia (PDF)</button>
+            </div>
+          </article>
+        } @else if (c.cierre) {
+          <p class="aviso seccion">La Comisión emitió el dictamen N.° {{ c.cierre.numeroDictamen }}. El Director emitirá tu constancia.</p>
+        }
+        @if (p.estado === 'SIN_VALIDEZ') {
+          <p class="alerta seccion">Tu práctica quedó sin validez porque venció el plazo del informe final (Art. 30). Comunícate con tu Escuela.</p>
+        }
+        @if (p.estado === 'ANULADA') {
+          <p class="alerta seccion">Tu práctica fue anulada por sanción. Revisa tus notificaciones.</p>
+        }
+      }
       @if (p.estado === 'SOLICITADA' || p.estado === 'SOLICITUD_OBSERVADA' || p.estado === 'CARTA_EMITIDA') {
         <p class="aviso seccion">Sigue tu solicitud en <a routerLink="/solicitud">Carta de presentación</a>.</p>
       }
@@ -87,6 +128,7 @@ const ETAPAS = ['Presentado', 'Docente asignado', 'Preevaluación IA', 'Revisió
   `,
   styles: `
     .seguimiento { margin-top: 1.5rem; }
+    .entre { justify-content: space-between; }
     .resultado { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
     .etapas { display: flex; list-style: none; padding: 0; margin: 0 0 1.25rem; counter-reset: etapa; }
     .etapas li {
@@ -110,6 +152,24 @@ export class MiPractica {
   private readonly http = inject(HttpClient);
   protected readonly etapas = ETAPAS;
   protected readonly nombre = NOMBRE_ESTADO;
+  protected readonly cierre = signal<VistaCierre | null>(null);
+  protected readonly mensaje = signal('');
+  protected motivo = '';
+
+  constructor() {
+    this.http.get<VistaCierre>(`${API_URL}/practicas/yo/cierre`).subscribe({ next: (c) => this.cierre.set(c), error: () => {} });
+  }
+
+  protected ampliar(): void {
+    this.http.post<VistaCierre>(`${API_URL}/practicas/yo/ampliacion`, { motivo: this.motivo }).subscribe({
+      next: (c) => { this.cierre.set(c); this.mensaje.set(''); },
+      error: (r: HttpErrorResponse) => this.mensaje.set(r.error?.detail ?? 'No se pudo solicitar.'),
+    });
+  }
+
+  protected constancia(): void {
+    this.http.get(`${API_URL}/practicas/yo/constancia`, { responseType: 'blob' }).subscribe((pdf) => descargar(pdf, 'constancia-practicas.pdf'));
+  }
   protected readonly clase = claseEstado;
   protected readonly expediente = toSignal(
     this.http.get<Expediente>(`${API_URL}/practicas/yo/expediente`).pipe(catchError(() => of(null))),

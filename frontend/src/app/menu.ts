@@ -22,6 +22,8 @@ const ICONOS = {
   supervisar: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z',
   reunion: 'M7 4v3M17 4v3M4 8h16v12H4zM8 12h3M8 16h6',
   alerta: 'M12 3l10 18H2zM12 10v5M12 18v.01',
+  sello: 'M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8l5.5-.8z',
+  plazo: 'M12 7v5l3 2M4 4l3 3M20 4l-3 3M12 3a9 9 0 100 18 9 9 0 000-18z',
 };
 
 const MENU_POR_ROL: Record<string, OpcionMenu[]> = {
@@ -37,6 +39,7 @@ const MENU_POR_ROL: Record<string, OpcionMenu[]> = {
     { etiqueta: 'Reuniones', descripcion: 'Convoca a los docentes supervisores', ruta: '/reuniones', icono: ICONOS.reunion },
     { etiqueta: 'Expedientes por asignar', descripcion: 'Asigna un docente revisor a cada informe', ruta: '/presidente/bandeja', icono: ICONOS.bandeja },
     { etiqueta: 'Memorándums por aprobar', descripcion: 'Aprueba o devuelve al docente el memorándum', ruta: '/presidente/aprobaciones', icono: ICONOS.aprobar },
+    { etiqueta: 'Dictámenes', descripcion: 'Emite el dictamen de los informes conformes', ruta: '/cierres', icono: ICONOS.sello },
   ],
   DOCENTE: [
     { etiqueta: 'Prácticas que superviso', descripcion: 'Horas, monitoreos e incidencias de tus practicantes', ruta: '/docente/supervision', icono: ICONOS.supervisar },
@@ -49,6 +52,8 @@ const MENU_POR_ROL: Record<string, OpcionMenu[]> = {
   DIRECTOR: [
     { etiqueta: 'Solicitudes de carta', descripcion: 'Aprueba u observa las solicitudes y emite la carta F-01', ruta: '/director/solicitudes', icono: ICONOS.carta },
     { etiqueta: 'Formalización', descripcion: 'Prácticas en formalización y asignación de supervisor', ruta: '/comision/formalizacion', icono: ICONOS.formalizar },
+    { etiqueta: 'Ampliaciones de plazo', descripcion: 'Resuelve la ampliación del informe final (Art. 30)', ruta: '/director/ampliaciones', icono: ICONOS.plazo },
+    { etiqueta: 'Constancias', descripcion: 'Emite la constancia de PPP tras el dictamen', ruta: '/cierres', icono: ICONOS.sello },
     { etiqueta: 'Incidencias y sanciones', descripcion: 'Sanciona o archiva las incidencias reportadas', ruta: '/director/incidencias', icono: ICONOS.alerta },
   ],
   COMISION: [
