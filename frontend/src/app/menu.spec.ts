@@ -10,6 +10,11 @@ describe('opcionesDeMenu', () => {
     expect(estudiante).not.toContain('/presidente/bandeja');
   });
 
+  it('el Director de Escuela ve las solicitudes de carta', () => {
+    expect(opcionesDeMenu(['DIRECTOR']).map((o) => o.ruta)).toContain('/director/solicitudes');
+    expect(nombresDeRoles(['DIRECTOR'])).toBe('Director de Escuela');
+  });
+
   it('ignora roles técnicos de Keycloak', () => {
     expect(opcionesDeMenu(['offline_access', 'uma_authorization'])).toEqual([]);
   });

@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import pe.edu.untels.sgpp.documentos.dominio.Formato;
 import pe.edu.untels.sgpp.documentos.dominio.Memorandum;
 import pe.edu.untels.sgpp.documentos.dominio.Memorandum.Fila;
 
@@ -20,6 +21,18 @@ class GeneradorPdfOpenHtmlTest {
                 "OBSERVADO", true);
 
         byte[] pdf = new GeneradorPdfOpenHtml().memorandum(memorandum);
+
+        assertThat(new String(pdf, 0, 5, StandardCharsets.ISO_8859_1)).isEqualTo("%PDF-");
+        assertThat(pdf.length).isGreaterThan(5_000);
+    }
+
+    @Test
+    void generaUnFormatoDelReglamento() {
+        var carta = new Formato("F-01", "CARTA DE PRESENTACIÓN", "005-2026-EPIS-FIG-UNTELS", LocalDate.of(2026, 12, 10),
+                "Señores de Empresa <Demo> & Cía.", List.of("Presento al estudiante.", "Atentamente."),
+                List.of(new Formato.Dato("Créditos", "150")), "Elena Directora", "Director de Escuela");
+
+        byte[] pdf = new GeneradorPdfOpenHtml().formato(carta);
 
         assertThat(new String(pdf, 0, 5, StandardCharsets.ISO_8859_1)).isEqualTo("%PDF-");
         assertThat(pdf.length).isGreaterThan(5_000);

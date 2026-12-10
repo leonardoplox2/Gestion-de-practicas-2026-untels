@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>{{titulo}}</title>
+<style>
+  @page { size: A4; margin: 1.8cm 2.4cm 1.8cm 2.4cm;
+          @bottom-center { content: "Sistema de Gestión de Prácticas · UNTELS · página " counter(page) " de " counter(pages);
+                           font-family: Helvetica, sans-serif; font-size: 8pt; color: #6b7785; } }
+  body { font-family: Helvetica, sans-serif; font-size: 11pt; color: #1d2733; line-height: 1.45; }
+  .cabecera { border-bottom: 2px solid #d4a02a; padding-bottom: 8px; margin-bottom: 14px; }
+  .cabecera img { height: 52px; float: left; margin-right: 12px; }
+  .cabecera .institucion { font-weight: bold; color: #0e4a73; font-size: 11pt; }
+  .cabecera .oficina { color: #1f75af; font-size: 9pt; }
+  .codigo { float: right; color: #6b7785; font-size: 9pt; margin-top: 12px; }
+  h1 { font-size: 14pt; text-align: center; color: #0e4a73; margin: 6px 0 2px; clear: both; }
+  .numero { text-align: center; color: #1f75af; margin-bottom: 14px; }
+  .fecha { text-align: right; margin-bottom: 14px; }
+  .destinatario { font-weight: bold; margin-bottom: 10px; }
+  p { text-align: justify; margin: 0 0 10px; }
+  table.datos { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 10pt; }
+  table.datos td { border-bottom: 1px solid #d7dee6; padding: 4px 6px; vertical-align: top; }
+  table.datos td.etiqueta { font-weight: bold; color: #0e4a73; width: 38%; }
+  .firma { margin-top: 48px; text-align: center; }
+  .firma .linea { border-top: 1px solid #1d2733; width: 240px; margin: 0 auto 4px; }
+  .cargo { color: #4a5868; font-size: 9.5pt; }
+</style>
+</head>
+<body>
+  <div class="cabecera">
+    <span class="codigo">{{codigo}}</span>
+    <img src="{{logo}}" alt="UNTELS" />
+    <div class="institucion">UNIVERSIDAD NACIONAL TECNOLÓGICA DE LIMA SUR</div>
+    <div class="oficina">Facultad de Ingeniería · Prácticas Preprofesionales</div>
+  </div>
+
+  <div class="fecha">Villa El Salvador, {{fecha}}</div>
+  <h1>{{titulo}}</h1>
+  <div class="numero">{{numero}}</div>
+
+  {{destinatario}}
+  {{parrafos}}
+  {{datos}}
+
+  <div class="firma">
+    <div class="linea"></div>
+    {{firmante}}<br /><span class="cargo">{{cargo}}</span>
+  </div>
+</body>
+</html>

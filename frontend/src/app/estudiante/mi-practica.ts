@@ -6,16 +6,8 @@ import { RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { API_URL } from '../config';
 import { EstadoExpediente, Expediente } from '../expediente';
+import { NOMBRE_ESTADO, Practica, claseEstado, descargar } from '../practica';
 
-interface Practica {
-  estudianteNombre: string;
-  codigoEstudiante: string;
-  entidad: string;
-  fechaInicio: string;
-  fechaFin: string;
-  horas: number;
-  estado: string;
-}
 
 /** Etapas del informe final según el flujo propuesto (CU-39 a CU-43). */
 /** Cuántas etapas están cumplidas según el estado del expediente. */
@@ -34,21 +26,22 @@ const ETAPAS = ['Presentado', 'Docente asignado', 'Preevaluación IA', 'Revisió
     @if (practica(); as p) {
       <article class="tarjeta">
         <header class="tarjeta-cabecera">
-          <h3>{{ p.entidad }}</h3>
-          <span class="estado" [class.estado-exito]="p.estado === 'CONCLUIDA'" [class.estado-pendiente]="p.estado !== 'CONCLUIDA'">
-            {{ p.estado === 'CONCLUIDA' ? 'Concluida' : 'En curso' }}
-          </span>
+          <h3>{{ p.entidad ?? 'Entidad por definir' }}</h3>
+          <span [class]="'estado ' + clase(p.estado)">{{ nombre[p.estado] }}</span>
         </header>
         <div class="tarjeta-cuerpo">
           <dl class="ficha">
             <div><dt>Estudiante</dt><dd>{{ p.estudianteNombre }}</dd></div>
             <div><dt>Código</dt><dd>{{ p.codigoEstudiante }}</dd></div>
-            <div><dt>Periodo</dt><dd>{{ p.fechaInicio | date: 'dd/MM/yyyy' }} – {{ p.fechaFin | date: 'dd/MM/yyyy' }}</dd></div>
+            <div><dt>Periodo</dt><dd>
+              @if (p.fechaInicio) { {{ p.fechaInicio | date: 'dd/MM/yyyy' }} – {{ p.fechaFin | date: 'dd/MM/yyyy' }} } @else { Por definir }
+            </dd></div>
             <div><dt>Horas acumuladas</dt><dd>{{ p.horas }} h</dd></div>
           </dl>
         </div>
       </article>
 
+      @if (expediente() || p.estado === 'CONCLUIDA' || p.estado === 'CON_CONSTANCIA') {
       <article class="tarjeta seguimiento">
         <header class="tarjeta-cabecera"><h3>Informe final</h3></header>
         <div class="tarjeta-cuerpo">
@@ -84,8 +77,12 @@ const ETAPAS = ['Presentado', 'Docente asignado', 'Preevaluación IA', 'Revisió
           }
         </div>
       </article>
+      }
+      @if (p.estado === 'SOLICITADA' || p.estado === 'SOLICITUD_OBSERVADA' || p.estado === 'CARTA_EMITIDA') {
+        <p class="aviso seccion">Sigue tu solicitud en <a routerLink="/solicitud">Carta de presentación</a>.</p>
+      }
     } @else {
-      <p class="aviso">No se encontró una práctica registrada o el servidor no responde.</p>
+      <p class="aviso">Aún no tienes una práctica registrada. Empieza en <a routerLink="/solicitud">Carta de presentación</a>.</p>
     }
   `,
   styles: `
@@ -112,6 +109,8 @@ const ETAPAS = ['Presentado', 'Docente asignado', 'Preevaluación IA', 'Revisió
 export class MiPractica {
   private readonly http = inject(HttpClient);
   protected readonly etapas = ETAPAS;
+  protected readonly nombre = NOMBRE_ESTADO;
+  protected readonly clase = claseEstado;
   protected readonly expediente = toSignal(
     this.http.get<Expediente>(`${API_URL}/practicas/yo/expediente`).pipe(catchError(() => of(null))),
   );
@@ -120,12 +119,8 @@ export class MiPractica {
     return e ? ETAPAS_CUMPLIDAS[e.estado] : 0;
   });
   protected descargarMemorandum(): void {
-    this.http.get(`${API_URL}/practicas/yo/expediente/memorandum`, { responseType: 'blob' }).subscribe((pdf) => {
-      const enlace = document.createElement('a');
-      enlace.href = URL.createObjectURL(pdf);
-      enlace.download = 'memorandum-informe-final.pdf';
-      enlace.click();
-    });
+    this.http.get(`${API_URL}/practicas/yo/expediente/memorandum`, { responseType: 'blob' })
+      .subscribe((pdf) => descargar(pdf, 'memorandum-informe-final.pdf'));
   }
 
   protected readonly practica = toSignal(

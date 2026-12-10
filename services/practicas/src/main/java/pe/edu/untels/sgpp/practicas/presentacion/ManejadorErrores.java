@@ -32,6 +32,6 @@ class ManejadorErrores {
     @ExceptionHandler(RestClientException.class)
     ProblemDetail documentosNoDisponible(RestClientException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
-                "No se pudo generar el memorándum: el servicio de documentos no responde");
+                "No se pudo generar el documento: el servicio de documentos no responde");
     }
 }

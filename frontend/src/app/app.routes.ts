@@ -1,23 +1,16 @@
 import { Routes } from '@angular/router';
-import { MiPractica } from './estudiante/mi-practica';
 import { Inicio } from './inicio';
-import { Pendiente } from './pendiente';
-import { PresentarInforme } from './estudiante/presentar-informe';
-import { BandejaPresidente } from './presidente/bandeja';
-import { Aprobaciones } from './presidente/aprobaciones';
-import { Entregas } from './secretaria/entregas';
-import { BandejaDocente } from './docente/bandeja';
-import { RevisarExpediente } from './docente/revisar-expediente';
 
 export const routes: Routes = [
   { path: '', component: Inicio, title: 'Inicio · Prácticas UNTELS' },
-  { path: 'mi-practica', component: MiPractica, title: 'Mi práctica · Prácticas UNTELS' },
-  { path: 'informe', component: PresentarInforme, title: 'Informe final · Prácticas UNTELS' },
-  { path: 'presidente/bandeja', component: BandejaPresidente, title: 'Expedientes · Prácticas UNTELS' },
-  { path: 'presidente/aprobaciones', component: Aprobaciones, title: 'Aprobaciones · Prácticas UNTELS' },
-  { path: 'secretaria/entregas', component: Entregas, title: 'Entregas · Prácticas UNTELS' },
-  { path: 'docente/bandeja', component: BandejaDocente, title: 'Informes por revisar · Prácticas UNTELS' },
-  { path: 'docente/expediente/:id', component: RevisarExpediente, title: 'Revisión · Prácticas UNTELS' },
-  // Pantallas de T10 en adelante.
-  { path: '**', component: Pendiente },
+  { path: 'mi-practica', loadComponent: () => import('./estudiante/mi-practica').then((m) => m.MiPractica), title: 'Mi práctica · Prácticas UNTELS' },
+  { path: 'informe', loadComponent: () => import('./estudiante/presentar-informe').then((m) => m.PresentarInforme), title: 'Informe final · Prácticas UNTELS' },
+  { path: 'presidente/bandeja', loadComponent: () => import('./presidente/bandeja').then((m) => m.BandejaPresidente), title: 'Expedientes · Prácticas UNTELS' },
+  { path: 'presidente/aprobaciones', loadComponent: () => import('./presidente/aprobaciones').then((m) => m.Aprobaciones), title: 'Aprobaciones · Prácticas UNTELS' },
+  { path: 'secretaria/entregas', loadComponent: () => import('./secretaria/entregas').then((m) => m.Entregas), title: 'Entregas · Prácticas UNTELS' },
+  { path: 'docente/bandeja', loadComponent: () => import('./docente/bandeja').then((m) => m.BandejaDocente), title: 'Informes por revisar · Prácticas UNTELS' },
+  { path: 'docente/expediente/:id', loadComponent: () => import('./docente/revisar-expediente').then((m) => m.RevisarExpediente), title: 'Revisión · Prácticas UNTELS' },
+  { path: 'solicitud', loadComponent: () => import('./estudiante/solicitud').then((m) => m.SolicitudCarta), title: 'Carta de presentación · Prácticas UNTELS' },
+  { path: 'director/solicitudes', loadComponent: () => import('./director/solicitudes').then((m) => m.SolicitudesDirector), title: 'Solicitudes · Prácticas UNTELS' },
+  { path: '**', loadComponent: () => import('./pendiente').then((m) => m.Pendiente) },
 ];
