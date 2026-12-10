@@ -18,6 +18,8 @@ import pe.edu.untels.sgpp.practicas.aplicacion.GestionarUsuarios;
 import pe.edu.untels.sgpp.practicas.aplicacion.GestionarUsuarios.CuentaCreada;
 import pe.edu.untels.sgpp.practicas.aplicacion.GestionarUsuarios.NuevoUsuario;
 import pe.edu.untels.sgpp.practicas.aplicacion.Reglamento;
+import pe.edu.untels.sgpp.practicas.dominio.AccesoDenegado;
+import pe.edu.untels.sgpp.practicas.dominio.Auditoria;
 import pe.edu.untels.sgpp.practicas.dominio.CriterioBanco;
 import pe.edu.untels.sgpp.practicas.dominio.Parametro;
 import pe.edu.untels.sgpp.practicas.dominio.UsuarioSistema;
@@ -30,11 +32,20 @@ public class AdministracionController {
     private final GestionarUsuarios usuarios;
     private final Reglamento reglamento;
     private final GestionarBanco banco;
+    private final Auditoria auditoria;
 
-    public AdministracionController(GestionarUsuarios usuarios, Reglamento reglamento, GestionarBanco banco) {
+    public AdministracionController(GestionarUsuarios usuarios, Reglamento reglamento, GestionarBanco banco, Auditoria auditoria) {
         this.usuarios = usuarios;
         this.reglamento = reglamento;
         this.banco = banco;
+        this.auditoria = auditoria;
+    }
+
+    /** Escenario de seguridad: los últimos accesos denegados. */
+    @GetMapping("/admin/auditoria")
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<AccesoDenegado> auditoria() {
+        return auditoria.recientes(100);
     }
 
     public record CambioRol(String rol, String ruc) {

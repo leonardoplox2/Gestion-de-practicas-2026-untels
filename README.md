@@ -52,6 +52,7 @@ infra/            Docker Compose, Keycloak, bases de datos
 - [Especificación (SPEC)](docs/SPEC.md)
 - [Guion de la demo, usuarios y colección Postman](docs/demo.md)
 - [Contratos OpenAPI](docs/api/README.md)
+- [Atributos de calidad: escenarios y evidencias (carga, seguridad, respaldo)](docs/calidad/atributos-de-calidad.md)
 
 ## Cómo ejecutar
 
