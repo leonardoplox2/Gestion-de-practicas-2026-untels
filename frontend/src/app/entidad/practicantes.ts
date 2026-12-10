@@ -3,7 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { API_URL } from '../config';
-import { NOMBRE_ESTADO, claseEstado } from '../practica';
+import { NOMBRE_ESTADO, claseEstado, descargar } from '../practica';
 import { VistaPlaza } from '../plaza';
 
 /** CU-12 (entidad receptora): practicantes de la entidad y registro de la carta de aceptación. */
@@ -12,7 +12,7 @@ import { VistaPlaza } from '../plaza';
   imports: [DatePipe, FormsModule],
   template: `
     <h2 class="titulo-pagina">Practicantes de mi entidad</h2>
-    <p class="subtitulo-pagina">Registra la carta de aceptación de los estudiantes que verificó la Comisión.</p>
+    <p class="subtitulo-pagina">Registra la carta de aceptación, reporta incidencias y emite el certificado F-05 al completar las horas.</p>
 
     @if (mensaje()) { <p class="confirmacion" role="status">{{ mensaje() }}</p> }
     @if (error()) { <p class="alerta" role="alert">{{ error() }}</p> }
@@ -20,16 +20,31 @@ import { VistaPlaza } from '../plaza';
     @if (lista().length) {
       <div class="tarjeta">
         <table class="tabla">
-          <thead><tr><th>Estudiante</th><th>Área</th><th>Periodo</th><th>Estado</th><th>Carta de aceptación</th></tr></thead>
+          <thead><tr><th>Estudiante</th><th>Área</th><th>Periodo</th><th>Horas</th><th>Estado</th><th>Acción</th></tr></thead>
           <tbody>
             @for (v of lista(); track v.practica.id) {
               <tr>
                 <td>{{ v.practica.estudianteNombre }}<br /><small>{{ v.practica.codigoEstudiante }}</small></td>
                 <td>{{ v.plaza!.area }}</td>
                 <td>{{ v.plaza!.fechaInicio | date: 'dd/MM/yy' }} – {{ v.plaza!.fechaFin | date: 'dd/MM/yy' }}</td>
+                <td>{{ v.practica.horas }} h</td>
                 <td><span [class]="'estado ' + clase(v.practica.estado)">{{ nombre[v.practica.estado] }}</span></td>
                 <td>
-                  @if (v.practica.estado === 'EN_POSTULACION' && v.plaza!.entidadApta && v.plaza!.fechaCompromiso) {
+                  @if (v.practica.estado === 'EN_CURSO') {
+                    <div class="acciones">
+                      <select [(ngModel)]="desempeno[v.practica.id]" aria-label="Desempeño">
+                        <option value="">Desempeño…</option><option>Excelente</option><option>Muy bueno</option><option>Bueno</option><option>Regular</option>
+                      </select>
+                      <button class="boton boton-chico" type="button" (click)="certificar(v)">Emitir certificado F-05</button>
+                    </div>
+                    <div class="acciones seccion-chica">
+                      <select [(ngModel)]="tipo[v.practica.id]" aria-label="Tipo de reporte"><option value="INCIDENCIA">Incidencia</option><option value="ABANDONO">Abandono</option></select>
+                      <input [(ngModel)]="descripcion[v.practica.id]" placeholder="Describe lo ocurrido" />
+                      <button class="boton boton-chico boton-secundario" type="button" (click)="reportar(v)">Reportar</button>
+                    </div>
+                  } @else if (v.practica.estado === 'CONCLUIDA' || v.practica.estado === 'CON_CONSTANCIA') {
+                    <button class="boton boton-chico boton-secundario" type="button" (click)="pdf(v)">Certificado PDF</button>
+                  } @else if (v.practica.estado === 'EN_POSTULACION' && v.plaza!.entidadApta && v.plaza!.fechaCompromiso) {
                     <div class="acciones">
                       <input [(ngModel)]="numero[v.practica.id]" placeholder="N.° de carta" />
                       <input type="date" [(ngModel)]="fecha[v.practica.id]" aria-label="Fecha de la carta" />
@@ -50,7 +65,7 @@ import { VistaPlaza } from '../plaza';
       <p class="aviso">Tu entidad aún no tiene practicantes registrados.</p>
     }
   `,
-  styles: `.acciones input { max-width: 150px; }`,
+  styles: `.acciones input, .acciones select { max-width: 160px; } .seccion-chica { margin-top: 0.4rem; }`,
 })
 export class Practicantes {
   private readonly http = inject(HttpClient);
@@ -62,8 +77,35 @@ export class Practicantes {
   protected numero: Record<number, string> = {};
   protected fecha: Record<number, string> = {};
 
+  protected desempeno: Record<number, string> = {};
+  protected tipo: Record<number, string> = {};
+  protected descripcion: Record<number, string> = {};
+
   constructor() {
     this.cargar();
+  }
+
+  protected certificar(v: VistaPlaza): void {
+    this.enviar(`${v.practica.id}/certificado`, { desempeno: this.desempeno[v.practica.id] ?? '' },
+      `Certificado F-05 emitido; la práctica de ${v.practica.estudianteNombre} concluyó.`);
+  }
+
+  protected reportar(v: VistaPlaza): void {
+    this.enviar(`${v.practica.id}/incidencias`, { tipo: this.tipo[v.practica.id] ?? 'INCIDENCIA', descripcion: this.descripcion[v.practica.id] ?? '' },
+      'Reporte enviado al Director de Escuela.');
+  }
+
+  protected pdf(v: VistaPlaza): void {
+    this.http.get(`${API_URL}/practicas/entidad/practicantes/${v.practica.id}/certificado`, { responseType: 'blob' })
+      .subscribe((p) => descargar(p, `certificado-${v.practica.codigoEstudiante}.pdf`));
+  }
+
+  private enviar(ruta: string, cuerpo: object, ok: string): void {
+    this.error.set('');
+    this.http.post(`${API_URL}/practicas/entidad/practicantes/${ruta}`, cuerpo).subscribe({
+      next: () => { this.mensaje.set(ok); this.cargar(); },
+      error: (r: HttpErrorResponse) => this.error.set(r.error?.detail ?? 'No se pudo completar la acción.'),
+    });
   }
 
   protected aceptar(v: VistaPlaza): void {

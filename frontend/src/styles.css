@@ -53,6 +53,10 @@ textarea { min-height: 4.5rem; resize: vertical; }
 .acciones { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
 .seccion { margin-top: 1.5rem; }
 .tabla small { color: var(--texto-suave); }
+.barra { height: 0.7rem; background: #e6edf3; border-radius: 999px; overflow: hidden; min-width: 120px; }
+.barra > span { display: block; height: 100%; background: linear-gradient(90deg, var(--azul), var(--dorado)); border-radius: 999px; transition: width 0.6s; }
+.detalle { background: #f8fbfd; }
+.detalle td { padding: 1rem 1.25rem; }
 
 .boton {
   display: inline-flex; align-items: center; gap: 0.5rem;
