@@ -1,13 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { API_URL } from '../config';
 import { ESTADO_LEGIBLE, Expediente, puedeCorregir } from '../expediente';
 
 /** CU-23 + CU-39: el estudiante presenta el informe final (F-06) y la declaración jurada. */
 @Component({
   selector: 'app-presentar-informe',
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   template: `
     <h2 class="titulo-pagina">Presentar informe final</h2>
     <p class="subtitulo-pagina">Sube tu informe con la estructura del Formato 06 y tu declaración jurada, ambos en PDF.</p>
@@ -17,14 +18,15 @@ import { ESTADO_LEGIBLE, Expediente, puedeCorregir } from '../expediente';
       <article class="tarjeta">
         <header class="tarjeta-cabecera">
           <h3>Expediente N.° {{ e.id }}</h3>
-          <span class="estado estado-pendiente">{{ estadoLegible[e.estado] }}</span>
+          <span class="estado" [class.estado-exito]="e.estado === 'ENTREGADO'" [class.estado-pendiente]="e.estado !== 'ENTREGADO'">{{ estadoLegible[e.estado] }}</span>
         </header>
         <div class="tarjeta-cuerpo">
           <p>Presentaste tu informe el <strong>{{ e.fechaPresentacion | date: 'dd/MM/yyyy' }}</strong>.
-            @if (e.docenteRevisor) {
-              Un docente revisor ya está evaluando tu informe.
-            } @else {
-              Fue derivado al Presidente de la Comisión, que asignará un docente revisor.
+            @switch (e.estado) {
+              @case ('POR_ASIGNAR') { Fue derivado al Presidente de la Comisión, que asignará un docente revisor. }
+              @case ('ENTREGADO') { La revisión terminó: descarga tu memorándum en <a routerLink="/mi-practica">Mi práctica</a>. }
+              @case ('APROBADO') { El Presidente aprobó el memorándum; Secretaría te lo entregará pronto. }
+              @default { Un docente revisor ya está evaluando tu informe. }
             }
           </p>
           @if (e.fueraDePlazo) {
