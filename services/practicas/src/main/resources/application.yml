@@ -33,6 +33,12 @@ sgpp:
     presidente: ${PRESIDENTE_COMISION:Pedro Presidente}
   escuela:
     director: ${DIRECTOR_ESCUELA:Elena Directora}
+  # CU-36: cuentas y roles con la API de administración de Keycloak (cliente confidencial sgpp-backend).
+  keycloak:
+    url: ${KEYCLOAK_ADMIN_URL:http://localhost:8180}
+    realm: sgpp
+    cliente: sgpp-backend
+    secreto: ${SGPP_BACKEND_SECRET:sgpp-backend-dev}
   # Preevaluación con IA (ADR 0002). Sin clave se usa el evaluador simulado.
   ia:
     gemini-api-key: ${GEMINI_API_KEY:}

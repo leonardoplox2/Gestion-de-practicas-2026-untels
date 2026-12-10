@@ -32,6 +32,8 @@ services:
       # hablen con Keycloak por la red interna de Docker.
       KC_HOSTNAME: http://localhost:8180
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      # Secreto del cliente sgpp-backend (CU-36); en producción va en el .env.
+      SGPP_BACKEND_SECRET: ${SGPP_BACKEND_SECRET:-sgpp-backend-dev}
     ports:
       - "8180:8180"
     volumes:
@@ -52,6 +54,8 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-sgpp}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sgpp}
       DOCUMENTOS_URL: http://documentos:8082
+      KEYCLOAK_ADMIN_URL: http://keycloak:8180
+      SGPP_BACKEND_SECRET: ${SGPP_BACKEND_SECRET:-sgpp-backend-dev}
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: &jwks http://keycloak:8180/realms/sgpp/protocol/openid-connect/certs
     ports:
       - "8081:8081"

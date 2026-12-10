@@ -1,10 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Campana } from './campana';
 import { Constelaciones } from './constelaciones';
 import { Sesion } from './sesion';
 
 @Component({
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Constelaciones],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Constelaciones, Campana],
   host: { '(document:pointerdown)': 'onda($event)' },
   selector: 'app-root',
   styleUrl: './app.css',

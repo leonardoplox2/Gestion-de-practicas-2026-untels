@@ -10,4 +10,7 @@ public interface DocenteRepositorio {
     boolean existe(String usuario);
 
     Optional<Docente> buscar(String usuario);
+
+    /** CU-36: alta del docente al crear su cuenta. */
+    void guardar(Docente docente);
 }
