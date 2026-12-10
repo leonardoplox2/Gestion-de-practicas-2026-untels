@@ -62,8 +62,8 @@ services:
     depends_on: [keycloak]
     environment:
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: *jwks
-    ports:
-      - "8082:8082"
+    # Sin puerto publicado ni ruta en el gateway: solo practicas lo llama por la red interna
+    # (así nadie puede armar un memorándum con datos inventados).
     restart: on-failure
 
   gateway:
@@ -71,7 +71,6 @@ services:
     depends_on: [practicas, documentos]
     environment:
       PRACTICAS_URL: http://practicas:8081
-      DOCUMENTOS_URL: http://documentos:8082
       FRONTEND_URL: http://localhost:4200
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: *jwks
     ports:

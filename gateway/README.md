@@ -5,7 +5,6 @@ Punto de entrada único (puerto 8080). Valida el JWT de Keycloak (realm `sgpp`) 
 | Ruta | Servicio | Variable |
 |---|---|---|
 | `/api/practicas/**` | `practicas` (8081) | `PRACTICAS_URL` |
-| `/api/documentos/**` | `documentos` (8082) | `DOCUMENTOS_URL` |
 
 Sin token responde 401. Los roles los valida cada servicio (SPEC E3).
 

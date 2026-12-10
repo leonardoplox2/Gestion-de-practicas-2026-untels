@@ -57,7 +57,7 @@ Cada tarea: una rama `feature/Txx-...` y un PR a `main`. Verificación base de t
 
 - [x] **T15. Demo y colección Postman** · S
   - Aceptación: informes de ejemplo (uno conforme, uno con observaciones), colección Postman del flujo y README con cómo ejecutar.
-- [ ] **T16. Revisión de código y seguridad** · S
+- [x] **T16. Revisión de código y seguridad** · S
   - Aceptación: `code-review` medio y `security-review` sin hallazgos críticos abiertos; OpenAPI exportado a `docs/api/`.
 - [ ] **T17. Versión de entrega** · XS
   - Aceptación: `main` integrado, tag `v1.0-mvp` y guion de demo en `docs/demo.md`.

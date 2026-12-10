@@ -51,6 +51,7 @@ infra/            Docker Compose, Keycloak, bases de datos
 - [Flujo de evaluación del informe con IA](docs/arquitectura/flujo-evaluacion-informe.md)
 - [Especificación (SPEC)](docs/SPEC.md)
 - [Guion de la demo, usuarios y colección Postman](docs/demo.md)
+- [Contratos OpenAPI](docs/api/README.md)
 
 ## Cómo ejecutar
 
@@ -68,7 +69,7 @@ Abre http://localhost:4200. Usuarios demo (clave `demo`): `estudiante.demo`, `pr
 |---|---|
 | Frontend (Nginx) | 4200 |
 | Gateway | 8080 |
-| practicas / documentos | 8081 / 8082 |
+| practicas | 8081 (documentos no se publica: solo lo usa practicas por la red interna) |
 | Keycloak (consola admin/admin) | 8180 |
 | PostgreSQL (usuario/clave `sgpp`) | 5433 |
 
