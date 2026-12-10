@@ -67,6 +67,18 @@ public record Practica(
         return conEstado(EstadoPractica.EN_CURSO);
     }
 
+    /** CU-22: con el certificado F-05 la práctica concluye. */
+    public Practica concluir() {
+        exigir(EstadoPractica.EN_CURSO);
+        return conEstado(EstadoPractica.CONCLUIDA);
+    }
+
+    /** CU-21: la sanción anula la práctica (2.ª DCF). */
+    public Practica anular() {
+        exigir(EstadoPractica.EN_POSTULACION, EstadoPractica.FORMALIZADA, EstadoPractica.EN_CURSO, EstadoPractica.CONCLUIDA);
+        return conEstado(EstadoPractica.ANULADA);
+    }
+
     public Practica conEstado(EstadoPractica nuevo) {
         return new Practica(id, estudianteUsuario, estudianteNombre, codigoEstudiante, entidad,
                 fechaInicio, fechaFin, horas, nuevo);

@@ -15,5 +15,9 @@ export const routes: Routes = [
   { path: 'plaza', loadComponent: () => import('./estudiante/plaza').then((m) => m.MiPlaza), title: 'Mi plaza · Prácticas UNTELS' },
   { path: 'comision/formalizacion', loadComponent: () => import('./comision/formalizacion').then((m) => m.Formalizacion), title: 'Formalización · Prácticas UNTELS' },
   { path: 'entidad/practicantes', loadComponent: () => import('./entidad/practicantes').then((m) => m.Practicantes), title: 'Practicantes · Prácticas UNTELS' },
+  { path: 'horas', loadComponent: () => import('./estudiante/horas').then((m) => m.Horas), title: 'Horas · Prácticas UNTELS' },
+  { path: 'docente/supervision', loadComponent: () => import('./docente/supervision').then((m) => m.Supervision), title: 'Supervisión · Prácticas UNTELS' },
+  { path: 'reuniones', loadComponent: () => import('./comision/reuniones').then((m) => m.Reuniones), title: 'Reuniones · Prácticas UNTELS' },
+  { path: 'director/incidencias', loadComponent: () => import('./director/incidencias').then((m) => m.Incidencias), title: 'Incidencias · Prácticas UNTELS' },
   { path: '**', loadComponent: () => import('./pendiente').then((m) => m.Pendiente) },
 ];
