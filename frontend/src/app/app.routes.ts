@@ -23,6 +23,7 @@ export const routes: Routes = [
   { path: 'director/ampliaciones', loadComponent: () => import('./director/ampliaciones').then((m) => m.Ampliaciones), title: 'Ampliaciones · Prácticas UNTELS' },
   { path: 'admin/usuarios', loadComponent: () => import('./admin/usuarios').then((m) => m.Usuarios), title: 'Usuarios · Prácticas UNTELS' },
   { path: 'admin/parametros', loadComponent: () => import('./admin/parametros').then((m) => m.Parametros), title: 'Parámetros · Prácticas UNTELS' },
+  { path: 'admin/auditoria', loadComponent: () => import('./admin/auditoria').then((m) => m.Auditoria), title: 'Auditoría · Prácticas UNTELS' },
   { path: 'presidente/banco', loadComponent: () => import('./presidente/banco').then((m) => m.Banco), title: 'Banco de observaciones · Prácticas UNTELS' },
   { path: 'reportes', loadComponent: () => import('./reportes').then((m) => m.Reportes), title: 'Reportes · Prácticas UNTELS' },
   { path: 'casos', loadComponent: () => import('./director/casos').then((m) => m.Casos), title: 'Casos no contemplados · Prácticas UNTELS' },

@@ -27,6 +27,7 @@ const ICONOS = {
   reporte: 'M4 20h16M7 16V10M12 16V5M17 16v-4',
   usuarios: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M16 3.5a4 4 0 010 7.5M22 21v-1a6 6 0 00-4-5.6',
   banco: 'M4 4h12a4 4 0 014 4v12H8a4 4 0 01-4-4zM8 9h8M8 13h6',
+  candado: 'M6 11h12v10H6zM8 11V7a4 4 0 018 0v4',
   caso: 'M9 9a3 3 0 115 2c-1 .7-2 1.3-2 3M12 17v.01M12 3a9 9 0 100 18 9 9 0 000-18z',
 };
 
@@ -80,6 +81,7 @@ const MENU_POR_ROL: Record<string, OpcionMenu[]> = {
   ADMIN: [
     { etiqueta: 'Usuarios y roles', descripcion: 'Crea cuentas, cambia roles y deshabilita accesos', ruta: '/admin/usuarios', icono: ICONOS.usuarios },
     { etiqueta: 'Parámetros del reglamento', descripcion: 'Plazos y umbrales de los Art. 18, 21, 29 y 30', ruta: '/admin/parametros', icono: ICONOS.parametros },
+    { etiqueta: 'Auditoría de accesos', descripcion: 'Intentos de acceso denegados', ruta: '/admin/auditoria', icono: ICONOS.candado },
   ],
 };
 

@@ -1,12 +1,58 @@
 openapi: 3.1.0
 info:
   title: SGPP · servicio practicas
-  description: Expedientes del informe final, revisión con IA y memorándum (CU-23, CU-39 a CU-43, CU-33). Requiere un token de Keycloak (realm sgpp).
-  version: 1.0-mvp
+  description: "Proceso completo de prácticas preprofesionales UNTELS: solicitud y carta (CU-01 a CU-07), formalización (CU-08 a CU-15), desarrollo y supervisión (CU-16 a CU-22), informe final con IA (CU-23 a CU-27, CU-39 a CU-43), cierre (CU-28 a CU-31) y servicios comunes (CU-33 a CU-38, CU-44). Requiere un token de Keycloak (realm sgpp)."
+  version: 1.1-sistema-completo
 servers:
 - url: http://localhost:8080
   description: Gateway
 paths:
+  /api/practicas/yo/solicitud:
+    get:
+      tags:
+      - solicitud-controller
+      operationId: miSolicitud
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VistaSolicitud"
+    put:
+      tags:
+      - solicitud-controller
+      operationId: subsanar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DatosSolicitud"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VistaSolicitud"
+    post:
+      tags:
+      - solicitud-controller
+      operationId: solicitar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DatosSolicitud"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VistaSolicitud"
   /api/practicas/expedientes/{id}/observaciones/{obs}:
     put:
       tags:
@@ -62,6 +108,178 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/Observacion"
+  /api/practicas/banco/{codigo}:
+    put:
+      tags:
+      - administracion-controller
+      operationId: editar
+      parameters:
+      - name: codigo
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CriterioBanco"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CriterioBanco"
+  /api/practicas/admin/usuarios/{usuario}/rol:
+    put:
+      tags:
+      - administracion-controller
+      operationId: cambiarRol
+      parameters:
+      - name: usuario
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CambioRol"
+        required: true
+      responses:
+        "200":
+          description: OK
+  /api/practicas/admin/usuarios/{usuario}/habilitado:
+    put:
+      tags:
+      - administracion-controller
+      operationId: habilitar
+      parameters:
+      - name: usuario
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Habilitacion"
+        required: true
+      responses:
+        "200":
+          description: OK
+  /api/practicas/admin/parametros/{clave}:
+    put:
+      tags:
+      - administracion-controller
+      operationId: actualizar
+      parameters:
+      - name: clave
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Valor"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Parametro"
+  /api/practicas/yo/plaza:
+    get:
+      tags:
+      - formalizacion-controller
+      operationId: miPlaza
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VistaPlaza"
+    post:
+      tags:
+      - formalizacion-controller
+      operationId: registrarPlaza
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DatosPlaza"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VistaPlaza"
+  /api/practicas/yo/plaza/compromiso:
+    get:
+      tags:
+      - formalizacion-controller
+      operationId: compromiso
+      responses:
+        "200":
+          description: OK
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: byte
+    post:
+      tags:
+      - formalizacion-controller
+      operationId: firmarCompromiso
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VistaPlaza"
+  /api/practicas/yo/horas:
+    get:
+      tags:
+      - desarrollo-controller
+      operationId: misHoras
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Avance"
+    post:
+      tags:
+      - desarrollo-controller
+      operationId: registrarHoras
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Horas"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Avance"
   /api/practicas/yo/expediente:
     get:
       tags:
@@ -100,6 +318,299 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/Expediente"
+  /api/practicas/yo/ampliacion:
+    post:
+      tags:
+      - cierre-controller
+      operationId: solicitarAmpliacion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Motivo"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VistaCierre"
+  /api/practicas/supervision/{id}/monitoreos:
+    post:
+      tags:
+      - desarrollo-controller
+      operationId: monitoreo
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NuevoMonitoreo"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Seguimiento"
+  /api/practicas/supervision/{id}/incidencias:
+    post:
+      tags:
+      - desarrollo-controller
+      operationId: incidenciaSupervisor
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NuevaIncidencia"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Incidencia"
+  /api/practicas/solicitudes/{id}/observacion:
+    post:
+      tags:
+      - solicitud-controller
+      operationId: observar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Motivo"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VistaSolicitud"
+  /api/practicas/solicitudes/{id}/aprobacion:
+    post:
+      tags:
+      - solicitud-controller
+      operationId: aprobar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VistaSolicitud"
+  /api/practicas/reuniones:
+    get:
+      tags:
+      - desarrollo-controller
+      operationId: reuniones
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Reunion"
+    post:
+      tags:
+      - desarrollo-controller
+      operationId: convocar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NuevaReunion"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Reunion"
+  /api/practicas/notificaciones/lectura:
+    post:
+      tags:
+      - comunes-controller
+      operationId: marcarLeidas
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Bandeja"
+  /api/practicas/incidencias/{id}/resolucion:
+    post:
+      tags:
+      - desarrollo-controller
+      operationId: resolver
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Resolucion"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/IncidenciaVista"
+  /api/practicas/formalizacion/{id}/verificacion:
+    post:
+      tags:
+      - formalizacion-controller
+      operationId: verificar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Verificacion"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VistaPlaza"
+  /api/practicas/formalizacion/{id}/supervisor:
+    post:
+      tags:
+      - formalizacion-controller
+      operationId: supervisor
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Supervisor"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VistaPlaza"
+  /api/practicas/formalizacion/{id}/ficha:
+    get:
+      tags:
+      - formalizacion-controller
+      operationId: fichaPdf
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: byte
+    post:
+      tags:
+      - formalizacion-controller
+      operationId: ficha
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VistaPlaza"
+  /api/practicas/formalizacion/{id}/documento:
+    post:
+      tags:
+      - formalizacion-controller
+      operationId: formalizar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Documento"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VistaPlaza"
   /api/practicas/expedientes/{id}/observaciones:
     get:
       tags:
@@ -283,7 +794,7 @@ paths:
     post:
       tags:
       - expediente-controller
-      operationId: aprobar
+      operationId: aprobar_1
       parameters:
       - name: id
         in: path
@@ -298,6 +809,319 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ResumenExpediente"
+  /api/practicas/entidad/practicantes/{id}/incidencias:
+    post:
+      tags:
+      - desarrollo-controller
+      operationId: incidenciaEntidad
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NuevaIncidencia"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Incidencia"
+  /api/practicas/entidad/practicantes/{id}/certificado:
+    get:
+      tags:
+      - desarrollo-controller
+      operationId: certificadoPdf
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: byte
+    post:
+      tags:
+      - desarrollo-controller
+      operationId: certificado
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NuevoCertificado"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Seguimiento"
+  /api/practicas/entidad/practicantes/{id}/aceptacion:
+    post:
+      tags:
+      - formalizacion-controller
+      operationId: aceptar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Documento"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VistaPlaza"
+  /api/practicas/cierres/{practicaId}/dictamen:
+    get:
+      tags:
+      - cierre-controller
+      operationId: dictamenPdf
+      parameters:
+      - name: practicaId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: byte
+    post:
+      tags:
+      - cierre-controller
+      operationId: dictamen
+      parameters:
+      - name: practicaId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VistaCierre"
+  /api/practicas/cierres/{practicaId}/constancia:
+    get:
+      tags:
+      - cierre-controller
+      operationId: constanciaPdf
+      parameters:
+      - name: practicaId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: byte
+    post:
+      tags:
+      - cierre-controller
+      operationId: constancia
+      parameters:
+      - name: practicaId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VistaCierre"
+  /api/practicas/casos:
+    get:
+      tags:
+      - comunes-controller
+      operationId: casos
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VistaCaso"
+    post:
+      tags:
+      - comunes-controller
+      operationId: registrarCaso
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NuevoCaso"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VistaCaso"
+  /api/practicas/casos/{id}/resolucion:
+    post:
+      tags:
+      - comunes-controller
+      operationId: resolverCaso
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Resolucion"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VistaCaso"
+  /api/practicas/banco:
+    get:
+      tags:
+      - administracion-controller
+      operationId: banco
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CriterioBanco"
+    post:
+      tags:
+      - administracion-controller
+      operationId: agregar_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CriterioBanco"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CriterioBanco"
+  /api/practicas/ampliaciones/{practicaId}/resolucion:
+    post:
+      tags:
+      - cierre-controller
+      operationId: resolver_1
+      parameters:
+      - name: practicaId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Resolucion"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VistaAmpliacion"
+  /api/practicas/admin/usuarios:
+    get:
+      tags:
+      - administracion-controller
+      operationId: usuarios
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UsuarioSistema"
+    post:
+      tags:
+      - administracion-controller
+      operationId: crear
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NuevoUsuario"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CuentaCreada"
   /api/practicas/yo:
     get:
       tags:
@@ -310,6 +1134,18 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/Practica"
+  /api/practicas/yo/requisitos:
+    get:
+      tags:
+      - solicitud-controller
+      operationId: requisitos
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Requisitos"
   /api/practicas/yo/expediente/memorandum:
     get:
       tags:
@@ -323,6 +1159,169 @@ paths:
               schema:
                 type: string
                 format: byte
+  /api/practicas/yo/constancia:
+    get:
+      tags:
+      - cierre-controller
+      operationId: miConstancia
+      responses:
+        "200":
+          description: OK
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: byte
+  /api/practicas/yo/cierre:
+    get:
+      tags:
+      - cierre-controller
+      operationId: miCierre
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VistaCierre"
+  /api/practicas/yo/certificado:
+    get:
+      tags:
+      - desarrollo-controller
+      operationId: miCertificado
+      responses:
+        "200":
+          description: OK
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: byte
+  /api/practicas/yo/carta:
+    get:
+      tags:
+      - solicitud-controller
+      operationId: carta
+      responses:
+        "200":
+          description: OK
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: byte
+  /api/practicas/supervision:
+    get:
+      tags:
+      - desarrollo-controller
+      operationId: supervisados
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Seguimiento"
+  /api/practicas/supervision/{id}:
+    get:
+      tags:
+      - desarrollo-controller
+      operationId: supervisado
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Seguimiento"
+  /api/practicas/solicitudes:
+    get:
+      tags:
+      - solicitud-controller
+      operationId: bandeja
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VistaSolicitud"
+  /api/practicas/reportes:
+    get:
+      tags:
+      - comunes-controller
+      operationId: reporte
+      parameters:
+      - name: desde
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: hasta
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Reporte"
+  /api/practicas/notificaciones:
+    get:
+      tags:
+      - comunes-controller
+      operationId: notificaciones
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Bandeja"
+  /api/practicas/incidencias:
+    get:
+      tags:
+      - desarrollo-controller
+      operationId: incidencias
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IncidenciaVista"
+  /api/practicas/formalizacion:
+    get:
+      tags:
+      - formalizacion-controller
+      operationId: bandeja_1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VistaPlaza"
   /api/practicas/expedientes:
     get:
       tags:
@@ -408,6 +1407,59 @@ paths:
               schema:
                 type: string
                 format: byte
+  /api/practicas/expedientes/{id}/certificado:
+    get:
+      tags:
+      - cierre-controller
+      operationId: certificadoDelExpediente
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: byte
+  /api/practicas/entidad/practicantes:
+    get:
+      tags:
+      - formalizacion-controller
+      operationId: practicantes
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VistaPlaza"
+  /api/practicas/entidad/practicantes/{id}:
+    get:
+      tags:
+      - desarrollo-controller
+      operationId: practicante
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Seguimiento"
   /api/practicas/docentes:
     get:
       tags:
@@ -426,7 +1478,7 @@ paths:
     get:
       tags:
       - revision-controller
-      operationId: bandeja
+      operationId: bandeja_2
       responses:
         "200":
           description: OK
@@ -436,8 +1488,138 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/ResumenExpediente"
+  /api/practicas/cierres:
+    get:
+      tags:
+      - cierre-controller
+      operationId: porCerrar
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VistaCierre"
+  /api/practicas/ampliaciones:
+    get:
+      tags:
+      - cierre-controller
+      operationId: ampliaciones
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VistaAmpliacion"
+  /api/practicas/admin/parametros:
+    get:
+      tags:
+      - administracion-controller
+      operationId: parametros
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Parametro"
+  /api/practicas/admin/auditoria:
+    get:
+      tags:
+      - administracion-controller
+      operationId: auditoria
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AccesoDenegado"
 components:
   schemas:
+    DatosSolicitud:
+      type: object
+      properties:
+        entidadPropuesta:
+          type: string
+    Practica:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        estudianteUsuario:
+          type: string
+        estudianteNombre:
+          type: string
+        codigoEstudiante:
+          type: string
+        entidad:
+          type: string
+        fechaInicio:
+          type: string
+          format: date
+        fechaFin:
+          type: string
+          format: date
+        horas:
+          type: integer
+          format: int32
+        estado:
+          type: string
+          enum:
+          - SOLICITADA
+          - SOLICITUD_OBSERVADA
+          - CARTA_EMITIDA
+          - EN_POSTULACION
+          - FORMALIZADA
+          - EN_CURSO
+          - CONCLUIDA
+          - CON_CONSTANCIA
+          - ANULADA
+          - SIN_VALIDEZ
+    Solicitud:
+      type: object
+      properties:
+        practicaId:
+          type: integer
+          format: int64
+        ciclosAprobados:
+          type: integer
+          format: int32
+        creditos:
+          type: integer
+          format: int32
+        fechaSolicitud:
+          type: string
+          format: date-time
+        observacion:
+          type: string
+        numeroCarta:
+          type: string
+        fechaCarta:
+          type: string
+          format: date
+        alertaEnviada:
+          type: boolean
+    VistaSolicitud:
+      type: object
+      properties:
+        practica:
+          $ref: "#/components/schemas/Practica"
+        solicitud:
+          $ref: "#/components/schemas/Solicitud"
+        vencida:
+          type: boolean
     ObservacionRequest:
       type: object
       properties:
@@ -495,6 +1677,177 @@ components:
           - OBSERVADO
         textoIa:
           type: string
+    CriterioBanco:
+      type: object
+      properties:
+        codigo:
+          type: string
+        seccion:
+          type: string
+        criterio:
+          type: string
+        observacionTipo:
+          type: string
+        orden:
+          type: integer
+          format: int32
+        vigente:
+          type: boolean
+    CambioRol:
+      type: object
+      properties:
+        rol:
+          type: string
+        ruc:
+          type: string
+    Habilitacion:
+      type: object
+      properties:
+        habilitado:
+          type: boolean
+    Valor:
+      type: object
+      properties:
+        valor:
+          type: integer
+          format: int32
+    Parametro:
+      type: object
+      properties:
+        clave:
+          type: string
+        valor:
+          type: integer
+          format: int32
+        descripcion:
+          type: string
+    DatosPlaza:
+      type: object
+      properties:
+        ruc:
+          type: string
+        razonSocial:
+          type: string
+        direccion:
+          type: string
+        area:
+          type: string
+        jefeInmediato:
+          type: string
+        fechaInicio:
+          type: string
+          format: date
+        fechaFin:
+          type: string
+          format: date
+        trabajoActual:
+          type: boolean
+    Plaza:
+      type: object
+      properties:
+        practicaId:
+          type: integer
+          format: int64
+        ruc:
+          type: string
+        razonSocial:
+          type: string
+        direccion:
+          type: string
+        area:
+          type: string
+        jefeInmediato:
+          type: string
+        fechaInicio:
+          type: string
+          format: date
+        fechaFin:
+          type: string
+          format: date
+        trabajoActual:
+          type: boolean
+        fechaCompromiso:
+          type: string
+          format: date
+        entidadApta:
+          type: boolean
+        motivoRechazo:
+          type: string
+        tipoDocumento:
+          type: string
+          enum:
+          - CONVENIO
+          - CARTA_ACEPTACION
+        numeroDocumento:
+          type: string
+        fechaDocumento:
+          type: string
+          format: date
+        fechaFicha:
+          type: string
+          format: date
+        docenteSupervisor:
+          type: string
+    VistaPlaza:
+      type: object
+      properties:
+        practica:
+          $ref: "#/components/schemas/Practica"
+        plaza:
+          $ref: "#/components/schemas/Plaza"
+        supervisorNombre:
+          type: string
+    Horas:
+      type: object
+      properties:
+        fecha:
+          type: string
+          format: date
+        horas:
+          type: integer
+          format: int32
+        actividad:
+          type: string
+    Avance:
+      type: object
+      properties:
+        practica:
+          $ref: "#/components/schemas/Practica"
+        registros:
+          type: array
+          items:
+            $ref: "#/components/schemas/RegistroHoras"
+        total:
+          type: integer
+          format: int32
+        horasMinimas:
+          type: integer
+          format: int32
+        horasMaxDia:
+          type: integer
+          format: int32
+        horasMaxSemana:
+          type: integer
+          format: int32
+        certificada:
+          type: boolean
+    RegistroHoras:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        practicaId:
+          type: integer
+          format: int64
+        fecha:
+          type: string
+          format: date
+        horas:
+          type: integer
+          format: int32
+        actividad:
+          type: string
     Expediente:
       type: object
       properties:
@@ -537,6 +1890,253 @@ components:
         expedienteAnteriorId:
           type: integer
           format: int64
+    Motivo:
+      type: object
+      properties:
+        motivo:
+          type: string
+    Ampliacion:
+      type: object
+      properties:
+        practicaId:
+          type: integer
+          format: int64
+        motivo:
+          type: string
+        fechaSolicitud:
+          type: string
+          format: date
+        estado:
+          type: string
+          enum:
+          - PENDIENTE
+          - APROBADA
+          - RECHAZADA
+        resolucion:
+          type: string
+        fechaResolucion:
+          type: string
+          format: date
+    Cierre:
+      type: object
+      properties:
+        practicaId:
+          type: integer
+          format: int64
+        expedienteId:
+          type: integer
+          format: int64
+        numeroDictamen:
+          type: string
+        fechaDictamen:
+          type: string
+          format: date
+        numeroConstancia:
+          type: string
+        fechaConstancia:
+          type: string
+          format: date
+    VistaCierre:
+      type: object
+      properties:
+        practica:
+          $ref: "#/components/schemas/Practica"
+        fechaLimite:
+          type: string
+          format: date
+        ampliacion:
+          $ref: "#/components/schemas/Ampliacion"
+        presentoInforme:
+          type: boolean
+        expedienteId:
+          type: integer
+          format: int64
+        estadoExpediente:
+          type: string
+          enum:
+          - POR_ASIGNAR
+          - EN_REVISION
+          - EN_APROBACION
+          - APROBADO
+          - ENTREGADO
+        resultado:
+          type: string
+          enum:
+          - CONFORME
+          - OBSERVADO
+        cierre:
+          $ref: "#/components/schemas/Cierre"
+    NuevoMonitoreo:
+      type: object
+      properties:
+        fecha:
+          type: string
+          format: date
+        modalidad:
+          type: string
+        observacion:
+          type: string
+    Incidencia:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        practicaId:
+          type: integer
+          format: int64
+        tipo:
+          type: string
+          enum:
+          - INCIDENCIA
+          - ABANDONO
+        descripcion:
+          type: string
+        reportadoPor:
+          type: string
+        fecha:
+          type: string
+          format: date
+        estado:
+          type: string
+          enum:
+          - ABIERTA
+          - SANCIONADA
+          - ARCHIVADA
+        resolucion:
+          type: string
+    Monitoreo:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        practicaId:
+          type: integer
+          format: int64
+        fecha:
+          type: string
+          format: date
+        modalidad:
+          type: string
+        observacion:
+          type: string
+        docente:
+          type: string
+    Seguimiento:
+      type: object
+      properties:
+        avance:
+          $ref: "#/components/schemas/Avance"
+        plaza:
+          $ref: "#/components/schemas/Plaza"
+        supervisorNombre:
+          type: string
+        monitoreos:
+          type: array
+          items:
+            $ref: "#/components/schemas/Monitoreo"
+        incidencias:
+          type: array
+          items:
+            $ref: "#/components/schemas/Incidencia"
+    NuevaIncidencia:
+      type: object
+      properties:
+        tipo:
+          type: string
+          enum:
+          - INCIDENCIA
+          - ABANDONO
+        descripcion:
+          type: string
+    NuevaReunion:
+      type: object
+      properties:
+        fechaHora:
+          type: string
+          format: date-time
+        lugar:
+          type: string
+        agenda:
+          type: string
+    Reunion:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        fechaHora:
+          type: string
+          format: date-time
+        lugar:
+          type: string
+        agenda:
+          type: string
+        convocadoPor:
+          type: string
+    Bandeja:
+      type: object
+      properties:
+        sinLeer:
+          type: integer
+          format: int64
+        notificaciones:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notificacion"
+    Notificacion:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        mensaje:
+          type: string
+        fecha:
+          type: string
+          format: date-time
+        leida:
+          type: boolean
+    Resolucion:
+      type: object
+      properties:
+        sancionar:
+          type: boolean
+        resolucion:
+          type: string
+    IncidenciaVista:
+      type: object
+      properties:
+        incidencia:
+          $ref: "#/components/schemas/Incidencia"
+        practica:
+          $ref: "#/components/schemas/Practica"
+    Verificacion:
+      type: object
+      properties:
+        apta:
+          type: boolean
+        motivo:
+          type: string
+    Supervisor:
+      type: object
+      properties:
+        docenteUsuario:
+          type: string
+    Documento:
+      type: object
+      properties:
+        tipo:
+          type: string
+          enum:
+          - CONVENIO
+          - CARTA_ACEPTACION
+        numero:
+          type: string
+        fecha:
+          type: string
+          format: date
     ResumenExpediente:
       type: object
       properties:
@@ -586,38 +2186,207 @@ components:
       properties:
         docenteUsuario:
           type: string
-    Practica:
+    NuevoCertificado:
+      type: object
+      properties:
+        desempeno:
+          type: string
+    NuevoCaso:
+      type: object
+      properties:
+        practicaId:
+          type: integer
+          format: int64
+        descripcion:
+          type: string
+    CasoNoContemplado:
       type: object
       properties:
         id:
           type: integer
           format: int64
-        estudianteUsuario:
-          type: string
-        estudianteNombre:
-          type: string
-        codigoEstudiante:
-          type: string
-        entidad:
-          type: string
-        fechaInicio:
-          type: string
-          format: date
-        fechaFin:
-          type: string
-          format: date
-        horas:
+        practicaId:
           type: integer
-          format: int32
+          format: int64
+        descripcion:
+          type: string
+        registradoPor:
+          type: string
+        fecha:
+          type: string
+          format: date
         estado:
           type: string
           enum:
-          - EN_CURSO
-          - CONCLUIDA
+          - PENDIENTE
+          - RESUELTO
+        resolucion:
+          type: string
+        resueltoPor:
+          type: string
+        fechaResolucion:
+          type: string
+          format: date
+    VistaCaso:
+      type: object
+      properties:
+        caso:
+          $ref: "#/components/schemas/CasoNoContemplado"
+        estudiante:
+          type: string
+    VistaAmpliacion:
+      type: object
+      properties:
+        practica:
+          $ref: "#/components/schemas/Practica"
+        ampliacion:
+          $ref: "#/components/schemas/Ampliacion"
+        limiteOrdinario:
+          type: string
+          format: date
+    NuevoUsuario:
+      type: object
+      properties:
+        usuario:
+          type: string
+        nombre:
+          type: string
+        apellido:
+          type: string
+        correo:
+          type: string
+        rol:
+          type: string
+        ruc:
+          type: string
+    CuentaCreada:
+      type: object
+      properties:
+        usuario:
+          type: string
+        claveTemporal:
+          type: string
+    DatosAcademicos:
+      type: object
+      properties:
+        usuario:
+          type: string
+        nombre:
+          type: string
+        codigo:
+          type: string
+        ciclosAprobados:
+          type: integer
+          format: int32
+        creditos:
+          type: integer
+          format: int32
+    Requisitos:
+      type: object
+      properties:
+        datos:
+          $ref: "#/components/schemas/DatosAcademicos"
+        ciclosMinimos:
+          type: integer
+          format: int32
+        creditosMinimos:
+          type: integer
+          format: int32
+        cumple:
+          type: boolean
+    Conteo:
+      type: object
+      properties:
+        clave:
+          type: string
+        cantidad:
+          type: integer
+          format: int64
+    PorEntidad:
+      type: object
+      properties:
+        entidad:
+          type: string
+        practicantes:
+          type: integer
+          format: int64
+        horas:
+          type: integer
+          format: int64
+    Reporte:
+      type: object
+      properties:
+        desde:
+          type: string
+          format: date
+        hasta:
+          type: string
+          format: date
+        practicas:
+          type: integer
+          format: int64
+        horas:
+          type: integer
+          format: int64
+        porEstado:
+          type: array
+          items:
+            $ref: "#/components/schemas/Conteo"
+        porEntidad:
+          type: array
+          items:
+            $ref: "#/components/schemas/PorEntidad"
+        informes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Conteo"
+        solicitudes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Conteo"
+        incidencias:
+          type: array
+          items:
+            $ref: "#/components/schemas/Conteo"
     Docente:
       type: object
       properties:
         usuario:
           type: string
         nombre:
+          type: string
+    UsuarioSistema:
+      type: object
+      properties:
+        id:
+          type: string
+        usuario:
+          type: string
+        nombre:
+          type: string
+        apellido:
+          type: string
+        correo:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        habilitado:
+          type: boolean
+    AccesoDenegado:
+      type: object
+      properties:
+        fecha:
+          type: string
+          format: date-time
+        usuario:
+          type: string
+        roles:
+          type: string
+        metodo:
+          type: string
+        recurso:
+          type: string
+        motivo:
           type: string

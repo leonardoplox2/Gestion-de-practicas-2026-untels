@@ -87,6 +87,16 @@ class ComunesControllerTest {
     }
 
     @Test
+    void unEstudianteQuePideElDocumentoDeOtraPracticaEsDenegadoYQuedaRegistrado() throws Exception {
+        mvc.perform(get("/api/practicas/cierres/2/constancia").with(tokenDe("estudiante.demo", "ESTUDIANTE")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/practicas/admin/auditoria").with(tokenDe("admin.demo", "ADMIN")))
+                .andExpect(jsonPath("$[0].usuario").value("estudiante.demo"))
+                .andExpect(jsonPath("$[0].recurso").value("/api/practicas/cierres/2/constancia"))
+                .andExpect(jsonPath("$[0].roles").value("ESTUDIANTE"));
+    }
+
+    @Test
     void elAdministradorCambiaUnParametroDelReglamento() throws Exception {
         var admin = tokenDe("admin.demo", "ADMIN");
         mvc.perform(put("/api/practicas/admin/parametros/ampliacion-dias").with(admin).contentType(MediaType.APPLICATION_JSON)
