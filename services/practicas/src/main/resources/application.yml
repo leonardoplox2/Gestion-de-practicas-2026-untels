@@ -25,14 +25,14 @@ spring:
       max-file-size: 10MB
       max-request-size: 25MB
 
-# Parámetros del reglamento (CU-37). RCO 001-2020-UNTELS, Art. 29: 30 días calendario (S6).
+# Los parámetros del reglamento (CU-37) viven en la tabla parametro (migración V11).
 sgpp:
   documentos-url: ${DOCUMENTOS_URL:http://localhost:8082}
   # Va en el memorándum (CU-13). Supuesto: la Comisión tiene un solo Presidente vigente.
   comision:
     presidente: ${PRESIDENTE_COMISION:Pedro Presidente}
-  reglamento:
-    plazo-informe-dias: 30
+  escuela:
+    director: ${DIRECTOR_ESCUELA:Elena Directora}
   # Preevaluación con IA (ADR 0002). Sin clave se usa el evaluador simulado.
   ia:
     gemini-api-key: ${GEMINI_API_KEY:}

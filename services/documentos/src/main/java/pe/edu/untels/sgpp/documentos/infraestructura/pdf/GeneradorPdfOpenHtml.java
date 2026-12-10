@@ -12,10 +12,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
+import pe.edu.untels.sgpp.documentos.dominio.Formato;
 import pe.edu.untels.sgpp.documentos.dominio.GeneradorPdf;
 import pe.edu.untels.sgpp.documentos.dominio.Memorandum;
 
-/** Rellena la plantilla XHTML del memorándum y la convierte en PDF con OpenHTMLtoPDF. */
+/** Rellena las plantillas XHTML (memorándum y formatos) y las convierte en PDF con OpenHTMLtoPDF. */
 @Component
 class GeneradorPdfOpenHtml implements GeneradorPdf {
 
@@ -23,6 +24,7 @@ class GeneradorPdfOpenHtml implements GeneradorPdf {
             DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale.forLanguageTag("es-PE"));
 
     private final String plantilla = leer("plantillas/memorandum.html");
+    private final String plantillaFormato = leer("plantillas/formato.html");
     private final String logo = "data:image/png;base64,"
             + Base64.getEncoder().encodeToString(leerBytes("plantillas/escudo-untels.png"));
 
@@ -45,11 +47,35 @@ class GeneradorPdfOpenHtml implements GeneradorPdf {
                 Map.entry("marca_borrador", m.borrador() ? "<span class=\"borrador\">VISTA PREVIA · BORRADOR</span>" : ""),
                 Map.entry("logo", logo),
                 Map.entry("filas", filas));
+        return aPdf(rellenar(plantilla, valores));
+    }
+
+    @Override
+    public byte[] formato(Formato f) {
+        String parrafos = f.parrafos().stream().map(p -> "<p>" + x(p) + "</p>").collect(Collectors.joining("\n"));
+        String datos = f.datos().isEmpty() ? "" : f.datos().stream()
+                .map(d -> "<tr><td class=\"etiqueta\">" + x(d.etiqueta()) + "</td><td>" + x(d.valor()) + "</td></tr>")
+                .collect(Collectors.joining("\n", "<table class=\"datos\">", "</table>"));
+        Map<String, String> valores = Map.of(
+                "codigo", x(f.codigo()),
+                "titulo", x(f.titulo()),
+                "numero", f.numero() == null ? "" : "N.° " + x(f.numero()),
+                "fecha", FECHA.format(f.fecha()),
+                "destinatario", f.destinatario() == null ? "" : "<div class=\"destinatario\">" + x(f.destinatario()) + "</div>",
+                "parrafos", parrafos,
+                "datos", datos,
+                "firmante", x(f.firmante()),
+                "cargo", x(f.cargo()),
+                "logo", logo);
+        return aPdf(rellenar(plantillaFormato, valores));
+    }
+
+    private static String rellenar(String plantilla, Map<String, String> valores) {
         String html = plantilla;
         for (var valor : valores.entrySet()) {
             html = html.replace("{{" + valor.getKey() + "}}", valor.getValue());
         }
-        return aPdf(html);
+        return html;
     }
 
     private static byte[] aPdf(String html) {
@@ -57,7 +83,7 @@ class GeneradorPdfOpenHtml implements GeneradorPdf {
             new PdfRendererBuilder().useFastMode().withHtmlContent(html, null).toStream(salida).run();
             return salida.toByteArray();
         } catch (IOException e) {
-            throw new UncheckedIOException("No se pudo generar el PDF del memorándum", e);
+            throw new UncheckedIOException("No se pudo generar el PDF", e);
         }
     }
 

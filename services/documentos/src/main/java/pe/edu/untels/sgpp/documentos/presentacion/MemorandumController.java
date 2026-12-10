@@ -1,9 +1,6 @@
 package pe.edu.untels.sgpp.documentos.presentacion;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ProblemDetail;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -25,10 +22,5 @@ public class MemorandumController {
     @PostMapping(value = "/memorandums", produces = MediaType.APPLICATION_PDF_VALUE)
     public byte[] memorandum(@RequestBody Memorandum memorandum) {
         return generar.pdf(memorandum);
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    ProblemDetail datosInvalidos(IllegalArgumentException e) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 }

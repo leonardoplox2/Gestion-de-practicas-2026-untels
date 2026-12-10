@@ -18,16 +18,16 @@ public class PresentarInforme {
 
     private final PracticaRepositorio practicas;
     private final ExpedienteRepositorio expedientes;
-    private final ParametrosReglamento parametros;
+    private final Reglamento reglamento;
     private final Clock reloj;
     private final ApplicationEventPublisher eventos;
 
     public PresentarInforme(PracticaRepositorio practicas, ExpedienteRepositorio expedientes,
-            ParametrosReglamento parametros, Clock reloj, ApplicationEventPublisher eventos) {
+            Reglamento reglamento, Clock reloj, ApplicationEventPublisher eventos) {
         this.eventos = eventos;
         this.practicas = practicas;
         this.expedientes = expedientes;
-        this.parametros = parametros;
+        this.reglamento = reglamento;
         this.reloj = reloj;
     }
 
@@ -39,7 +39,7 @@ public class PresentarInforme {
         // Primera vez: va al Presidente. Corrección de un informe observado: vuelve al mismo docente y a la IA.
         Expediente expediente = expedientes.buscarUltimoPorPractica(practica.id())
                 .map(anterior -> anterior.corregir(hoy))
-                .orElseGet(() -> Expediente.presentar(practica, hoy, parametros.plazoInformeDias()));
+                .orElseGet(() -> Expediente.presentar(practica, hoy, reglamento.vigentes().plazoInformeDias()));
         Expediente guardado = expedientes.guardar(expediente, informe, declaracionJurada);
         if (guardado.expedienteAnteriorId() != null) {
             eventos.publishEvent(new RevisorAsignado(guardado.id()));

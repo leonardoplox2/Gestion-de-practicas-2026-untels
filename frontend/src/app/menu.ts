@@ -15,10 +15,12 @@ const ICONOS = {
   aprobar: 'M5 13l4 4L19 7',
   entregar: 'M3 7l9 6 9-6M3 7v10h18V7M3 7h18',
   parametros: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3',
+  carta: 'M4 5h16v14H4zM4 5l8 7 8-7',
 };
 
 const MENU_POR_ROL: Record<string, OpcionMenu[]> = {
   ESTUDIANTE: [
+    { etiqueta: 'Carta de presentación', descripcion: 'Solicita tu carta F-01 y descárgala', ruta: '/solicitud', icono: ICONOS.carta },
     { etiqueta: 'Mi práctica', descripcion: 'Datos de tu práctica y estado del informe', ruta: '/mi-practica', icono: ICONOS.practica },
     { etiqueta: 'Presentar informe final', descripcion: 'Sube tu informe F-06 y la declaración jurada', ruta: '/informe', icono: ICONOS.informe },
   ],
@@ -32,6 +34,9 @@ const MENU_POR_ROL: Record<string, OpcionMenu[]> = {
   SECRETARIA: [
     { etiqueta: 'Memorándums por entregar', descripcion: 'Entrega al estudiante los memorándums aprobados', ruta: '/secretaria/entregas', icono: ICONOS.entregar },
   ],
+  DIRECTOR: [
+    { etiqueta: 'Solicitudes de carta', descripcion: 'Aprueba u observa las solicitudes y emite la carta F-01', ruta: '/director/solicitudes', icono: ICONOS.carta },
+  ],
   ADMIN: [
     { etiqueta: 'Parámetros del reglamento', descripcion: 'Plazos, umbrales y banco de observaciones', ruta: '/admin/parametros', icono: ICONOS.parametros },
   ],
@@ -43,6 +48,10 @@ const NOMBRE_ROL: Record<string, string> = {
   DOCENTE: 'Docente revisor',
   SECRETARIA: 'Secretaría',
   ADMIN: 'Administrador',
+  DIRECTOR: 'Director de Escuela',
+  COMISION: 'Comisión de Prácticas',
+  ENTIDAD: 'Entidad receptora',
+  COORDINADOR: 'Coordinador académico',
 };
 
 export function opcionesDeMenu(roles: readonly string[]): OpcionMenu[] {

@@ -18,6 +18,18 @@
       },
       {
         "name": "ADMIN"
+      },
+      {
+        "name": "DIRECTOR"
+      },
+      {
+        "name": "COMISION"
+      },
+      {
+        "name": "ENTIDAD"
+      },
+      {
+        "name": "COORDINADOR"
       }
     ]
   },
@@ -202,6 +214,114 @@
       ],
       "realmRoles": [
         "DOCENTE"
+      ]
+    },
+    {
+      "username": "director.demo",
+      "enabled": true,
+      "email": "director.demo@sgpp.test",
+      "emailVerified": true,
+      "firstName": "Elena",
+      "lastName": "Directora",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "DIRECTOR"
+      ]
+    },
+    {
+      "username": "comision.demo",
+      "enabled": true,
+      "email": "comision.demo@sgpp.test",
+      "emailVerified": true,
+      "firstName": "Carmen",
+      "lastName": "Comisión",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "COMISION"
+      ]
+    },
+    {
+      "username": "entidad.demo",
+      "enabled": true,
+      "email": "entidad.demo@sgpp.test",
+      "emailVerified": true,
+      "firstName": "Roberto",
+      "lastName": "Empresa",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ENTIDAD"
+      ]
+    },
+    {
+      "username": "coordinador.demo",
+      "enabled": true,
+      "email": "coordinador.demo@sgpp.test",
+      "emailVerified": true,
+      "firstName": "Victor",
+      "lastName": "Coordinador",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "COORDINADOR"
+      ]
+    },
+    {
+      "username": "estudiante5.demo",
+      "enabled": true,
+      "email": "estudiante5.demo@sgpp.test",
+      "emailVerified": true,
+      "firstName": "Fiorella",
+      "lastName": "Torres",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ESTUDIANTE"
+      ]
+    },
+    {
+      "username": "estudiante6.demo",
+      "enabled": true,
+      "email": "estudiante6.demo@sgpp.test",
+      "emailVerified": true,
+      "firstName": "Gabriel",
+      "lastName": "Soto",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ESTUDIANTE"
       ]
     }
   ],

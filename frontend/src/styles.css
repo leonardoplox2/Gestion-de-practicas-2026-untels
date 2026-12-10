@@ -40,6 +40,19 @@ body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, san
 .estado { display: inline-block; padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; }
 .estado-exito { background: #e2f3e8; color: var(--exito); }
 .estado-pendiente { background: #fdf3d8; color: #8a6510; }
+.estado-error { background: #fdecea; color: #9a2a1d; }
+
+/* Mensajes y formularios compartidos por las pantallas de los módulos. */
+.confirmacion { background: #e2f3e8; color: var(--exito); padding: 0.75rem 1rem; border-radius: 8px; }
+.alerta { color: #9a2a1d; background: #fdecea; padding: 0.75rem 1rem; border-radius: 8px; }
+.formulario { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: end; }
+.formulario label { display: flex; flex-direction: column; gap: 0.35rem; font-weight: 600; color: var(--azul-oscuro); font-size: 0.9rem; }
+.formulario .ancho { grid-column: 1 / -1; }
+input, select, textarea { font: inherit; font-weight: 400; color: var(--texto); padding: 0.5rem 0.65rem; border: 1px solid var(--borde); border-radius: 8px; background: #fff; }
+textarea { min-height: 4.5rem; resize: vertical; }
+.acciones { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+.seccion { margin-top: 1.5rem; }
+.tabla small { color: var(--texto-suave); }
 
 .boton {
   display: inline-flex; align-items: center; gap: 0.5rem;
@@ -49,6 +62,11 @@ body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, san
   font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
 }
 .boton:hover { background: var(--azul-oscuro); }
+.boton-secundario { background: #fff; color: var(--azul); border: 1px solid var(--azul); }
+.boton-secundario:hover { background: #eef5fb; color: var(--azul-oscuro); }
+.boton-peligro { background: #b3261e; }
+.boton-peligro:hover { background: #8c1d17; }
+.boton-chico { padding: 0.35rem 0.7rem; font-size: 0.85rem; }
 
 .vacio { color: var(--texto-suave); }
 .aviso {

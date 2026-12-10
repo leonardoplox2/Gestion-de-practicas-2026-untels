@@ -31,7 +31,7 @@ class ClienteDocumentos implements GeneradorMemorandum {
                 .body(byte[].class);
     }
 
-    private static String tokenActual() {
+    static String tokenActual() {
         if (SecurityContextHolder.getContext().getAuthentication() instanceof JwtAuthenticationToken token) {
             return token.getToken().getTokenValue();
         }

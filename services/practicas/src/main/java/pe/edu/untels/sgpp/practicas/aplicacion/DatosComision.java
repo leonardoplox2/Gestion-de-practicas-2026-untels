@@ -1,5 +1,5 @@
 package pe.edu.untels.sgpp.practicas.aplicacion;
 
-/** Datos de la Comisión de Prácticas que van en el memorándum; se cargan de la configuración. */
-public record DatosComision(String presidente) {
+/** Autoridades que firman los documentos (supuesto: una persona vigente por cargo). */
+public record DatosComision(String presidente, String director) {
 }
