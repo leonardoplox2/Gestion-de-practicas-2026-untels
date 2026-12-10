@@ -43,6 +43,30 @@ public record Practica(
         return conEstado(EstadoPractica.CARTA_EMITIDA);
     }
 
+    /** CU-08 / CU-10: con la plaza registrada la práctica pasa a postulación. */
+    public Practica registrarPlaza(String nuevaEntidad, LocalDate inicio, LocalDate fin) {
+        exigir(EstadoPractica.CARTA_EMITIDA);
+        return conPlaza(nuevaEntidad, inicio, fin).conEstado(EstadoPractica.EN_POSTULACION);
+    }
+
+    /** CU-11: la Comisión rechaza la entidad y el estudiante debe buscar otra. */
+    public Practica rechazarEntidad() {
+        exigir(EstadoPractica.EN_POSTULACION);
+        return conEstado(EstadoPractica.CARTA_EMITIDA);
+    }
+
+    /** CU-12: convenio o carta de aceptación registrados. */
+    public Practica formalizar() {
+        exigir(EstadoPractica.EN_POSTULACION);
+        return conEstado(EstadoPractica.FORMALIZADA);
+    }
+
+    /** CU-15: con docente supervisor asignado empieza la práctica. */
+    public Practica iniciar() {
+        exigir(EstadoPractica.FORMALIZADA);
+        return conEstado(EstadoPractica.EN_CURSO);
+    }
+
     public Practica conEstado(EstadoPractica nuevo) {
         return new Practica(id, estudianteUsuario, estudianteNombre, codigoEstudiante, entidad,
                 fechaInicio, fechaFin, horas, nuevo);

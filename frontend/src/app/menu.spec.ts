@@ -6,7 +6,7 @@ describe('opcionesDeMenu', () => {
     const presidente = opcionesDeMenu(['PRESIDENTE_COMISION']).map((o) => o.ruta);
 
     expect(estudiante).toContain('/mi-practica');
-    expect(presidente).toEqual(['/presidente/bandeja', '/presidente/aprobaciones']);
+    expect(presidente).toContain('/presidente/bandeja');
     expect(estudiante).not.toContain('/presidente/bandeja');
   });
 

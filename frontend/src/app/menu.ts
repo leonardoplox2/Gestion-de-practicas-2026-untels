@@ -16,15 +16,19 @@ const ICONOS = {
   entregar: 'M3 7l9 6 9-6M3 7v10h18V7M3 7h18',
   parametros: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3',
   carta: 'M4 5h16v14H4zM4 5l8 7 8-7',
+  plaza: 'M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6',
+  formalizar: 'M9 11l3 3 8-8M20 12v7H4V5h11',
 };
 
 const MENU_POR_ROL: Record<string, OpcionMenu[]> = {
   ESTUDIANTE: [
     { etiqueta: 'Carta de presentación', descripcion: 'Solicita tu carta F-01 y descárgala', ruta: '/solicitud', icono: ICONOS.carta },
+    { etiqueta: 'Mi plaza', descripcion: 'Registra la entidad, firma tu compromiso F-03 o valida tu trabajo (Art. 28)', ruta: '/plaza', icono: ICONOS.plaza },
     { etiqueta: 'Mi práctica', descripcion: 'Datos de tu práctica y estado del informe', ruta: '/mi-practica', icono: ICONOS.practica },
     { etiqueta: 'Presentar informe final', descripcion: 'Sube tu informe F-06 y la declaración jurada', ruta: '/informe', icono: ICONOS.informe },
   ],
   PRESIDENTE_COMISION: [
+    { etiqueta: 'Formalización', descripcion: 'Verifica entidades, convenios, fichas y supervisores', ruta: '/comision/formalizacion', icono: ICONOS.formalizar },
     { etiqueta: 'Expedientes por asignar', descripcion: 'Asigna un docente revisor a cada informe', ruta: '/presidente/bandeja', icono: ICONOS.bandeja },
     { etiqueta: 'Memorándums por aprobar', descripcion: 'Aprueba o devuelve al docente el memorándum', ruta: '/presidente/aprobaciones', icono: ICONOS.aprobar },
   ],
@@ -36,6 +40,13 @@ const MENU_POR_ROL: Record<string, OpcionMenu[]> = {
   ],
   DIRECTOR: [
     { etiqueta: 'Solicitudes de carta', descripcion: 'Aprueba u observa las solicitudes y emite la carta F-01', ruta: '/director/solicitudes', icono: ICONOS.carta },
+    { etiqueta: 'Formalización', descripcion: 'Prácticas en formalización y asignación de supervisor', ruta: '/comision/formalizacion', icono: ICONOS.formalizar },
+  ],
+  COMISION: [
+    { etiqueta: 'Formalización', descripcion: 'Verifica entidades, convenios, fichas y supervisores', ruta: '/comision/formalizacion', icono: ICONOS.formalizar },
+  ],
+  ENTIDAD: [
+    { etiqueta: 'Mis practicantes', descripcion: 'Registra cartas de aceptación de tus practicantes', ruta: '/entidad/practicantes', icono: ICONOS.plaza },
   ],
   ADMIN: [
     { etiqueta: 'Parámetros del reglamento', descripcion: 'Plazos, umbrales y banco de observaciones', ruta: '/admin/parametros', icono: ICONOS.parametros },
