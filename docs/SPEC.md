@@ -65,6 +65,8 @@ Cada módulo tendrá su propia mini-spec (`docs/spec/SPEC-<id>.md`) al iniciar s
 | `reportes` | Consulta de expediente, reportes y auditoría | CU-33, CU-35 | estudiantes, entidades-convenios, practicas |
 | `frontend` | Aplicación Angular por rol | Todas las pantallas | gateway |
 
+> **Actualización (10-dic-2026):** `estudiantes`, `entidades-convenios`, `notificaciones` y `reportes` se implementaron como módulos dentro de `practicas`, no como servicios aparte (ver [ADR 0004](adr/0004-modulos-dentro-de-practicas.md)).
+
 **Orden de construcción:** plataforma → documentos → estudiantes → entidades-convenios → practicas → notificaciones → reportes. El frontend crece junto con cada módulo (cada módulo se entrega con sus pantallas), no al final.
 
 ## Stack

@@ -1,14 +1,12 @@
 # Microservicios
 
-Cada servicio es una aplicación Spring Boot con su propia base PostgreSQL y cuatro capas: `presentacion` (controladores REST), `aplicacion` (casos de uso), `dominio` (entidades y reglas), `infraestructura` (JPA, archivos, integraciones).
+Cada servicio es una aplicación Spring Boot con cuatro capas: `presentacion` (controladores REST), `aplicacion` (casos de uso), `dominio` (entidades y reglas, sin Spring ni JPA) e `infraestructura` (persistencia, integraciones).
 
-| Servicio | Responsabilidad | Casos de uso |
-|---|---|---|
-| `estudiantes` | Datos del estudiante, ciclo y créditos, solicitud de carta | CU-01 a CU-07 |
-| `entidades-convenios` | Entidades receptoras, verificación Art. 20, convenios y cartas de aceptación | CU-08, CU-11, CU-12 |
-| `practicas` | Ciclo de vida de la práctica: ficha, supervisor, horas, monitoreo, incidencias, informe, evaluación, constancia, plazos | CU-09, CU-10, CU-14 a CU-31 |
-| `documentos` | Generación de PDF desde los formatos F-01 a F-06 y almacenamiento de archivos | CU-13, CU-24 |
-| `notificaciones` | Correos y avisos de cambio de estado y plazos | CU-34 |
-| `reportes` | Reportes, consultas agregadas y auditoría | CU-35 |
+| Servicio | Puerto | Responsabilidad | Casos de uso |
+|---|---|---|---|
+| `practicas` | 8081 | Ciclo de vida completo de la práctica, organizado en módulos: solicitud y carta, formalización, desarrollo y supervisión, informe final con IA, cierre y servicios comunes. Base propia `sgpp_practicas` | CU-01 a CU-31, CU-33 a CU-35, CU-37 a CU-44 |
+| `documentos` | 8082 (solo red interna) | Genera todos los PDF (formatos F-01, F-03, F-04, F-05, memorándum, dictamen y constancia) | CU-13 y los PDF del resto |
 
-La identidad (CU-32, CU-36) la resuelve Keycloak; la configuración de plazos (CU-37) vive en `practicas`. La asignación exacta se revisará en el Paso 3 (contratos de API).
+Además, `gateway/` (Spring Cloud Gateway, 8080) es la entrada única, y Keycloak resuelve la identidad (CU-32) y las cuentas (CU-36, con su API de administración).
+
+El diseño inicial (`docs/SPEC.md`) proponía también `estudiantes`, `entidades-convenios`, `notificaciones` y `reportes` como servicios aparte. Esos casos de uso comparten el mismo agregado (la práctica y su estado), así que se implementaron como módulos de `practicas`. La razón y cuándo convendría extraerlos está en el [ADR 0004](../docs/adr/0004-modulos-dentro-de-practicas.md).
