@@ -121,6 +121,6 @@
     });
     if (!quieto) requestAnimationFrame(dibujar);
   }
-  window.addEventListener('resize', medir);
+  window.addEventListener('resize', function () { medir(); if (quieto) dibujar(); });
   medir(); dibujar();
 })();

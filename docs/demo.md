@@ -1,6 +1,6 @@
 # Guion de la demo · SGPP UNTELS (v1.0-mvp)
 
-Demostración del flujo **propuesto** de revisión del informe final con IA (CU-23, CU-39 a CU-44, CU-33): el estudiante presenta el informe, el Presidente de la Comisión asigna un docente, la IA genera el borrador de observaciones, el docente lo revisa, el Presidente aprueba y Secretaría entrega el memorándum al estudiante.
+Demostración del flujo **propuesto** de revisión del informe final con IA (CU-23, CU-39 a CU-43, CU-26, CU-27, CU-13 y CU-33): el estudiante presenta el informe, el Presidente de la Comisión asigna un docente, la IA genera el borrador de observaciones, el docente lo revisa, el Presidente aprueba y Secretaría entrega el memorándum al estudiante.
 
 > Principio: la IA acelera la revisión, pero no la reemplaza. Cada observación de la IA queda "pendiente" hasta que el docente la confirma, la modifica o la elimina, y el Presidente da la última palabra.
 
@@ -13,7 +13,7 @@ Demostración del flujo **propuesto** de revisión del informe final con IA (CU-
    docker compose -f infra/docker-compose.yml up -d --build
    ```
 3. Opcional: pon `GEMINI_API_KEY` en `.env` para usar Gemini. Sin clave, el evaluador simulado marca siempre dos secciones como observadas, así que la demo funciona igual.
-4. Abre http://localhost:4200 en una ventana de incógnito por cada rol, o cierra sesión entre pasos.
+4. Abre http://localhost:4200. Para cambiar de rol, cierra sesión entre pasos o usa un navegador distinto por rol (las ventanas de incógnito comparten la sesión de Keycloak).
 
 ## Usuarios (clave `demo`)
 
@@ -41,7 +41,7 @@ Informes de ejemplo (ficticios) en [`docs/demo/ejemplos/`](demo/ejemplos/): `inf
 | 8 | Docente | Ver el aviso de devolución → corregir → reenviar | |
 | 9 | Presidente | *Aprobar* | Paso 7. |
 | 10 | Secretaría | *Memorándums por entregar* → *Marcar como entregado* | Nuevo actor del flujo propuesto. |
-| 11 | Estudiante | *Mi práctica* → *Descargar memorándum (PDF)* → *Presentar informe corregido* | Si salió observado, el estudiante corrige y el expediente nuevo vuelve al mismo docente y a la IA (CU-44). |
+| 11 | Estudiante | *Mi práctica* → *Descargar memorándum (PDF)* → *Presentar informe corregido* | Si salió observado, el estudiante corrige y el expediente nuevo vuelve al mismo docente y a la IA (CU-27). |
 
 Cierre: comparar con el flujo actual (el docente revisa todo a mano) usando [`docs/procesos/proceso-actual-propuesto.html`](procesos/proceso-actual-propuesto.html).
 

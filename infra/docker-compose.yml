@@ -48,6 +48,9 @@ services:
         required: false
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/sgpp_practicas
+      # Las mismas credenciales que recibe postgres (pisan las de ../.env para que nunca difieran).
+      POSTGRES_USER: ${POSTGRES_USER:-sgpp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sgpp}
       DOCUMENTOS_URL: http://documentos:8082
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: &jwks http://keycloak:8180/realms/sgpp/protocol/openid-connect/certs
     ports:

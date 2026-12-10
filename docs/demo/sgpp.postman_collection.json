@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "SGPP UNTELS · Flujo del informe final con IA",
-    "description": "Flujo completo del MVP (CU-23, CU-39 a CU-44, CU-33) a través del gateway. Ejecuta las carpetas en orden.\n\nRequisitos: el sistema levantado con Docker Compose (ver README) y una base limpia (`docker compose -f infra/docker-compose.yml down -v` y `up -d`), porque cada estudiante solo puede tener un expediente activo.\n\nEn el paso 1.2 elige los PDF de `docs/demo/ejemplos/` (Postman pide seleccionar el archivo). Con Newman se usan las rutas relativas desde la raíz del repo.",
+    "description": "Flujo completo del MVP (CU-23, CU-39 a CU-43, CU-26, CU-27, CU-13 y CU-33) a través del gateway. Ejecuta las carpetas en orden.\n\nRequisitos: el sistema levantado con Docker Compose (ver README) y una base limpia (`docker compose -f infra/docker-compose.yml down -v` y `up -d`), porque cada estudiante solo puede tener un expediente activo.\n\nEn el paso 1.2 elige los PDF de `docs/demo/ejemplos/` (Postman pide seleccionar el archivo). Con Newman se usan las rutas relativas desde la raíz del repo.\n\nCon Gemini la revisión tarda más: el paso del borrador consulta de nuevo cada 3 s, hasta 20 veces.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -36,6 +36,10 @@
     {
       "key": "observacionId",
       "value": ""
+    },
+    {
+      "key": "reintentos",
+      "value": "0"
     }
   ],
   "item": [
@@ -340,9 +344,7 @@
               "script": {
                 "exec": [
                   "pm.test('responde 200', () => pm.response.to.have.status(200));",
-                  "pm.test('queda EN_REVISION', () => pm.expect(pm.response.json().estado).to.eql('EN_REVISION'));",
-                  "// La IA genera el borrador en segundo plano: espera unos segundos antes del siguiente paso.",
-                  "setTimeout(() => {}, 5000);"
+                  "pm.test('queda EN_REVISION', () => pm.expect(pm.response.json().estado).to.eql('EN_REVISION'));"
                 ]
               }
             }
@@ -485,10 +487,19 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "// La IA trabaja en segundo plano: si el borrador aún está vacío, vuelve a consultar en 3 s (máx. 20 veces).",
                   "const obs = pm.response.json();",
-                  "pm.test('la IA generó observaciones', () => pm.expect(obs.length).to.be.above(0));",
-                  "pm.collectionVariables.set('observacionId', obs[0].id);"
+                  "const intento = Number(pm.collectionVariables.get('reintentos') || 0);",
+                  "if (obs.length === 0 && intento < 20) {",
+                  "  pm.collectionVariables.set('reintentos', intento + 1);",
+                  "  postman.setNextRequest(pm.info.requestName);",
+                  "  setTimeout(() => {}, 3000);",
+                  "} else {",
+                  "  pm.collectionVariables.set('reintentos', 0);",
+                  "  pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('la IA generó observaciones', () => pm.expect(obs.length).to.be.above(0));",
+                  "  if (obs.length) pm.collectionVariables.set('observacionId', obs[0].id);",
+                  "}"
                 ]
               }
             }
@@ -606,7 +617,7 @@
           ]
         },
         {
-          "name": "Vista previa del memorándum en PDF (CU-44)",
+          "name": "Vista previa del memorándum en PDF (CU-43, CU-13)",
           "request": {
             "method": "GET",
             "url": "{{gateway}}/api/practicas/expedientes/{{expedienteId}}/memorandum",

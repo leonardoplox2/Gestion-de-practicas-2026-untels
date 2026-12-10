@@ -53,7 +53,8 @@ export class Constelaciones {
         }
         if (!quieto) cuadro = requestAnimationFrame(dibujar);
       };
-      const observador = new ResizeObserver(medir);
+      // Al cambiar el tamaño el canvas se borra: si no hay animación, se dibuja una vez más.
+      const observador = new ResizeObserver(() => { medir(); if (quieto) dibujar(); });
       observador.observe(c);
       medir(); dibujar();
       destruir.onDestroy(() => { cancelAnimationFrame(cuadro); observador.disconnect(); });
