@@ -23,6 +23,10 @@ Demostración del flujo **propuesto** de revisión del informe final con IA (CU-
 | `presidente.demo` | Presidente de la Comisión | Asigna el docente revisor; aprueba o devuelve el memorándum |
 | `docente.demo` | Docente revisor | Revisa el borrador de la IA y envía el memorándum |
 | `secretaria.demo` | Secretaría | Entrega el memorándum aprobado al estudiante |
+| `estudiante2.demo` | Estudiante (Bruno Quispe) | Escenario B: informe completo |
+| `estudiante3.demo` | Estudiante (Carla Mendoza) | Escenario C: fuera de plazo, horas que no cuadran |
+| `estudiante4.demo` | Estudiante (Diego Ramos) | Escenario D: práctica en curso |
+| `docente2.demo` | Docente revisor (Marco Revisor) | Revisa los escenarios B y C |
 | `admin.demo` | Administrador | Ve el acceso a *Parámetros del reglamento* (pantalla pendiente, trabajo futuro) |
 
 Informes de ejemplo (ficticios) en [`docs/demo/ejemplos/`](demo/ejemplos/): `informe-conforme.pdf` (cumple el F-06), `informe-observado.pdf` (le faltan secciones, evidencias y anexos) y `declaracion-jurada.pdf`.
@@ -44,6 +48,19 @@ Informes de ejemplo (ficticios) en [`docs/demo/ejemplos/`](demo/ejemplos/): `inf
 | 11 | Estudiante | *Mi práctica* → *Descargar memorándum (PDF)* → *Presentar informe corregido* | Si salió observado, el estudiante corrige y el expediente nuevo vuelve al mismo docente y a la IA (CU-27). |
 
 Cierre: comparar con el flujo actual (el docente revisa todo a mano) usando [`docs/procesos/proceso-actual-propuesto.html`](procesos/proceso-actual-propuesto.html).
+
+## Escenarios adicionales
+
+Datos ficticios listos en la base limpia (migración V10) y PDF en [`docs/demo/ejemplos/`](demo/ejemplos/). Sirven para mostrar que el sistema no sigue un solo camino feliz.
+
+| Escenario | Estudiante | Qué subir | Qué muestra | Qué decir |
+|---|---|---|---|---|
+| **B. Informe completo** | `estudiante2.demo` | `informe-bruno-completo.pdf` + `declaracion-jurada-bruno.pdf` | Asignado a `docente2.demo`, la IA marca casi todo conforme; el docente confirma y el resultado sale CONFORME. | "La IA distingue un informe completo de uno incompleto; no observa por observar." |
+| **C. Fuera de plazo y horas que no cuadran** | `estudiante3.demo` | `informe-carla-horas-no-cuadran.pdf` + `declaracion-jurada-carla-sin-firma.pdf` | El Presidente ve la etiqueta *Fuera de plazo* (terminó el 30/09, más de 30 días, Art. 29). La IA observa que las actividades suman 220 h y no 300, que faltan conclusiones y anexos, y que la declaración jurada no está firmada. | "El plazo del reglamento es un parámetro configurable, no un número fijo en el código. Y la IA cruza datos dentro del informe." |
+| **D. Práctica en curso** | `estudiante4.demo` | Cualquier PDF | El sistema rechaza el informe: *Solo se presenta el informe final de una práctica concluida*. | "Las reglas del reglamento se validan en el dominio, no solo en la pantalla." |
+| **E. Dos docentes** | `presidente.demo` | — | Al asignar, el Presidente elige entre Diana Docente y Marco Revisor; cada docente solo ve sus expedientes (otro docente recibe 403). | "Cada rol ve solo lo suyo; la seguridad está en el servidor." |
+
+Orden sugerido si hay poco tiempo: guion principal (escenario A, Ana) → D (10 segundos) → C (lo más llamativo de la IA) → B.
 
 ## Demo por API (Postman)
 
