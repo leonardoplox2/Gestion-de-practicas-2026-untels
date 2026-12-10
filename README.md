@@ -36,7 +36,7 @@ docs/
   requisitos/     flujo del proceso, casos de uso, reglas del reglamento
   adr/            decisiones de arquitectura
   arquitectura/   diagramas
-services/         un microservicio por carpeta (ver services/README.md)
+services/         microservicios practicas y documentos (ver services/README.md)
 gateway/          API Gateway
 frontend/         aplicación Angular
 infra/            Docker Compose, Keycloak, bases de datos
