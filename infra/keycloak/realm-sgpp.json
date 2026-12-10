@@ -51,6 +51,23 @@
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "http://localhost:4200/*"
       }
+    },
+    {
+      "clientId": "sgpp-backend",
+      "name": "SGPP backend (administración de cuentas, CU-36)",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${SGPP_BACKEND_SECRET:sgpp-backend-dev}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect",
+      "defaultClientScopes": [
+        "basic",
+        "roles",
+        "kc-admin-api"
+      ]
     }
   ],
   "users": [
@@ -341,6 +358,19 @@
       "realmRoles": [
         "ESTUDIANTE"
       ]
+    },
+    {
+      "username": "service-account-sgpp-backend",
+      "enabled": true,
+      "serviceAccountClientId": "sgpp-backend",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-users",
+          "query-users",
+          "view-realm"
+        ]
+      }
     }
   ],
   "loginTheme": "sgpp",

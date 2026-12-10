@@ -24,7 +24,14 @@ const ICONOS = {
   alerta: 'M12 3l10 18H2zM12 10v5M12 18v.01',
   sello: 'M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8l5.5-.8z',
   plazo: 'M12 7v5l3 2M4 4l3 3M20 4l-3 3M12 3a9 9 0 100 18 9 9 0 000-18z',
+  reporte: 'M4 20h16M7 16V10M12 16V5M17 16v-4',
+  usuarios: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M16 3.5a4 4 0 010 7.5M22 21v-1a6 6 0 00-4-5.6',
+  banco: 'M4 4h12a4 4 0 014 4v12H8a4 4 0 01-4-4zM8 9h8M8 13h6',
+  caso: 'M9 9a3 3 0 115 2c-1 .7-2 1.3-2 3M12 17v.01M12 3a9 9 0 100 18 9 9 0 000-18z',
 };
+
+const REPORTES: OpcionMenu = { etiqueta: 'Reportes', descripcion: 'Prácticas, horas, informes e incidencias por periodo', ruta: '/reportes', icono: ICONOS.reporte };
+const CASOS: OpcionMenu = { etiqueta: 'Casos no contemplados', descripcion: 'Registra y resuelve lo que el reglamento no prevé', ruta: '/casos', icono: ICONOS.caso };
 
 const MENU_POR_ROL: Record<string, OpcionMenu[]> = {
   ESTUDIANTE: [
@@ -40,6 +47,8 @@ const MENU_POR_ROL: Record<string, OpcionMenu[]> = {
     { etiqueta: 'Expedientes por asignar', descripcion: 'Asigna un docente revisor a cada informe', ruta: '/presidente/bandeja', icono: ICONOS.bandeja },
     { etiqueta: 'Memorándums por aprobar', descripcion: 'Aprueba o devuelve al docente el memorándum', ruta: '/presidente/aprobaciones', icono: ICONOS.aprobar },
     { etiqueta: 'Dictámenes', descripcion: 'Emite el dictamen de los informes conformes', ruta: '/cierres', icono: ICONOS.sello },
+    { etiqueta: 'Banco de observaciones', descripcion: 'Criterios que usa la IA para revisar el informe', ruta: '/presidente/banco', icono: ICONOS.banco },
+    REPORTES,
   ],
   DOCENTE: [
     { etiqueta: 'Prácticas que superviso', descripcion: 'Horas, monitoreos e incidencias de tus practicantes', ruta: '/docente/supervision', icono: ICONOS.supervisar },
@@ -55,17 +64,22 @@ const MENU_POR_ROL: Record<string, OpcionMenu[]> = {
     { etiqueta: 'Ampliaciones de plazo', descripcion: 'Resuelve la ampliación del informe final (Art. 30)', ruta: '/director/ampliaciones', icono: ICONOS.plazo },
     { etiqueta: 'Constancias', descripcion: 'Emite la constancia de PPP tras el dictamen', ruta: '/cierres', icono: ICONOS.sello },
     { etiqueta: 'Incidencias y sanciones', descripcion: 'Sanciona o archiva las incidencias reportadas', ruta: '/director/incidencias', icono: ICONOS.alerta },
+    CASOS,
+    REPORTES,
   ],
   COMISION: [
     { etiqueta: 'Formalización', descripcion: 'Verifica entidades, convenios, fichas y supervisores', ruta: '/comision/formalizacion', icono: ICONOS.formalizar },
     { etiqueta: 'Reuniones', descripcion: 'Convoca a los docentes supervisores', ruta: '/reuniones', icono: ICONOS.reunion },
     { etiqueta: 'Incidencias', descripcion: 'Incidencias y abandonos reportados', ruta: '/director/incidencias', icono: ICONOS.alerta },
+    REPORTES,
   ],
+  COORDINADOR: [CASOS, REPORTES],
   ENTIDAD: [
     { etiqueta: 'Mis practicantes', descripcion: 'Cartas de aceptación, incidencias y certificados F-05', ruta: '/entidad/practicantes', icono: ICONOS.plaza },
   ],
   ADMIN: [
-    { etiqueta: 'Parámetros del reglamento', descripcion: 'Plazos, umbrales y banco de observaciones', ruta: '/admin/parametros', icono: ICONOS.parametros },
+    { etiqueta: 'Usuarios y roles', descripcion: 'Crea cuentas, cambia roles y deshabilita accesos', ruta: '/admin/usuarios', icono: ICONOS.usuarios },
+    { etiqueta: 'Parámetros del reglamento', descripcion: 'Plazos y umbrales de los Art. 18, 21, 29 y 30', ruta: '/admin/parametros', icono: ICONOS.parametros },
   ],
 };
 

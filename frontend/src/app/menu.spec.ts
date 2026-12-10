@@ -15,6 +15,11 @@ describe('opcionesDeMenu', () => {
     expect(nombresDeRoles(['DIRECTOR'])).toBe('Director de Escuela');
   });
 
+  it('el Coordinador resuelve casos y el Administrador gestiona usuarios (CU-36, CU-38)', () => {
+    expect(opcionesDeMenu(['COORDINADOR']).map((o) => o.ruta)).toEqual(['/casos', '/reportes']);
+    expect(opcionesDeMenu(['ADMIN']).map((o) => o.ruta)).toContain('/admin/usuarios');
+  });
+
   it('ignora roles técnicos de Keycloak', () => {
     expect(opcionesDeMenu(['offline_access', 'uma_authorization'])).toEqual([]);
   });

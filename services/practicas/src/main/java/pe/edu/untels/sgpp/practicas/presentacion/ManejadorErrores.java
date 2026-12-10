@@ -9,6 +9,7 @@ import pe.edu.untels.sgpp.practicas.dominio.ExpedienteNoEncontradoException;
 import pe.edu.untels.sgpp.practicas.dominio.NoAutorizadoException;
 import pe.edu.untels.sgpp.practicas.dominio.PracticaNoEncontradaException;
 import pe.edu.untels.sgpp.practicas.dominio.ReglaNegocioException;
+import pe.edu.untels.sgpp.practicas.dominio.ServicioNoDisponibleException;
 
 /** Traduce las excepciones del dominio a respuestas HTTP con el mensaje para el usuario. */
 @RestControllerAdvice
@@ -27,6 +28,11 @@ class ManejadorErrores {
     @ExceptionHandler(NoAutorizadoException.class)
     ProblemDetail noAutorizado(NoAutorizadoException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
+    }
+
+    @ExceptionHandler(ServicioNoDisponibleException.class)
+    ProblemDetail servicioNoDisponible(ServicioNoDisponibleException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
     }
 
     @ExceptionHandler(RestClientException.class)

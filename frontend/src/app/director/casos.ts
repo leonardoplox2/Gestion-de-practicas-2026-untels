@@ -1,0 +1,97 @@
+import { Component, inject, signal } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { API_URL } from '../config';
+
+interface Caso {
+  id: number; practicaId: number | null; descripcion: string; registradoPor: string; fecha: string;
+  estado: 'PENDIENTE' | 'RESUELTO'; resolucion: string | null; resueltoPor: string | null; fechaResolucion: string | null;
+}
+interface VistaCaso { caso: Caso; estudiante: string | null; }
+
+/** CU-38: casos que el reglamento no contempla (2.ª disposición complementaria final). */
+@Component({
+  selector: 'app-casos',
+  imports: [DatePipe, FormsModule],
+  template: `
+    <h2 class="titulo-pagina">Casos no contemplados</h2>
+    <p class="subtitulo-pagina">Lo no previsto en el reglamento lo resuelve la Dirección de Escuela o el Coordinador académico.</p>
+
+    @if (mensaje()) { <p class="confirmacion" role="status">{{ mensaje() }}</p> }
+    @if (error()) { <p class="alerta" role="alert">{{ error() }}</p> }
+
+    <section class="tarjeta">
+      <header class="tarjeta-cabecera"><h3>Registrar un caso</h3></header>
+      <form class="tarjeta-cuerpo formulario" (ngSubmit)="registrar()">
+        <label>N.° de práctica (opcional)<input type="number" name="practica" [(ngModel)]="practicaId" /></label>
+        <label class="ancho">Descripción<textarea name="descripcion" [(ngModel)]="descripcion" rows="3" maxlength="1000"></textarea></label>
+        <div class="acciones"><button class="boton" type="submit">Registrar</button></div>
+      </form>
+    </section>
+
+    <div class="tarjeta seccion">
+      <table class="tabla">
+        <thead><tr><th>N.°</th><th>Caso</th><th>Registrado</th><th>Resolución</th></tr></thead>
+        <tbody>
+          @for (v of lista(); track v.caso.id) {
+            <tr>
+              <td>{{ v.caso.id }}</td>
+              <td>{{ v.caso.descripcion }}@if (v.estudiante) { <br /><small>Práctica {{ v.caso.practicaId }} · {{ v.estudiante }}</small> }</td>
+              <td>{{ v.caso.fecha | date: 'dd/MM/yyyy' }}<br /><small>{{ v.caso.registradoPor }}</small></td>
+              <td>
+                @if (v.caso.estado === 'PENDIENTE') {
+                  <div class="acciones">
+                    <input [(ngModel)]="texto[v.caso.id]" placeholder="Resolución" />
+                    <button class="boton boton-chico" type="button" (click)="resolver(v)">Resolver</button>
+                  </div>
+                } @else {
+                  <span class="estado estado-exito">Resuelto</span> {{ v.caso.resolucion }}
+                  <br /><small>{{ v.caso.resueltoPor }} · {{ v.caso.fechaResolucion | date: 'dd/MM/yyyy' }}</small>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4"><small>No hay casos registrados.</small></td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  `,
+  styles: `.acciones input { min-width: 220px; } textarea { width: 100%; }`,
+})
+export class Casos {
+  private readonly http = inject(HttpClient);
+  protected readonly lista = signal<VistaCaso[]>([]);
+  protected readonly mensaje = signal('');
+  protected readonly error = signal('');
+  protected practicaId: number | null = null;
+  protected descripcion = '';
+  protected texto: Record<number, string> = {};
+
+  constructor() {
+    this.cargar();
+  }
+
+  protected registrar(): void {
+    this.limpiar();
+    this.http.post<VistaCaso>(`${API_URL}/practicas/casos`, { practicaId: this.practicaId || null, descripcion: this.descripcion }).subscribe({
+      next: (v) => { this.mensaje.set(`Caso N.° ${v.caso.id} registrado; se avisó al Coordinador.`); this.descripcion = ''; this.practicaId = null; this.cargar(); },
+      error: (e: HttpErrorResponse) => this.error.set(e.error?.detail ?? 'No se pudo registrar.'),
+    });
+  }
+
+  protected resolver(v: VistaCaso): void {
+    this.limpiar();
+    this.http.post(`${API_URL}/practicas/casos/${v.caso.id}/resolucion`, { resolucion: this.texto[v.caso.id] ?? '' }).subscribe({
+      next: () => { this.mensaje.set(`Caso N.° ${v.caso.id} resuelto.`); this.cargar(); },
+      error: (e: HttpErrorResponse) => this.error.set(e.error?.detail ?? 'No se pudo resolver.'),
+    });
+  }
+
+  private cargar(): void {
+    this.http.get<VistaCaso[]>(`${API_URL}/practicas/casos`).subscribe((l) => this.lista.set(l));
+  }
+
+  private limpiar(): void { this.mensaje.set(''); this.error.set(''); }
+}

@@ -59,6 +59,12 @@ class PlazaRepositorioJdbc implements PlazaRepositorio {
         return jdbc.sql("SELECT ruc FROM usuario_entidad WHERE usuario = ?").param(usuario).query(String.class).optional();
     }
 
+    @Override
+    public void vincularEntidad(String usuario, String ruc) {
+        jdbc.sql("INSERT INTO usuario_entidad (usuario, ruc) VALUES (?, ?) ON CONFLICT (usuario) DO UPDATE SET ruc = EXCLUDED.ruc")
+                .params(usuario, ruc).update();
+    }
+
     private static Plaza fila(ResultSet rs, int n) throws SQLException {
         String tipo = rs.getString("tipo_documento");
         return new Plaza(rs.getLong("practica_id"), rs.getString("ruc"), rs.getString("razon_social"), rs.getString("direccion"),

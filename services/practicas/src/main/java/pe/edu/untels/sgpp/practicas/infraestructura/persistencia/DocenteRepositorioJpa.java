@@ -30,4 +30,12 @@ class DocenteRepositorioJpa implements DocenteRepositorio {
     public Optional<Docente> buscar(String usuario) {
         return jpa.findById(usuario).map(DocenteEntidad::aDominio);
     }
+
+    @Override
+    public void guardar(Docente docente) {
+        DocenteEntidad e = new DocenteEntidad();
+        e.usuario = docente.usuario();
+        e.nombre = docente.nombre();
+        jpa.save(e);
+    }
 }
