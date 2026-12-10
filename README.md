@@ -50,6 +50,7 @@ infra/            Docker Compose, Keycloak, bases de datos
 - [Diagrama del proceso general](docs/arquitectura/proceso-general.md)
 - [Flujo de evaluación del informe con IA](docs/arquitectura/flujo-evaluacion-informe.md)
 - [Especificación (SPEC)](docs/SPEC.md)
+- [Guion de la demo, usuarios y colección Postman](docs/demo.md)
 
 ## Cómo ejecutar
 

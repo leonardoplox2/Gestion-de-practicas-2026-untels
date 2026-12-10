@@ -1,0 +1,64 @@
+# Guion de la demo · SGPP UNTELS (v1.0-mvp)
+
+Demostración del flujo **propuesto** de revisión del informe final con IA (CU-23, CU-39 a CU-44, CU-33): el estudiante presenta el informe, el Presidente de la Comisión asigna un docente, la IA genera el borrador de observaciones, el docente lo revisa, el Presidente aprueba y Secretaría entrega el memorándum al estudiante.
+
+> Principio: la IA acelera la revisión, pero no la reemplaza. Cada observación de la IA queda "pendiente" hasta que el docente la confirma, la modifica o la elimina, y el Presidente da la última palabra.
+
+## Preparación (5 minutos antes)
+
+1. Abre Docker Desktop.
+2. En la raíz del repositorio, con una base limpia:
+   ```bash
+   docker compose -f infra/docker-compose.yml down -v
+   docker compose -f infra/docker-compose.yml up -d --build
+   ```
+3. Opcional: pon `GEMINI_API_KEY` en `.env` para usar Gemini. Sin clave, el evaluador simulado marca siempre dos secciones como observadas, así que la demo funciona igual.
+4. Abre http://localhost:4200 en una ventana de incógnito por cada rol, o cierra sesión entre pasos.
+
+## Usuarios (clave `demo`)
+
+| Usuario | Rol | Qué hace en la demo |
+|---|---|---|
+| `estudiante.demo` | Estudiante | Presenta el informe y la declaración jurada; descarga el memorándum |
+| `presidente.demo` | Presidente de la Comisión | Asigna el docente revisor; aprueba o devuelve el memorándum |
+| `docente.demo` | Docente revisor | Revisa el borrador de la IA y envía el memorándum |
+| `secretaria.demo` | Secretaría | Entrega el memorándum aprobado al estudiante |
+| `admin.demo` | Administrador | Ve el acceso a *Parámetros del reglamento* (pantalla pendiente, trabajo futuro) |
+
+Informes de ejemplo (ficticios) en [`docs/demo/ejemplos/`](demo/ejemplos/): `informe-conforme.pdf` (cumple el F-06), `informe-observado.pdf` (le faltan secciones, evidencias y anexos) y `declaracion-jurada.pdf`.
+
+## Guion (unos 10 minutos)
+
+| # | Rol | Acción | Qué decir |
+|---|---|---|---|
+| 1 | — | Mostrar el login | Login propio de la UNTELS sobre Keycloak (OIDC); cada usuario entra con su rol. |
+| 2 | Estudiante | *Presentar informe final* → subir `informe-observado.pdf` y `declaracion-jurada.pdf` → Presentar | Pasos 1-2 del flujo: se crea el expediente en estado **Por asignar**. |
+| 3 | Presidente | *Expedientes por asignar* → asignar a Diana Docente | Paso 4. Al asignar, el sistema dispara la revisión con IA (paso 5). |
+| 4 | Docente | *Informes por revisar* → abrir el expediente | La IA revisó el informe contra el banco de observaciones del F-06 y dejó un borrador por sección (conforme/observado). |
+| 5 | Docente | Confirmar una, modificar otra, agregar una nueva, eliminar una | Paso 6: el docente tiene la última palabra; se registra quién decidió cada observación. |
+| 6 | Docente | *Vista previa del memorándum* → *Enviar memorándum al Presidente* | El PDF lo genera el microservicio `documentos`. |
+| 7 | Presidente | *Memorándums por aprobar* → *Devolver al docente* con un comentario | Muestra el control: vuelve al docente con el motivo. |
+| 8 | Docente | Ver el aviso de devolución → corregir → reenviar | |
+| 9 | Presidente | *Aprobar* | Paso 7. |
+| 10 | Secretaría | *Memorándums por entregar* → *Marcar como entregado* | Nuevo actor del flujo propuesto. |
+| 11 | Estudiante | *Mi práctica* → *Descargar memorándum (PDF)* → *Presentar informe corregido* | Si salió observado, el estudiante corrige y el expediente nuevo vuelve al mismo docente y a la IA (CU-44). |
+
+Cierre: comparar con el flujo actual (el docente revisa todo a mano) usando [`docs/procesos/proceso-actual-propuesto.html`](procesos/proceso-actual-propuesto.html).
+
+## Demo por API (Postman)
+
+Importa [`docs/demo/sgpp.postman_collection.json`](demo/sgpp.postman_collection.json) en Postman y ejecuta las carpetas en orden (en el paso "Presentar informe" elige los PDF de ejemplo). También corre por consola, con la base limpia:
+
+```bash
+npx newman run docs/demo/sgpp.postman_collection.json --working-dir .
+```
+
+Recorre las 24 peticiones del flujo completo con 32 verificaciones, incluidas una petición sin token (401) y un estudiante que intenta asignar (403).
+
+## Trabajo futuro
+
+- Ingreso con el correo institucional (SSO de la UNTELS mediante Keycloak) y recuperación de contraseña por correo.
+- Resto de módulos del proceso (solicitud, formalización, desarrollo) con los 44 casos de uso.
+- Integración con el sistema académico real.
+- Plazos del reglamento con alertas por correo (Art. 29: evaluación en 7 días hábiles).
+- Gemini con plan de pago o modelo propio para usar informes reales (la capa gratuita no permite datos de estudiantes).
