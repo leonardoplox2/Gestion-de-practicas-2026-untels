@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { API_URL } from '../config';
@@ -7,9 +7,11 @@ import { Sesion } from '../sesion';
 
 interface Usuario { id: string; usuario: string; nombre: string; apellido: string; correo: string; roles: string[]; habilitado: boolean; }
 
+const POR_PAGINA = 30;
+
 const ROLES = ['ESTUDIANTE', 'DIRECTOR', 'COMISION', 'PRESIDENTE_COMISION', 'DOCENTE', 'SECRETARIA', 'ENTIDAD', 'COORDINADOR', 'ADMIN'];
 
-/** CU-36: el Administrador crea cuentas, cambia su rol y las habilita o deshabilita (Keycloak). */
+/** CU-36: el Administrador crea cuentas, cambia su rol, las habilita o deshabilita y restablece claves (Keycloak). */
 @Component({
   selector: 'app-usuarios',
   imports: [FormsModule],
@@ -38,10 +40,16 @@ const ROLES = ['ESTUDIANTE', 'DIRECTOR', 'COMISION', 'PRESIDENTE_COMISION', 'DOC
     </section>
 
     <div class="tarjeta seccion">
+      <div class="tarjeta-cuerpo buscador">
+        <label>Buscar
+          <input type="search" [ngModel]="filtro()" (ngModelChange)="buscar($event)" placeholder="Usuario, nombre o correo" />
+        </label>
+        <small>{{ filtradas().length }} cuenta(s)</small>
+      </div>
       <table class="tabla">
         <thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
         <tbody>
-          @for (u of lista(); track u.id) {
+          @for (u of pagina(); track u.id) {
             <tr>
               <td>{{ u.usuario }}<br /><small>{{ u.correo }}</small></td>
               <td>{{ u.nombre }} {{ u.apellido }}</td>
@@ -63,8 +71,11 @@ const ROLES = ['ESTUDIANTE', 'DIRECTOR', 'COMISION', 'PRESIDENTE_COMISION', 'DOC
               <td><span class="estado" [class.estado-exito]="u.habilitado" [class.estado-error]="!u.habilitado">{{ u.habilitado ? 'Habilitada' : 'Deshabilitada' }}</span></td>
               <td>
                 @if (u.usuario !== sesion.usuario) {
-                  <button class="boton boton-chico" [class.boton-peligro]="u.habilitado" type="button" (click)="habilitar(u, !u.habilitado)">
-                    {{ u.habilitado ? 'Deshabilitar' : 'Habilitar' }}</button>
+                  <div class="acciones">
+                    <button class="boton boton-chico boton-secundario" type="button" (click)="restablecerClave(u)">Restablecer clave</button>
+                    <button class="boton boton-chico" [class.boton-peligro]="u.habilitado" type="button" (click)="habilitar(u, !u.habilitado)">
+                      {{ u.habilitado ? 'Deshabilitar' : 'Habilitar' }}</button>
+                  </div>
                 }
               </td>
             </tr>
@@ -73,9 +84,21 @@ const ROLES = ['ESTUDIANTE', 'DIRECTOR', 'COMISION', 'PRESIDENTE_COMISION', 'DOC
           }
         </tbody>
       </table>
+      @if (paginas() > 1) {
+        <nav class="tarjeta-cuerpo paginacion" aria-label="Páginas de cuentas">
+          <button class="boton boton-chico" type="button" [disabled]="paginaActual() === 1" (click)="irA(paginaActual() - 1)">Anterior</button>
+          <span>Página {{ paginaActual() }} de {{ paginas() }}</span>
+          <button class="boton boton-chico" type="button" [disabled]="paginaActual() === paginas()" (click)="irA(paginaActual() + 1)">Siguiente</button>
+        </nav>
+      }
     </div>
   `,
-  styles: `.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem; align-items: end; }`,
+  styles: `
+    .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem; align-items: end; }
+    .buscador { display: flex; gap: 1rem; align-items: end; justify-content: space-between; }
+    .buscador label { flex: 1; max-width: 420px; }
+    .paginacion { display: flex; gap: 1rem; align-items: center; justify-content: center; }
+  `,
 })
 export class Usuarios {
   private readonly http = inject(HttpClient);
@@ -83,6 +106,17 @@ export class Usuarios {
   protected readonly roles = ROLES;
   protected readonly lista = signal<Usuario[]>([]);
   protected readonly cargando = signal(true);
+  protected readonly filtro = signal('');
+  protected readonly paginaActual = signal(1);
+  protected readonly filtradas = computed(() => {
+    const f = this.filtro().trim().toLowerCase();
+    return f ? this.lista().filter((u) => `${u.usuario} ${u.nombre} ${u.apellido} ${u.correo ?? ''}`.toLowerCase().includes(f)) : this.lista();
+  });
+  protected readonly paginas = computed(() => Math.max(1, Math.ceil(this.filtradas().length / POR_PAGINA)));
+  protected readonly pagina = computed(() => {
+    const desde = (Math.min(this.paginaActual(), this.paginas()) - 1) * POR_PAGINA;
+    return this.filtradas().slice(desde, desde + POR_PAGINA);
+  });
   protected readonly mensaje = signal('');
   protected readonly error = signal('');
   protected rolNuevo: Record<string, string> = {};
@@ -115,6 +149,26 @@ export class Usuarios {
     this.http.put(`${API_URL}/practicas/admin/usuarios/${u.usuario}/rol`, { rol, ruc }).subscribe({
       next: () => { this.mensaje.set(`${u.usuario} ahora es ${this.nombre(rol)}.`); this.cargar(); },
       error: (e) => { this.fallo(e); this.cargar(); },
+    });
+  }
+
+  protected buscar(texto: string): void {
+    this.filtro.set(texto);
+    this.paginaActual.set(1);
+  }
+
+  protected irA(n: number): void {
+    this.paginaActual.set(Math.min(Math.max(1, n), this.paginas()));
+  }
+
+  protected restablecerClave(u: Usuario): void {
+    this.limpiar();
+    this.http.post<{ usuario: string; claveTemporal: string }>(`${API_URL}/practicas/admin/usuarios/${u.usuario}/clave`, {}).subscribe({
+      next: (c) => {
+        this.mensaje.set(`Nueva clave temporal de ${c.usuario}: ${c.claveTemporal} (entrégala por un medio seguro; al ingresar deberá cambiarla).`);
+        window.scrollTo({ top: 0, behavior: 'smooth' }); // el aviso con la clave está arriba de la lista
+      },
+      error: (e) => this.fallo(e),
     });
   }
 

@@ -124,6 +124,18 @@ class DirectorioKeycloak implements DirectorioUsuarios {
         });
     }
 
+    @Override
+    public void restablecerClave(String usuario, String claveTemporal) {
+        protegido(() -> {
+            String token = token();
+            String id = idDe(token, usuario);
+            return cliente.put().uri(admin("/users/" + id + "/reset-password"))
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + token).contentType(MediaType.APPLICATION_JSON)
+                    .body(Map.of("type", "password", "value", claveTemporal, "temporary", true))
+                    .retrieve().toBodilessEntity();
+        });
+    }
+
     private static <T> T protegido(Supplier<T> accion) {
         try {
             return accion.get();
