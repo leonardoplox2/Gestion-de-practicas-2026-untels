@@ -1,11 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { API_URL } from '../config';
+import { Buscador, Paginado, Paginas } from '../tabla-paginada';
 import { ResumenExpediente } from '../expediente';
 
 /** CU-43: Secretaría entrega al estudiante los memorándums que aprobó el Presidente. */
 @Component({
   selector: 'app-entregas',
+  imports: [Buscador, Paginas],
   template: `
     <h2 class="titulo-pagina">Memorándums por entregar</h2>
     <p class="subtitulo-pagina">Memorándums aprobados por el Presidente de la Comisión. Al marcarlos como entregados, el estudiante puede descargarlos.</p>
@@ -17,12 +19,13 @@ import { ResumenExpediente } from '../expediente';
     @if (expedientes(); as lista) {
       @if (lista.length) {
         <div class="tarjeta">
+          <app-buscador [tabla]="tabla" pista="N.°, estudiante, docente o entidad" />
           <table class="tabla">
             <thead>
               <tr><th>N.°</th><th>Estudiante</th><th>Docente revisor</th><th>Resultado</th><th></th></tr>
             </thead>
             <tbody>
-              @for (e of lista; track e.id) {
+              @for (e of tabla.visibles(); track e.id) {
                 <tr>
                   <td>{{ e.id }}</td>
                   <td>{{ e.estudianteNombre }}<br /><small>{{ e.codigoEstudiante }} · {{ e.entidad }}</small></td>
@@ -40,6 +43,7 @@ import { ResumenExpediente } from '../expediente';
               }
             </tbody>
           </table>
+          <app-paginas [tabla]="tabla" />
         </div>
       } @else {
         <p class="aviso">No hay memorándums por entregar.</p>
@@ -60,6 +64,7 @@ export class Entregas {
   private readonly http = inject(HttpClient);
 
   protected readonly expedientes = signal<ResumenExpediente[] | null>(null);
+  protected readonly tabla = new Paginado(() => this.expedientes() ?? []);
   protected readonly mensaje = signal('');
   protected readonly error = signal('');
 

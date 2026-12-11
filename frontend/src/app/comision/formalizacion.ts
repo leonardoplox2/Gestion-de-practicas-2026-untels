@@ -3,6 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { API_URL } from '../config';
+import { Buscador, Paginado, Paginas } from '../tabla-paginada';
 import { NOMBRE_ESTADO, claseEstado, descargar } from '../practica';
 import { VistaPlaza, pasoPendiente } from '../plaza';
 
@@ -11,7 +12,7 @@ interface Docente { usuario: string; nombre: string; }
 /** CU-11, CU-12, CU-14 y CU-15: la Comisión verifica la entidad, formaliza, registra la ficha y asigna supervisor. */
 @Component({
   selector: 'app-formalizacion',
-  imports: [DatePipe, FormsModule],
+  imports: [Buscador, Paginas, DatePipe, FormsModule],
   template: `
     <h2 class="titulo-pagina">Formalización de prácticas</h2>
     <p class="subtitulo-pagina">Verifica la entidad (Art. 20), registra el convenio o la carta de aceptación, la ficha F-04 y el docente supervisor.</p>
@@ -21,10 +22,11 @@ interface Docente { usuario: string; nombre: string; }
 
     @if (lista().length) {
       <div class="tarjeta">
+        <app-buscador [tabla]="tabla" pista="Estudiante, código, entidad o RUC" />
         <table class="tabla">
           <thead><tr><th>Estudiante</th><th>Entidad</th><th>Periodo</th><th>Estado</th><th>Siguiente paso</th></tr></thead>
           <tbody>
-            @for (v of lista(); track v.practica.id) {
+            @for (v of tabla.visibles(); track v.practica.id) {
               @let p = v.plaza!;
               <tr>
                 <td>{{ v.practica.estudianteNombre }}<br /><small>{{ v.practica.codigoEstudiante }}</small></td>
@@ -72,6 +74,7 @@ interface Docente { usuario: string; nombre: string; }
             }
           </tbody>
         </table>
+        <app-paginas [tabla]="tabla" />
       </div>
     } @else {
       <p class="aviso">No hay prácticas en formalización.</p>
@@ -85,6 +88,7 @@ export class Formalizacion {
   protected readonly clase = claseEstado;
   protected readonly paso = pasoPendiente;
   protected readonly lista = signal<VistaPlaza[]>([]);
+  protected readonly tabla = new Paginado(() => this.lista());
   protected readonly docentes = signal<Docente[]>([]);
   protected readonly mensaje = signal('');
   protected readonly error = signal('');

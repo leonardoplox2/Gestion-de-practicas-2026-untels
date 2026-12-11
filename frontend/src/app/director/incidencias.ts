@@ -3,6 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { API_URL } from '../config';
+import { Buscador, Paginado, Paginas } from '../tabla-paginada';
 import { Practica } from '../practica';
 import { Sesion } from '../sesion';
 import { Incidencia } from '../seguimiento';
@@ -12,7 +13,7 @@ interface IncidenciaVista { incidencia: Incidencia; practica: Practica; }
 /** CU-20 y CU-21: incidencias reportadas; el Director sanciona (anula la práctica) o archiva. */
 @Component({
   selector: 'app-incidencias',
-  imports: [DatePipe, FormsModule],
+  imports: [Buscador, Paginas, DatePipe, FormsModule],
   template: `
     <h2 class="titulo-pagina">Incidencias y sanciones</h2>
     <p class="subtitulo-pagina">Reportes de supervisores y entidades (Art. 24, 26). La sanción anula la práctica (2.ª DCF).</p>
@@ -21,10 +22,11 @@ interface IncidenciaVista { incidencia: Incidencia; practica: Practica; }
     @if (error()) { <p class="alerta" role="alert">{{ error() }}</p> }
 
     <div class="tarjeta">
+      <app-buscador [tabla]="tabla" pista="Estudiante, código o descripción" />
       <table class="tabla">
         <thead><tr><th>Fecha</th><th>Estudiante</th><th>Tipo</th><th>Descripción</th><th>Estado</th></tr></thead>
         <tbody>
-          @for (v of lista(); track v.incidencia.id) {
+          @for (v of tabla.visibles(); track v.incidencia.id) {
             @let x = v.incidencia;
             <tr>
               <td>{{ x.fecha | date: 'dd/MM/yyyy' }}</td>
@@ -51,6 +53,7 @@ interface IncidenciaVista { incidencia: Incidencia; practica: Practica; }
           }
         </tbody>
       </table>
+      <app-paginas [tabla]="tabla" />
     </div>
   `,
   styles: `.acciones input { max-width: 180px; }`,
@@ -59,6 +62,7 @@ export class Incidencias {
   private readonly http = inject(HttpClient);
   protected readonly esDirector = inject(Sesion).roles.includes('DIRECTOR');
   protected readonly lista = signal<IncidenciaVista[]>([]);
+  protected readonly tabla = new Paginado(() => this.lista());
   protected readonly mensaje = signal('');
   protected readonly error = signal('');
   protected resolucion: Record<number, string> = {};

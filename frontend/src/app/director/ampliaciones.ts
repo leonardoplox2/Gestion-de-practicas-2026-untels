@@ -3,6 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { API_URL } from '../config';
+import { Buscador, Paginado, Paginas } from '../tabla-paginada';
 import { Practica } from '../practica';
 import { Ampliacion } from '../comision/cierres';
 
@@ -11,7 +12,7 @@ interface VistaAmpliacion { practica: Practica; ampliacion: Ampliacion; limiteOr
 /** CU-28: el Director resuelve la única ampliación de plazo del informe final (Art. 30). */
 @Component({
   selector: 'app-ampliaciones',
-  imports: [DatePipe, FormsModule],
+  imports: [Buscador, Paginas, DatePipe, FormsModule],
   template: `
     <h2 class="titulo-pagina">Ampliaciones de plazo</h2>
     <p class="subtitulo-pagina">Art. 30: una sola ampliación de 30 días para presentar el informe final.</p>
@@ -20,10 +21,11 @@ interface VistaAmpliacion { practica: Practica; ampliacion: Ampliacion; limiteOr
     @if (error()) { <p class="alerta" role="alert">{{ error() }}</p> }
 
     <div class="tarjeta">
+      <app-buscador [tabla]="tabla" pista="Estudiante, código o entidad" />
       <table class="tabla">
         <thead><tr><th>Estudiante</th><th>Motivo</th><th>Solicitada</th><th>Plazo ordinario</th><th>Resolución</th></tr></thead>
         <tbody>
-          @for (v of lista(); track v.practica.id) {
+          @for (v of tabla.visibles(); track v.practica.id) {
             <tr>
               <td>{{ v.practica.estudianteNombre }}<br /><small>{{ v.practica.codigoEstudiante }}</small></td>
               <td>{{ v.ampliacion.motivo }}</td>
@@ -48,6 +50,7 @@ interface VistaAmpliacion { practica: Practica; ampliacion: Ampliacion; limiteOr
           }
         </tbody>
       </table>
+      <app-paginas [tabla]="tabla" />
     </div>
   `,
   styles: `.acciones input { min-width: 200px; }`,
@@ -55,6 +58,7 @@ interface VistaAmpliacion { practica: Practica; ampliacion: Ampliacion; limiteOr
 export class Ampliaciones {
   private readonly http = inject(HttpClient);
   protected readonly lista = signal<VistaAmpliacion[]>([]);
+  protected readonly tabla = new Paginado(() => this.lista());
   protected readonly mensaje = signal('');
   protected readonly error = signal('');
   protected texto: Record<number, string> = {};

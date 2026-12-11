@@ -3,6 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { API_URL } from '../config';
+import { Buscador, Paginado, Paginas } from '../tabla-paginada';
 
 interface Caso {
   id: number; practicaId: number | null; descripcion: string; registradoPor: string; fecha: string;
@@ -13,7 +14,7 @@ interface VistaCaso { caso: Caso; estudiante: string | null; }
 /** CU-38: casos que el reglamento no contempla (2.ª disposición complementaria final). */
 @Component({
   selector: 'app-casos',
-  imports: [DatePipe, FormsModule],
+  imports: [Buscador, Paginas, DatePipe, FormsModule],
   template: `
     <h2 class="titulo-pagina">Casos no contemplados</h2>
     <p class="subtitulo-pagina">Lo no previsto en el reglamento lo resuelve la Dirección de Escuela o el Coordinador académico.</p>
@@ -31,10 +32,11 @@ interface VistaCaso { caso: Caso; estudiante: string | null; }
     </section>
 
     <div class="tarjeta seccion">
+      <app-buscador [tabla]="tabla" pista="Estudiante, código o descripción" />
       <table class="tabla">
         <thead><tr><th>N.°</th><th>Caso</th><th>Registrado</th><th>Resolución</th></tr></thead>
         <tbody>
-          @for (v of lista(); track v.caso.id) {
+          @for (v of tabla.visibles(); track v.caso.id) {
             <tr>
               <td>{{ v.caso.id }}</td>
               <td>{{ v.caso.descripcion }}@if (v.estudiante) { <br /><small>Práctica {{ v.caso.practicaId }} · {{ v.estudiante }}</small> }</td>
@@ -56,6 +58,7 @@ interface VistaCaso { caso: Caso; estudiante: string | null; }
           }
         </tbody>
       </table>
+      <app-paginas [tabla]="tabla" />
     </div>
   `,
   styles: `.acciones input { min-width: 220px; } textarea { width: 100%; }`,
@@ -63,6 +66,7 @@ interface VistaCaso { caso: Caso; estudiante: string | null; }
 export class Casos {
   private readonly http = inject(HttpClient);
   protected readonly lista = signal<VistaCaso[]>([]);
+  protected readonly tabla = new Paginado(() => this.lista());
   protected readonly mensaje = signal('');
   protected readonly error = signal('');
   protected practicaId: number | null = null;

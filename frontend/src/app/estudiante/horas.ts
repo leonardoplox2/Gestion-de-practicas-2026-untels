@@ -3,13 +3,14 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { API_URL } from '../config';
+import { Buscador, Paginado, Paginas } from '../tabla-paginada';
 import { descargar } from '../practica';
 import { Avance, porcentaje } from '../seguimiento';
 
 /** CU-16 «include» CU-17: el estudiante registra sus horas y actividades. */
 @Component({
   selector: 'app-horas',
-  imports: [DatePipe, FormsModule],
+  imports: [Buscador, Paginas, DatePipe, FormsModule],
   template: `
     <h2 class="titulo-pagina">Horas y actividades</h2>
     <p class="subtitulo-pagina">Registra cada día de práctica. Art. 21: máximo {{ a()?.horasMaxDia ?? 6 }} h por día y {{ a()?.horasMaxSemana ?? 30 }} h por semana.</p>
@@ -46,14 +47,16 @@ import { Avance, porcentaje } from '../seguimiento';
 
       @if (av.registros.length) {
         <div class="tarjeta seccion">
+          <app-buscador [tabla]="tabla" pista="Fecha o actividad" />
           <table class="tabla">
             <thead><tr><th>Fecha</th><th>Horas</th><th>Actividades</th></tr></thead>
             <tbody>
-              @for (r of av.registros; track r.id) {
+              @for (r of tabla.visibles(); track r.id) {
                 <tr><td>{{ r.fecha | date: 'EEE dd/MM/yyyy' }}</td><td>{{ r.horas }} h</td><td>{{ r.actividad }}</td></tr>
               }
             </tbody>
           </table>
+          <app-paginas [tabla]="tabla" />
         </div>
       }
     } @else if (error()) {
@@ -65,6 +68,7 @@ import { Avance, porcentaje } from '../seguimiento';
 export class Horas {
   private readonly http = inject(HttpClient);
   protected readonly a = signal<Avance | null>(null);
+  protected readonly tabla = new Paginado(() => this.a()?.registros ?? []);
   protected readonly mensaje = signal('');
   protected readonly error = signal('');
   protected readonly pct = porcentaje;

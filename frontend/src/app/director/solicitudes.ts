@@ -3,13 +3,14 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { API_URL } from '../config';
+import { Buscador, Paginado, Paginas } from '../tabla-paginada';
 import { NOMBRE_ESTADO, claseEstado } from '../practica';
 import { VistaSolicitud } from '../estudiante/solicitud';
 
 /** CU-04 a CU-07: el Director evalúa las solicitudes de carta; las de más de 48 h salen marcadas. */
 @Component({
   selector: 'app-solicitudes-director',
-  imports: [DatePipe, FormsModule],
+  imports: [Buscador, Paginas, DatePipe, FormsModule],
   template: `
     <h2 class="titulo-pagina">Solicitudes de carta de presentación</h2>
     <p class="subtitulo-pagina">Aprueba para emitir la carta F-01 o observa la solicitud. Plazo: 48 horas (Art. 18).</p>
@@ -19,10 +20,11 @@ import { VistaSolicitud } from '../estudiante/solicitud';
 
     @if (solicitudes().length) {
       <div class="tarjeta">
+        <app-buscador [tabla]="tabla" pista="Estudiante, código o entidad" />
         <table class="tabla">
           <thead><tr><th>Estudiante</th><th>Ciclos / créditos</th><th>Entidad</th><th>Solicitada</th><th>Estado</th><th>Acción</th></tr></thead>
           <tbody>
-            @for (v of solicitudes(); track v.practica.id) {
+            @for (v of tabla.visibles(); track v.practica.id) {
               <tr>
                 <td>{{ v.practica.estudianteNombre }}<br /><small>{{ v.practica.codigoEstudiante }}</small></td>
                 <td>{{ v.solicitud.ciclosAprobados }} / {{ v.solicitud.creditos }}</td>
@@ -50,6 +52,7 @@ import { VistaSolicitud } from '../estudiante/solicitud';
             }
           </tbody>
         </table>
+        <app-paginas [tabla]="tabla" />
       </div>
     } @else {
       <p class="aviso">No hay solicitudes registradas.</p>
@@ -62,6 +65,7 @@ export class SolicitudesDirector {
   protected readonly nombre = NOMBRE_ESTADO;
   protected readonly clase = claseEstado;
   protected readonly solicitudes = signal<VistaSolicitud[]>([]);
+  protected readonly tabla = new Paginado(() => this.solicitudes());
   protected readonly mensaje = signal('');
   protected readonly error = signal('');
   protected motivos: Record<number, string> = {};
