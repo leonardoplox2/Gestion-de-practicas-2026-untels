@@ -1,4 +1,4 @@
-# Sistema completo del MVP: PostgreSQL, Keycloak, los 3 servicios Java y el frontend.
+# Sistema completo: PostgreSQL, Keycloak, gateway, los 3 microservicios Java y el frontend.
 # Todo:          docker compose -f infra/docker-compose.yml up -d --build   -> http://localhost:4200
 # Solo la base:  docker compose -f infra/docker-compose.yml up -d postgres keycloak   (para desarrollar
 #                corriendo los servicios con ./mvnw spring-boot:run y npm start)
@@ -54,6 +54,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-sgpp}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sgpp}
       DOCUMENTOS_URL: http://documentos:8082
+      NOTIFICACIONES_URL: http://notificaciones:8083
       KEYCLOAK_ADMIN_URL: http://keycloak:8180
       SGPP_BACKEND_SECRET: ${SGPP_BACKEND_SECRET:-sgpp-backend-dev}
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: &jwks http://keycloak:8180/realms/sgpp/protocol/openid-connect/certs
@@ -70,11 +71,26 @@ services:
     # (así nadie puede armar un memorándum con datos inventados).
     restart: on-failure
 
+  notificaciones:
+    build: ../services/notificaciones
+    depends_on:
+      postgres: { condition: service_healthy }
+      keycloak: { condition: service_started }
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/sgpp_notificaciones
+      POSTGRES_USER: ${POSTGRES_USER:-sgpp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sgpp}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: *jwks
+    ports:
+      - "8083:8083"
+    restart: on-failure
+
   gateway:
     build: ../gateway
-    depends_on: [practicas, documentos]
+    depends_on: [practicas, notificaciones]
     environment:
       PRACTICAS_URL: http://practicas:8081
+      NOTIFICACIONES_URL: http://notificaciones:8083
       FRONTEND_URL: http://localhost:4200
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: *jwks
     ports:

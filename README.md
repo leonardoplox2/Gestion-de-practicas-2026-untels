@@ -4,7 +4,7 @@ Sistema web para gestionar las prácticas preprofesionales de la Facultad de Ing
 
 ## Arquitectura
 
-Híbrida: **microservicios**, cada uno organizado internamente en **N-capas orientadas al dominio** (presentación, aplicación, dominio, infraestructura). Ver [ADR 0001](docs/adr/0001-arquitectura-hibrida.md). La evaluación del informe final se apoya en la API de Gemini (capa gratuita): ver [ADR 0002](docs/adr/0002-evaluacion-informe-con-ia.md).
+Híbrida: **microservicios**, cada uno organizado internamente en **N-capas orientadas al dominio** (presentación, aplicación, dominio, infraestructura). Ver [ADR 0001](docs/adr/0001-arquitectura-hibrida.md). La evaluación del informe final se apoya en la API de Gemini (capa gratuita): ver [ADR 0002](docs/adr/0002-evaluacion-informe-con-ia.md). Microservicios: `practicas`, `documentos` y `notificaciones` ([ADR 0004](docs/adr/0004-modulos-dentro-de-practicas.md), [ADR 0005](docs/adr/0005-microservicio-notificaciones.md)).
 
 ```
 Angular (frontend) ──► API Gateway ──► microservicios (REST/JSON, OpenAPI)
@@ -36,7 +36,7 @@ docs/
   requisitos/     flujo del proceso, casos de uso, reglas del reglamento
   adr/            decisiones de arquitectura
   arquitectura/   diagramas
-services/         microservicios practicas y documentos (ver services/README.md)
+services/         microservicios practicas, documentos y notificaciones (ver services/README.md)
 gateway/          API Gateway
 frontend/         aplicación Angular
 infra/            Docker Compose, Keycloak, bases de datos
@@ -58,7 +58,7 @@ infra/            Docker Compose, Keycloak, bases de datos
 
 Requisitos: Docker Desktop. Opcional: copia `.env.example` como `.env` y pon tu `GEMINI_API_KEY`; sin clave la IA usa el evaluador simulado.
 
-**Todo el sistema con un comando** (PostgreSQL, Keycloak, `practicas`, `documentos`, `gateway` y el frontend):
+**Todo el sistema con un comando** (PostgreSQL, Keycloak, `practicas`, `documentos`, `notificaciones`, `gateway` y el frontend):
 
 ```bash
 docker compose -f infra/docker-compose.yml up -d --build
@@ -71,6 +71,7 @@ Abre http://localhost:4200. Usuarios demo (clave `demo`): `estudiante.demo`, `pr
 | Frontend (Nginx) | 4200 |
 | Gateway | 8080 |
 | practicas | 8081 (documentos no se publica: solo lo usa practicas por la red interna) |
+| notificaciones | 8083 |
 | Keycloak (consola admin/admin) | 8180 |
 | PostgreSQL (usuario/clave `sgpp`) | 5433 |
 
@@ -78,7 +79,7 @@ Abre http://localhost:4200. Usuarios demo (clave `demo`): `estudiante.demo`, `pr
 
 ```bash
 docker compose -f infra/docker-compose.yml up -d postgres keycloak
-cd services/documentos && ./mvnw spring-boot:run   # igual en services/practicas y gateway
+cd services/documentos && ./mvnw spring-boot:run   # igual en services/practicas, services/notificaciones y gateway
 cd frontend && npm start
 ```
 

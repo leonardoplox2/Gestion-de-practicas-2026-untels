@@ -1,4 +1,4 @@
-package pe.edu.untels.sgpp.practicas.dominio;
+package pe.edu.untels.sgpp.notificaciones.dominio;
 
 import java.time.LocalDateTime;
 

@@ -1,19 +1,28 @@
-package pe.edu.untels.sgpp.practicas.infraestructura.persistencia;
+package pe.edu.untels.sgpp.notificaciones.infraestructura.persistencia;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
-import pe.edu.untels.sgpp.practicas.dominio.BandejaNotificaciones;
-import pe.edu.untels.sgpp.practicas.dominio.Notificacion;
+import pe.edu.untels.sgpp.notificaciones.dominio.Aviso;
+import pe.edu.untels.sgpp.notificaciones.dominio.BandejaNotificaciones;
+import pe.edu.untels.sgpp.notificaciones.dominio.Notificacion;
 
 @Repository
-class NotificacionesJdbc implements BandejaNotificaciones {
+class BandejaJdbc implements BandejaNotificaciones {
 
     private final JdbcClient jdbc;
 
-    NotificacionesJdbc(JdbcClient jdbc) {
+    BandejaJdbc(JdbcClient jdbc) {
         this.jdbc = jdbc;
+    }
+
+    @Override
+    public void guardar(Aviso aviso, LocalDateTime fecha) {
+        for (String destinatario : aviso.destinatarios()) {
+            jdbc.sql("INSERT INTO notificacion (destinatario, mensaje, fecha) VALUES (?, ?, ?)")
+                    .params(destinatario, aviso.mensaje(), fecha).update();
+        }
     }
 
     @Override

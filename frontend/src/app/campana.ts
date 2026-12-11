@@ -69,10 +69,10 @@ export class Campana {
   }
 
   protected marcarLeidas(): void {
-    this.http.post<Bandeja>(`${API_URL}/practicas/notificaciones/lectura`, {}).subscribe((b) => this.bandeja.set(b));
+    this.http.post<Bandeja>(`${API_URL}/notificaciones/lectura`, {}).subscribe((b) => this.bandeja.set(b));
   }
 
   private cargar(): void {
-    this.http.get<Bandeja>(`${API_URL}/practicas/notificaciones`).subscribe({ next: (b) => this.bandeja.set(b), error: () => {} });
+    this.http.get<Bandeja>(`${API_URL}/notificaciones`).subscribe({ next: (b) => this.bandeja.set(b), error: () => {} });
   }
 }

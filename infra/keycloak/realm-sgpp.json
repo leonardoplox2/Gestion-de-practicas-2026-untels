@@ -30,6 +30,10 @@
       },
       {
         "name": "COORDINADOR"
+      },
+      {
+        "name": "SERVICIO",
+        "description": "Cuenta de servicio entre microservicios (practicas envía avisos a notificaciones)"
       }
     ]
   },
@@ -370,7 +374,10 @@
           "query-users",
           "view-realm"
         ]
-      }
+      },
+      "realmRoles": [
+        "SERVICIO"
+      ]
     }
   ],
   "loginTheme": "sgpp",
