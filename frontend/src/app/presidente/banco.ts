@@ -40,7 +40,7 @@ interface Criterio { codigo: string; seccion: string; criterio: string; observac
         <tbody>
           @for (c of tabla.visibles(); track c.codigo) {
             <tr [class.retirado]="!c.vigente">
-              <td>{{ c.codigo }}</td><td>{{ c.seccion }}</td><td>{{ c.criterio }}</td><td>{{ c.observacionTipo }}</td>
+              <td class="codigo">{{ c.codigo }}</td><td>{{ c.seccion }}</td><td>{{ c.criterio }}</td><td>{{ c.observacionTipo }}</td>
               <td><span class="estado" [class.estado-exito]="c.vigente">{{ c.vigente ? 'Vigente' : 'Retirado' }}</span></td>
               <td>
                 <div class="acciones">
@@ -58,6 +58,7 @@ interface Criterio { codigo: string; seccion: string; criterio: string; observac
   styles: `
     .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; align-items: end; }
     .ancho { grid-column: 1 / -1; }
+    .codigo { white-space: nowrap; }
     tr.retirado td { color: var(--texto-suave); }
   `,
 })

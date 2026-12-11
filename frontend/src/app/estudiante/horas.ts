@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { API_URL } from '../config';
 import { Buscador, Paginado, Paginas } from '../tabla-paginada';
 import { descargar } from '../practica';
@@ -10,7 +11,7 @@ import { Avance, porcentaje } from '../seguimiento';
 /** CU-16 «include» CU-17: el estudiante registra sus horas y actividades. */
 @Component({
   selector: 'app-horas',
-  imports: [Buscador, Paginas, DatePipe, FormsModule],
+  imports: [Buscador, Paginas, DatePipe, FormsModule, RouterLink],
   template: `
     <h2 class="titulo-pagina">Horas y actividades</h2>
     <p class="subtitulo-pagina">Registra cada día de práctica. Art. 21: máximo {{ a()?.horasMaxDia ?? 6 }} h por día y {{ a()?.horasMaxSemana ?? 30 }} h por semana.</p>
@@ -59,8 +60,9 @@ import { Avance, porcentaje } from '../seguimiento';
           <app-paginas [tabla]="tabla" />
         </div>
       }
-    } @else if (error()) {
-    } @else {
+    } @else if (sinPractica()) {
+      <p class="aviso">Aún no tienes una práctica en curso. Empieza en <a routerLink="/solicitud">Carta de presentación</a>.</p>
+    } @else if (!error()) {
       <p class="aviso">Cargando…</p>
     }
   `,
@@ -71,6 +73,7 @@ export class Horas {
   protected readonly tabla = new Paginado(() => this.a()?.registros ?? []);
   protected readonly mensaje = signal('');
   protected readonly error = signal('');
+  protected readonly sinPractica = signal(false);
   protected readonly pct = porcentaje;
   protected fecha = new Date().toISOString().slice(0, 10);
   protected horas = 6;
@@ -79,7 +82,7 @@ export class Horas {
   constructor() {
     this.http.get<Avance>(`${API_URL}/practicas/yo/horas`).subscribe({
       next: (a) => this.a.set(a),
-      error: () => this.error.set('Aún no tienes una práctica registrada.'),
+      error: () => this.sinPractica.set(true),
     });
   }
 

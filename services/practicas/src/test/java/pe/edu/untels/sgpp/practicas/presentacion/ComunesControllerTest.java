@@ -144,4 +144,14 @@ class ComunesControllerTest {
         mvc.perform(post("/api/practicas/admin/usuarios/estudiante.demo/clave").with(tokenDe("director.demo", "DIRECTOR")))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    void elDirectorEligeLaPracticaDelCasoDeUnaLista() throws Exception {
+        mvc.perform(get("/api/practicas/casos/practicas").with(tokenDe("director.demo", "DIRECTOR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].estudiante").isNotEmpty())
+                .andExpect(jsonPath("$[0].codigo").isNotEmpty());
+        mvc.perform(get("/api/practicas/casos/practicas").with(tokenDe("estudiante.demo", "ESTUDIANTE")))
+                .andExpect(status().isForbidden());
+    }
 }

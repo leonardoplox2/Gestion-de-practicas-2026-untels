@@ -123,7 +123,11 @@ export class Practicantes {
 
   private cargar(): void {
     this.http.get<VistaPlaza[]>(`${API_URL}/practicas/entidad/practicantes`).subscribe({
-      next: (l) => this.lista.set(l),
+      next: (l) => {
+        // Valores iniciales visibles en los desplegables de cada fila.
+        l.forEach((v) => { this.desempeno[v.practica.id] ??= ''; this.tipo[v.practica.id] ??= 'INCIDENCIA'; });
+        this.lista.set(l);
+      },
       error: (r: HttpErrorResponse) => this.error.set(r.error?.detail ?? 'No se pudo cargar la lista.'),
     });
   }

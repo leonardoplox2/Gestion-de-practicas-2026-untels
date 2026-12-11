@@ -12,6 +12,8 @@ interface Caso {
 interface VistaCaso { caso: Caso; estudiante: string | null; }
 
 /** CU-38: casos que el reglamento no contempla (2.ª disposición complementaria final). */
+interface OpcionPractica { id: number; estudiante: string; codigo: string; estado: string; }
+
 @Component({
   selector: 'app-casos',
   imports: [Buscador, Paginas, DatePipe, FormsModule],
@@ -25,7 +27,12 @@ interface VistaCaso { caso: Caso; estudiante: string | null; }
     <section class="tarjeta">
       <header class="tarjeta-cabecera"><h3>Registrar un caso</h3></header>
       <form class="tarjeta-cuerpo formulario" (ngSubmit)="registrar()">
-        <label>N.° de práctica (opcional)<input type="number" name="practica" [(ngModel)]="practicaId" /></label>
+        <label>Práctica relacionada (opcional)
+          <select name="practica" [(ngModel)]="practicaId">
+            <option [ngValue]="null">— Caso general, sin práctica —</option>
+            @for (o of practicas(); track o.id) { <option [ngValue]="o.id">{{ o.estudiante }} · {{ o.codigo }} (N.° {{ o.id }})</option> }
+          </select>
+        </label>
         <label class="ancho">Descripción<textarea name="descripcion" [(ngModel)]="descripcion" rows="3" maxlength="1000"></textarea></label>
         <div class="acciones"><button class="boton" type="submit">Registrar</button></div>
       </form>
@@ -66,6 +73,7 @@ interface VistaCaso { caso: Caso; estudiante: string | null; }
 export class Casos {
   private readonly http = inject(HttpClient);
   protected readonly lista = signal<VistaCaso[]>([]);
+  protected readonly practicas = signal<OpcionPractica[]>([]);
   protected readonly tabla = new Paginado(() => this.lista());
   protected readonly mensaje = signal('');
   protected readonly error = signal('');
@@ -95,6 +103,7 @@ export class Casos {
 
   private cargar(): void {
     this.http.get<VistaCaso[]>(`${API_URL}/practicas/casos`).subscribe((l) => this.lista.set(l));
+    this.http.get<OpcionPractica[]>(`${API_URL}/practicas/casos/practicas`).subscribe((l) => this.practicas.set(l));
   }
 
   private limpiar(): void { this.mensaje.set(''); this.error.set(''); }
