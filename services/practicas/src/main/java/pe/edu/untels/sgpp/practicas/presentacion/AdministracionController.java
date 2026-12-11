@@ -81,6 +81,12 @@ public class AdministracionController {
         usuarios.habilitar(usuario, h.habilitado(), usuario(token));
     }
 
+    @PostMapping("/admin/usuarios/{usuario}/clave")
+    @PreAuthorize("hasRole('ADMIN')")
+    public CuentaCreada restablecerClave(@AuthenticationPrincipal Jwt token, @PathVariable String usuario) {
+        return usuarios.restablecerClave(usuario, usuario(token));
+    }
+
     @GetMapping("/admin/parametros")
     @PreAuthorize("hasRole('ADMIN')")
     public List<Parametro> parametros() {

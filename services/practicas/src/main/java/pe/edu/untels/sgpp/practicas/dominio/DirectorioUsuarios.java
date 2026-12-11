@@ -12,4 +12,7 @@ public interface DirectorioUsuarios {
     void cambiarRol(String usuario, String rolNuevo, List<String> rolesDelSistema);
 
     void habilitar(String usuario, boolean habilitado);
+
+    /** Clave temporal nueva: Keycloak obliga a cambiarla en el siguiente ingreso. */
+    void restablecerClave(String usuario, String claveTemporal);
 }

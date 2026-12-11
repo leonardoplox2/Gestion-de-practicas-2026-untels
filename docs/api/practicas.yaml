@@ -132,6 +132,24 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/CriterioBanco"
+  /api/practicas/admin/usuarios/{usuario}/clave:
+    post:
+      tags:
+      - administracion-controller
+      operationId: restablecerClave
+      parameters:
+      - name: usuario
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CuentaCreada"
   /api/practicas/admin/usuarios/{usuario}/rol:
     put:
       tags:

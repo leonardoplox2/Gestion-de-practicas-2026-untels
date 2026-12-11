@@ -130,4 +130,18 @@ class ComunesControllerTest {
                 .content("{\"habilitado\":false}")).andExpect(status().isConflict());
         verify(directorio, never()).habilitar(anyString(), any(Boolean.class));
     }
+
+    @Test
+    void elAdministradorRestableceLaClaveOlvidadaConUnaTemporalNueva() throws Exception {
+        var admin = tokenDe("admin.demo", "ADMIN");
+        mvc.perform(post("/api/practicas/admin/usuarios/estudiante.demo/clave").with(admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.usuario").value("estudiante.demo"))
+                .andExpect(jsonPath("$.claveTemporal").value(org.hamcrest.Matchers.matchesPattern("[A-Za-z0-9]{12}")));
+        verify(directorio).restablecerClave(eq("estudiante.demo"), anyString());
+
+        mvc.perform(post("/api/practicas/admin/usuarios/admin.demo/clave").with(admin)).andExpect(status().isConflict());
+        mvc.perform(post("/api/practicas/admin/usuarios/estudiante.demo/clave").with(tokenDe("director.demo", "DIRECTOR")))
+                .andExpect(status().isForbidden());
+    }
 }

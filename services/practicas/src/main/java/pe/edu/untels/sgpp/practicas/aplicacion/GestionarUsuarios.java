@@ -12,7 +12,7 @@ import pe.edu.untels.sgpp.practicas.dominio.ReglaNegocioException;
 import pe.edu.untels.sgpp.practicas.dominio.UsuarioSistema;
 
 /**
- * CU-36: el Administrador crea cuentas, cambia su rol y las habilita o deshabilita. La cuenta vive en Keycloak; el
+ * CU-36: el Administrador crea cuentas, cambia su rol, las habilita o deshabilita y restablece la clave olvidada. La cuenta vive en Keycloak; el
  * docente y el representante de la entidad además se registran aquí para poder asignarlos y filtrar sus datos.
  */
 @Service
@@ -85,6 +85,16 @@ public class GestionarUsuarios {
             throw new ReglaNegocioException("No puedes deshabilitar tu propia cuenta");
         }
         directorio.habilitar(usuario, habilitado);
+    }
+
+    /** El usuario olvidó su clave: se genera una temporal nueva que el Administrador entrega por un medio seguro. */
+    public CuentaCreada restablecerClave(String usuario, String administrador) {
+        if (usuario.equals(administrador)) {
+            throw new ReglaNegocioException("Tu propia clave se cambia desde tu cuenta de Keycloak, no desde aquí");
+        }
+        String clave = claveTemporal();
+        directorio.restablecerClave(usuario, clave);
+        return new CuentaCreada(usuario, clave);
     }
 
     private void registrarDatosDelRol(String usuario, String nombre, String rol, String ruc) {
