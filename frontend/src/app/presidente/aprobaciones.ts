@@ -2,12 +2,13 @@ import { Component, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { API_URL } from '../config';
+import { Buscador, Paginado, Paginas } from '../tabla-paginada';
 import { ResumenExpediente } from '../expediente';
 
 /** CU-43: el Presidente de la Comisión aprueba el memorándum o lo devuelve al docente con un motivo. */
 @Component({
   selector: 'app-aprobaciones',
-  imports: [FormsModule],
+  imports: [Buscador, Paginas, FormsModule],
   template: `
     <h2 class="titulo-pagina">Memorándums por aprobar</h2>
     <p class="subtitulo-pagina">Los docentes revisores te enviaron estos memorándums. Revísalos y apruébalos o devuélvelos.</p>
@@ -19,12 +20,13 @@ import { ResumenExpediente } from '../expediente';
     @if (expedientes(); as lista) {
       @if (lista.length) {
         <div class="tarjeta">
+          <app-buscador [tabla]="tabla" pista="N.°, estudiante, docente o entidad" />
           <table class="tabla">
             <thead>
               <tr><th>N.°</th><th>Estudiante</th><th>Docente revisor</th><th>Resultado</th><th></th></tr>
             </thead>
             <tbody>
-              @for (e of lista; track e.id) {
+              @for (e of tabla.visibles(); track e.id) {
                 <tr>
                   <td>{{ e.id }}</td>
                   <td>{{ e.estudianteNombre }}<br /><small>{{ e.codigoEstudiante }} · {{ e.entidad }}</small></td>
@@ -58,6 +60,7 @@ import { ResumenExpediente } from '../expediente';
               }
             </tbody>
           </table>
+          <app-paginas [tabla]="tabla" />
         </div>
       } @else {
         <p class="aviso">No hay memorándums por aprobar.</p>
@@ -82,6 +85,7 @@ export class Aprobaciones {
   private readonly http = inject(HttpClient);
 
   protected readonly expedientes = signal<ResumenExpediente[] | null>(null);
+  protected readonly tabla = new Paginado(() => this.expedientes() ?? []);
   protected readonly devolviendo = signal<number | null>(null);
   protected readonly mensaje = signal('');
   protected readonly error = signal('');

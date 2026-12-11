@@ -3,13 +3,14 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { API_URL } from '../config';
+import { Buscador, Paginado, Paginas } from '../tabla-paginada';
 
 interface Criterio { codigo: string; seccion: string; criterio: string; observacionTipo: string; orden: number; vigente: boolean; }
 
 /** CU-44: banco de observaciones y plantilla F-06 que usa la IA en la preevaluación (CU-40). */
 @Component({
   selector: 'app-banco',
-  imports: [FormsModule],
+  imports: [Buscador, Paginas, FormsModule],
   template: `
     <h2 class="titulo-pagina">Banco de observaciones</h2>
     <p class="subtitulo-pagina">La IA revisa cada informe contra los criterios vigentes. Un criterio no se borra: se retira.</p>
@@ -33,12 +34,13 @@ interface Criterio { codigo: string; seccion: string; criterio: string; observac
     </section>
 
     <div class="tarjeta seccion">
+      <app-buscador [tabla]="tabla" pista="Código, criterio o texto" />
       <table class="tabla">
         <thead><tr><th>Código</th><th>Sección</th><th>Criterio</th><th>Observación tipo</th><th>Estado</th><th></th></tr></thead>
         <tbody>
-          @for (c of lista(); track c.codigo) {
+          @for (c of tabla.visibles(); track c.codigo) {
             <tr [class.retirado]="!c.vigente">
-              <td>{{ c.codigo }}</td><td>{{ c.seccion }}</td><td>{{ c.criterio }}</td><td>{{ c.observacionTipo }}</td>
+              <td class="codigo">{{ c.codigo }}</td><td>{{ c.seccion }}</td><td>{{ c.criterio }}</td><td>{{ c.observacionTipo }}</td>
               <td><span class="estado" [class.estado-exito]="c.vigente">{{ c.vigente ? 'Vigente' : 'Retirado' }}</span></td>
               <td>
                 <div class="acciones">
@@ -50,17 +52,20 @@ interface Criterio { codigo: string; seccion: string; criterio: string; observac
           }
         </tbody>
       </table>
+      <app-paginas [tabla]="tabla" />
     </div>
   `,
   styles: `
     .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; align-items: end; }
     .ancho { grid-column: 1 / -1; }
+    .codigo { white-space: nowrap; }
     tr.retirado td { color: var(--texto-suave); }
   `,
 })
 export class Banco {
   private readonly http = inject(HttpClient);
   protected readonly lista = signal<Criterio[]>([]);
+  protected readonly tabla = new Paginado(() => this.lista());
   protected readonly editando = signal(false);
   protected readonly mensaje = signal('');
   protected readonly error = signal('');

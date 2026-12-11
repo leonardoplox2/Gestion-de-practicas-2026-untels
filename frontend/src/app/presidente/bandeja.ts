@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { API_URL } from '../config';
+import { Buscador, Paginado, Paginas } from '../tabla-paginada';
 import { ResumenExpediente } from '../expediente';
 
 interface Docente {
@@ -12,7 +13,7 @@ interface Docente {
 /** CU-39 + CU-40: bandeja del Presidente de la Comisión; asigna un docente revisor a cada informe. */
 @Component({
   selector: 'app-bandeja-presidente',
-  imports: [DatePipe],
+  imports: [Buscador, Paginas, DatePipe],
   template: `
     <h2 class="titulo-pagina">Expedientes por asignar</h2>
     <p class="subtitulo-pagina">Informes finales presentados que esperan un docente revisor.</p>
@@ -24,12 +25,13 @@ interface Docente {
     @if (expedientes(); as lista) {
       @if (lista.length) {
         <div class="tarjeta">
+          <app-buscador [tabla]="tabla" pista="N.°, estudiante, código o entidad" />
           <table class="tabla">
             <thead>
               <tr><th>N.°</th><th>Estudiante</th><th>Entidad</th><th>Presentado</th><th>Plazo</th><th>Docente revisor</th></tr>
             </thead>
             <tbody>
-              @for (e of lista; track e.id) {
+              @for (e of tabla.visibles(); track e.id) {
                 <tr>
                   <td>{{ e.id }}</td>
                   <td>{{ e.estudianteNombre }}<br /><small>{{ e.codigoEstudiante }}</small></td>
@@ -55,6 +57,7 @@ interface Docente {
               }
             </tbody>
           </table>
+          <app-paginas [tabla]="tabla" />
         </div>
       } @else {
         <p class="aviso">No hay informes por asignar.</p>
@@ -76,6 +79,7 @@ export class BandejaPresidente {
   private readonly http = inject(HttpClient);
 
   protected readonly expedientes = signal<ResumenExpediente[] | null>(null);
+  protected readonly tabla = new Paginado(() => this.expedientes() ?? []);
   protected readonly docentes = signal<Docente[]>([]);
   protected readonly elegidos = signal<Record<number, string>>({});
   protected readonly mensaje = signal('');

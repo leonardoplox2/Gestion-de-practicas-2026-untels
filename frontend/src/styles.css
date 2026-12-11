@@ -45,6 +45,10 @@ body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, san
 /* Mensajes y formularios compartidos por las pantallas de los módulos. */
 .confirmacion { background: #e2f3e8; color: var(--exito); padding: 0.75rem 1rem; border-radius: 8px; }
 .alerta { color: #9a2a1d; background: #fdecea; padding: 0.75rem 1rem; border-radius: 8px; }
+/* El resultado de una acción queda a la vista aunque el botón esté abajo en una tabla larga. */
+.confirmacion[role='status'], .alerta[role='alert'] {
+  position: sticky; top: 84px; z-index: 5; box-shadow: 0 4px 14px rgb(14 74 115 / 0.15);
+}
 .formulario { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: end; }
 .formulario label { display: flex; flex-direction: column; gap: 0.35rem; font-weight: 600; color: var(--azul-oscuro); font-size: 0.9rem; }
 .formulario .ancho { grid-column: 1 / -1; }

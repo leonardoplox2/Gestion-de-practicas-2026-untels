@@ -3,6 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { API_URL } from '../config';
+import { Buscador, Paginado, Paginas } from '../tabla-paginada';
 import { Sesion } from '../sesion';
 
 interface Reunion { id: number; fechaHora: string; lugar: string; agenda: string; convocadoPor: string; }
@@ -10,7 +11,7 @@ interface Reunion { id: number; fechaHora: string; lugar: string; agenda: string
 /** CU-19: la Comisión convoca reuniones de docentes supervisores; los docentes las consultan. */
 @Component({
   selector: 'app-reuniones',
-  imports: [DatePipe, FormsModule],
+  imports: [Buscador, Paginas, DatePipe, FormsModule],
   template: `
     <h2 class="titulo-pagina">Reuniones de supervisores</h2>
     <p class="subtitulo-pagina">Coordinación de la supervisión de prácticas (Art. 12, 23).</p>
@@ -33,16 +34,18 @@ interface Reunion { id: number; fechaHora: string; lugar: string; agenda: string
     }
 
     <div class="tarjeta seccion">
+      <app-buscador [tabla]="tabla" pista="Lugar o agenda" />
       <table class="tabla">
         <thead><tr><th>Fecha</th><th>Lugar</th><th>Agenda</th></tr></thead>
         <tbody>
-          @for (x of lista(); track x.id) {
+          @for (x of tabla.visibles(); track x.id) {
             <tr><td>{{ x.fechaHora | date: 'dd/MM/yyyy HH:mm' }}</td><td>{{ x.lugar }}</td><td>{{ x.agenda }}</td></tr>
           } @empty {
             <tr><td colspan="3"><small>No hay reuniones convocadas.</small></td></tr>
           }
         </tbody>
       </table>
+      <app-paginas [tabla]="tabla" />
     </div>
   `,
 })
@@ -50,6 +53,7 @@ export class Reuniones {
   private readonly http = inject(HttpClient);
   protected readonly puedeConvocar = inject(Sesion).roles.some((r) => r === 'COMISION' || r === 'PRESIDENTE_COMISION');
   protected readonly lista = signal<Reunion[]>([]);
+  protected readonly tabla = new Paginado(() => this.lista());
   protected readonly mensaje = signal('');
   protected readonly error = signal('');
   protected r = { fechaHora: '', lugar: '', agenda: '' };

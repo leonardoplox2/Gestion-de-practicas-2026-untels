@@ -3,13 +3,14 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { API_URL } from '../config';
+import { Buscador, Paginado, Paginas } from '../tabla-paginada';
 import { NOMBRE_ESTADO, claseEstado, descargar } from '../practica';
 import { VistaPlaza } from '../plaza';
 
 /** CU-12 (entidad receptora): practicantes de la entidad y registro de la carta de aceptación. */
 @Component({
   selector: 'app-practicantes',
-  imports: [DatePipe, FormsModule],
+  imports: [Buscador, Paginas, DatePipe, FormsModule],
   template: `
     <h2 class="titulo-pagina">Practicantes de mi entidad</h2>
     <p class="subtitulo-pagina">Registra la carta de aceptación, reporta incidencias y emite el certificado F-05 al completar las horas.</p>
@@ -19,10 +20,11 @@ import { VistaPlaza } from '../plaza';
 
     @if (lista().length) {
       <div class="tarjeta">
+        <app-buscador [tabla]="tabla" pista="Estudiante, código o área" />
         <table class="tabla">
           <thead><tr><th>Estudiante</th><th>Área</th><th>Periodo</th><th>Horas</th><th>Estado</th><th>Acción</th></tr></thead>
           <tbody>
-            @for (v of lista(); track v.practica.id) {
+            @for (v of tabla.visibles(); track v.practica.id) {
               <tr>
                 <td>{{ v.practica.estudianteNombre }}<br /><small>{{ v.practica.codigoEstudiante }}</small></td>
                 <td>{{ v.plaza!.area }}</td>
@@ -60,6 +62,7 @@ import { VistaPlaza } from '../plaza';
             }
           </tbody>
         </table>
+        <app-paginas [tabla]="tabla" />
       </div>
     } @else {
       <p class="aviso">Tu entidad aún no tiene practicantes registrados.</p>
@@ -72,6 +75,7 @@ export class Practicantes {
   protected readonly nombre = NOMBRE_ESTADO;
   protected readonly clase = claseEstado;
   protected readonly lista = signal<VistaPlaza[]>([]);
+  protected readonly tabla = new Paginado(() => this.lista());
   protected readonly mensaje = signal('');
   protected readonly error = signal('');
   protected numero: Record<number, string> = {};
@@ -119,7 +123,11 @@ export class Practicantes {
 
   private cargar(): void {
     this.http.get<VistaPlaza[]>(`${API_URL}/practicas/entidad/practicantes`).subscribe({
-      next: (l) => this.lista.set(l),
+      next: (l) => {
+        // Valores iniciales visibles en los desplegables de cada fila.
+        l.forEach((v) => { this.desempeno[v.practica.id] ??= ''; this.tipo[v.practica.id] ??= 'INCIDENCIA'; });
+        this.lista.set(l);
+      },
       error: (r: HttpErrorResponse) => this.error.set(r.error?.detail ?? 'No se pudo cargar la lista.'),
     });
   }

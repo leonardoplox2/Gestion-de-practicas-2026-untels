@@ -3,13 +3,14 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { API_URL } from '../config';
+import { Buscador, Paginado, Paginas } from '../tabla-paginada';
 import { NOMBRE_ESTADO, claseEstado } from '../practica';
 import { Seguimiento, porcentaje } from '../seguimiento';
 
 /** CU-18 (monitoreo) y CU-20 (incidencia o abandono): prácticas que supervisa el docente. */
 @Component({
   selector: 'app-supervision',
-  imports: [DatePipe, FormsModule],
+  imports: [Buscador, Paginas, DatePipe, FormsModule],
   template: `
     <h2 class="titulo-pagina">Prácticas que superviso</h2>
     <p class="subtitulo-pagina">Sigue las horas de tus practicantes, registra monitoreos y reporta incidencias (Art. 11, 23, 24).</p>
@@ -19,10 +20,11 @@ import { Seguimiento, porcentaje } from '../seguimiento';
 
     @if (lista().length) {
       <div class="tarjeta">
+        <app-buscador [tabla]="tabla" pista="Estudiante, código o entidad" />
         <table class="tabla">
           <thead><tr><th>Estudiante</th><th>Entidad</th><th>Horas</th><th>Estado</th><th></th></tr></thead>
           <tbody>
-            @for (s of lista(); track s.avance.practica.id) {
+            @for (s of tabla.visibles(); track s.avance.practica.id) {
               @let p = s.avance.practica;
               <tr>
                 <td>{{ p.estudianteNombre }}<br /><small>{{ p.codigoEstudiante }}</small></td>
@@ -66,6 +68,7 @@ import { Seguimiento, porcentaje } from '../seguimiento';
             }
           </tbody>
         </table>
+        <app-paginas [tabla]="tabla" />
       </div>
     } @else {
       <p class="aviso">No tienes prácticas asignadas para supervisar.</p>
@@ -79,6 +82,7 @@ export class Supervision {
   protected readonly clase = claseEstado;
   protected readonly pct = porcentaje;
   protected readonly lista = signal<Seguimiento[]>([]);
+  protected readonly tabla = new Paginado(() => this.lista());
   protected readonly abierta = signal(0);
   protected readonly mensaje = signal('');
   protected readonly error = signal('');

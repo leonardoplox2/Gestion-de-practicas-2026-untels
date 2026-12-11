@@ -31,12 +31,13 @@ class ReporteJdbc implements ReporteRepositorio {
     public Reporte generar(LocalDate desde, LocalDate hasta) {
         long practicas = jdbc.sql(EN_PERIODO + "SELECT COUNT(*) FROM p").param("desde", desde).param("hasta", hasta)
                 .query(Long.class).single();
-        long horas = jdbc.sql(EN_PERIODO + "SELECT COALESCE(SUM(h.horas), 0) FROM registro_horas h JOIN p ON p.id = h.practica_id")
+        // Horas acumuladas de cada práctica (practica.horas): incluye las que se cargaron antes del registro diario.
+        long horas = jdbc.sql(EN_PERIODO + "SELECT COALESCE(SUM(p.horas), 0) FROM p")
                 .param("desde", desde).param("hasta", hasta).query(Long.class).single();
         List<Conteo> porEstado = conteos(EN_PERIODO + "SELECT estado, COUNT(*) FROM p GROUP BY estado ORDER BY 2 DESC", desde, hasta);
         List<Reporte.PorEntidad> porEntidad = jdbc.sql(EN_PERIODO + """
                 SELECT pl.razon_social, COUNT(*) AS practicantes,
-                       COALESCE(SUM((SELECT SUM(h.horas) FROM registro_horas h WHERE h.practica_id = p.id)), 0) AS horas
+                       COALESCE(SUM(p.horas), 0) AS horas
                 FROM p JOIN plaza pl ON pl.practica_id = p.id
                 GROUP BY pl.razon_social ORDER BY practicantes DESC, pl.razon_social""")
                 .param("desde", desde).param("hasta", hasta)

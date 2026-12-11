@@ -53,6 +53,12 @@ public class ComunesController {
         return casos.listar();
     }
 
+    @GetMapping("/casos/practicas")
+    @PreAuthorize("hasAnyRole('DIRECTOR', 'COORDINADOR')")
+    public List<GestionarCasos.OpcionPractica> practicasParaCasos() {
+        return casos.practicas();
+    }
+
     @PostMapping("/casos")
     @PreAuthorize("hasAnyRole('DIRECTOR', 'COORDINADOR')")
     public VistaCaso registrarCaso(@AuthenticationPrincipal Jwt token, @RequestBody NuevoCaso c) {

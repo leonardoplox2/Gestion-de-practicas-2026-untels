@@ -32,6 +32,17 @@ public class GestionarCasos {
     public record VistaCaso(CasoNoContemplado caso, String estudiante) {
     }
 
+    /** Prácticas a las que se puede vincular un caso, para elegirlas de una lista en vez de escribir el número. */
+    public record OpcionPractica(Long id, String estudiante, String codigo, String estado) {
+    }
+
+    public List<OpcionPractica> practicas() {
+        return practicas.listar().stream()
+                .map(p -> new OpcionPractica(p.id(), p.estudianteNombre(), p.codigoEstudiante(), p.estado().name()))
+                .sorted((a, b) -> a.estudiante().compareToIgnoreCase(b.estudiante()))
+                .toList();
+    }
+
     public List<VistaCaso> listar() {
         return casos.listar().stream().map(this::vista).toList();
     }

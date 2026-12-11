@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
 import { API_URL } from '../config';
 import { NOMBRE_ESTADO, claseEstado, descargar } from '../practica';
@@ -10,7 +11,7 @@ import { VistaPlaza, pasoPendiente } from '../plaza';
 /** CU-08 (plaza), CU-10 (trabajo actual, Art. 28) y CU-09 (carta de compromiso F-03). */
 @Component({
   selector: 'app-plaza',
-  imports: [DatePipe, FormsModule, NgTemplateOutlet],
+  imports: [DatePipe, FormsModule, NgTemplateOutlet, RouterLink],
   template: `
     <h2 class="titulo-pagina">Mi plaza de prácticas</h2>
     <p class="subtitulo-pagina">Registra la entidad que te aceptó. La Comisión la verifica y formaliza tu práctica.</p>
@@ -57,7 +58,8 @@ import { VistaPlaza, pasoPendiente } from '../plaza';
         <ng-container *ngTemplateOutlet="formulario" />
       }
     } @else if (sinPractica()) {
-      <p class="aviso">Si ya trabajas en un área afín, puedes pedir que se valide como práctica (Art. 28).</p>
+      <p class="aviso">Primero solicita tu <a routerLink="/solicitud">Carta de presentación</a>; cuando la entidad te acepte,
+        registras aquí la plaza. Si ya trabajas en un área afín, puedes registrarla ahora y pedir que se valide como práctica (Art. 28).</p>
       <ng-container *ngTemplateOutlet="formulario" />
     }
 

@@ -4,6 +4,7 @@ import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { API_URL } from '../config';
 import { ESTADO_LEGIBLE, Expediente, puedeCorregir } from '../expediente';
+import { Practica } from '../practica';
 
 /** CU-23 + CU-39: el estudiante presenta el informe final (F-06) y la declaración jurada. */
 @Component({
@@ -36,7 +37,15 @@ import { ESTADO_LEGIBLE, Expediente, puedeCorregir } from '../expediente';
       </article>
       }
     }
-    @if (cargado() && (!expediente() || corrigiendo())) {
+    @if (cargado() && !expediente() && !puedePresentar()) {
+      @if (practica(); as p) {
+        <p class="aviso">Podrás presentar tu informe final cuando tu práctica esté concluida, es decir, cuando la entidad
+          emita tu certificado F-05 (Art. 29). Revisa tu avance en <a routerLink="/horas">Horas y actividades</a>.</p>
+      } @else {
+        <p class="aviso">Aún no tienes una práctica registrada. Empieza en <a routerLink="/solicitud">Carta de presentación</a>.</p>
+      }
+    }
+    @if (cargado() && ((!expediente() && puedePresentar()) || corrigiendo())) {
       @if (corrigiendo()) {
         <p class="aviso">Tu informe fue observado. Sube la versión corregida: la revisará de nuevo la IA y el mismo docente,
           y el expediente anterior queda en tu historial.</p>
@@ -87,6 +96,8 @@ export class PresentarInforme {
   protected readonly estadoLegible = ESTADO_LEGIBLE;
   protected readonly expediente = signal<Expediente | null>(null);
   protected readonly cargado = signal(false);
+  protected readonly practica = signal<Practica | null>(null);
+  protected readonly puedePresentar = computed(() => this.practica()?.estado === 'CONCLUIDA');
   protected readonly corrigiendo = computed(() => puedeCorregir(this.expediente()));
   protected readonly acepta = signal(false);
   protected readonly elegidos = signal(0);
@@ -94,6 +105,7 @@ export class PresentarInforme {
   protected readonly error = signal('');
 
   constructor() {
+    this.http.get<Practica>(`${API_URL}/practicas/yo`).subscribe({ next: (p) => this.practica.set(p), error: () => {} });
     this.http.get<Expediente>(`${API_URL}/practicas/yo/expediente`).subscribe({
       next: (e) => {
         this.expediente.set(e);

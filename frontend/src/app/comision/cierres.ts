@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { API_URL } from '../config';
+import { Buscador, Paginado, Paginas } from '../tabla-paginada';
 import { NOMBRE_ESTADO, Practica, claseEstado, descargar } from '../practica';
 import { Sesion } from '../sesion';
 
@@ -21,7 +22,7 @@ export interface VistaCierre {
 /** CU-29 (dictamen del Presidente) y CU-30 (constancia del Director). */
 @Component({
   selector: 'app-cierres',
-  imports: [DatePipe],
+  imports: [Buscador, Paginas, DatePipe],
   template: `
     <h2 class="titulo-pagina">Dictámenes y constancias</h2>
     <p class="subtitulo-pagina">Prácticas con informe final conforme y entregado. El Presidente dictamina (Art. 10) y el Director emite la constancia (Art. 32).</p>
@@ -30,10 +31,11 @@ export interface VistaCierre {
     @if (error()) { <p class="alerta" role="alert">{{ error() }}</p> }
 
     <div class="tarjeta">
+      <app-buscador [tabla]="tabla" pista="Estudiante, código o entidad" />
       <table class="tabla">
         <thead><tr><th>Estudiante</th><th>Entidad</th><th>Expediente</th><th>Dictamen</th><th>Constancia</th></tr></thead>
         <tbody>
-          @for (v of lista(); track v.practica.id) {
+          @for (v of tabla.visibles(); track v.practica.id) {
             <tr>
               <td>{{ v.practica.estudianteNombre }}<br /><small>{{ v.practica.codigoEstudiante }}</small></td>
               <td>{{ v.practica.entidad }}</td>
@@ -60,6 +62,7 @@ export interface VistaCierre {
           }
         </tbody>
       </table>
+      <app-paginas [tabla]="tabla" />
     </div>
   `,
 })
@@ -69,6 +72,7 @@ export class Cierres {
   protected readonly esPresidente = this.roles.includes('PRESIDENTE_COMISION');
   protected readonly esDirector = this.roles.includes('DIRECTOR');
   protected readonly lista = signal<VistaCierre[]>([]);
+  protected readonly tabla = new Paginado(() => this.lista());
   protected readonly mensaje = signal('');
   protected readonly error = signal('');
   protected readonly nombre = NOMBRE_ESTADO;
